@@ -343,7 +343,7 @@ function normRocaDias(r){
  if(r.diaRoca!=null&&r.diaRoca!==''&&Number.isInteger(o)&&o>=0&&o<=6)return[o];
  return[5];
 }
-const VERSION_CAMBIOS=3;   /* 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15) */
+const VERSION_CAMBIOS=4;   /* 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16) */
 function normBloqueos(v){
  if(!Array.isArray(v))return[];
  const out=[];
@@ -365,6 +365,16 @@ function normMovimientos(v){
   const o=Number(x.o);
   if(!Number.isInteger(o)||o<0||o>6||typeof x.k!=='string')return;
   out.push({sem:x.sem,o:o,k:x.k.slice(0,20),a:x.a,f:tb(x.f)});
+ });
+ return out.slice(-200);
+}
+/* días de movilidad añadidos a mano (sección 16): uno por fecha */
+function normExtras(v){
+ if(!Array.isArray(v))return[];
+ const out=[],seen=new Set();
+ v.forEach(x=>{
+  if(!x||typeof x!=='object'||!pd(x.fecha)||seen.has(x.fecha))return;
+  seen.add(x.fecha);out.push({fecha:x.fecha,k:'yoga'});
  });
  return out.slice(-200);
 }
@@ -396,7 +406,8 @@ function normAthlete(r){
   dolorDedos:oneOf(r.dolorDedos,['nunca','aveces','frecuente'],'nunca'),chasquido:tb(r.chasquido),
   hang:tb(r.hang),
   pesasAcceso:oneOf(r.pesasAcceso,['gimnasio','casa','no'],'no'),
-  quierePesas:tb(r.quierePesas),quiereYoga:tb(r.quiereYoga),
+  quierePesas:tb(r.quierePesas),quiereYoga:r.quiereYoga==null||r.quiereYoga===''?true:tb(r.quiereYoga),   /* solo falso si se eligió «no» */
+ 
   piePlano:tb(r.piePlano),subePeso:tb(r.subePeso),
   notas:String(r.notas||'').slice(0,1000),
   estilo:oneOf(r.estilo,ESTILOS.map(x=>x[0]),oneOf(r.foco,['boulder','roca','ambos'],'ambos')==='roca'?'clasica':'ambos'),
@@ -404,7 +415,7 @@ function normAthlete(r){
   horst:normHorst(r.horst),
   nuevoVisto:tb(r.nuevoVisto),
   proyectos:normProyectos(r.proyectos),omitidas:normFechas(r.omitidas),
-  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),
+  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),extras:normExtras(r.extras),
   cambiosVistos:numOrNull(r.cambiosVistos)!=null?numOrNull(r.cambiosVistos):(tb(r.nuevoVisto)?1:0)
  };
 }
@@ -591,7 +602,7 @@ function placeWeek(a,spec){
  if(spec.yoga>0){
   for(let n=0;n<spec.yoga;n++){
    const fr=[0,1,2,3,4,5,6].filter(d=>days[d]===null&&!spec.forbid.has(d)&&nulls()-1>=1);
-   if(!fr.length){if(n===0)warns.push('No cabe el día de yoga sin comprometer el descanso.');break;}
+   if(!fr.length)break;   /* lo que no cabe va como «Movilidad corta» dentro de una sesión (placeMobility) */
    let b=fr[0],bs=-9;
    fr.forEach(d=>{const nx=d<6?days[d+1]:null;const s=(eve.has(d)?3:0)+(prevHard(d)?2:(prevGym(d)?1:0))-(nx&&nx.k==='fuerza'?1:0);if(s>bs){bs=s;b=d;}});
    days[b]={k:'yoga',soft:eve.has(b)||postBlock.has(b),short:!!spec.exam};
@@ -1020,6 +1031,33 @@ function applyMoves(wk,ctx){
   });
  });
 }
+/* sección 16: movilidad añadida a mano y bloques cortos cuando no queda día libre.
+   «Ligera» = mayor pri (mantenimiento, reducida, técnica, aeróbica); la del test va al final. */
+function placeMobility(wk,a,want){
+ const days=wk.days,dates=[0,1,2,3,4,5,6].map(d=>fd(addDays(wk.mon,d))),taken=new Set();
+ let added=false;
+ (a.extras||[]).forEach(x=>{
+  const d=dates.indexOf(x.fecha);
+  if(d<0||isBlocked(a,x.fecha))return;
+  const e=days[d];
+  if(e.k==='descanso'){days[d]={k:'yoga',soft:true,extra:true,o:d};added=true;}
+  else if(e.k!=='parada'&&e.k!=='yoga'){e.movBlock=true;taken.add(d);}   /* el plan puso una sesión ese día: va dentro */
+ });
+ if(added&&!days.some(e=>e.k==='descanso')){
+  days.forEach(e=>{if(e.extra)e.unico=true;});
+  wk.warns.push('Añadiste movilidad en tu único día de descanso: es suave; mantenla de 30-40 min.');
+ }
+ let need=want-days.filter(e=>e.k==='yoga'||e.movBlock).length;
+ if(need<=0)return;
+ const rank=e=>CLIMB.concat(['puesta','corta_fuerza','corta_libre']).indexOf(e.k)>=0?0:e.k==='pesas'?1:e.k==='roca'?2:3;
+ const c=[0,1,2,3,4,5,6].filter(d=>!taken.has(d)&&['descanso','parada','yoga'].indexOf(days[d].k)<0)
+  .sort((x,y)=>rank(days[x])-rank(days[y])||(days[x].test?1:0)-(days[y].test?1:0)||pri(days[y])-pri(days[x])||x-y);
+ const put=c.slice(0,need);
+ put.forEach(d=>{days[d].movBlock=true;});
+ if(!put.length)return;
+ wk.notes=wk.notes.filter(n=>n.indexOf('Sesión «'+KNAME.yoga)!==0&&n.indexOf('Sesión «Yoga ')!==0);
+ put.sort((x,y)=>x-y).forEach(d=>{wk.notes.push('Movilidad dentro de la sesión «'+nameOf(days[d])+'» ('+DAYS_LONG[d].toLowerCase()+') porque no había día libre.');});
+}
 /* sesión donde va el test: Fuerza si existe; si no, la primera de escalada */
 function testDay(days,minD){
  const ok=(e,d)=>d>=minD&&['fuerza','tecnica','resistencia','potres','aerobica'].indexOf(e.k)>=0;
@@ -1190,6 +1228,7 @@ function generatePlan(a,n,spike,opts){
    if(t>=0)wk.revision=true;
   }
  }
+ weeks.forEach((wk,j)=>{if(wk.type!=='parada')placeMobility(wk,a,pend[j].spec.yoga);});
  const out=weeks.slice(from-s0,from-s0+n);
  return{lvl:out[0].lvl,meso:out[0].meso,weeks:out,start:start,from:from,inj:out[0].inj,warns:runsAviso?[runsAviso]:[]};
 }
@@ -1297,7 +1336,7 @@ function doneDates(a,logsArr){const s=new Set();logsArr.forEach(l=>{if(l.athlete
 function dayStatus(a,e,date,done,todayStr){
  if(!isPlanned(e)||date<a.inicio)return'';
  if(done.has(date))return'hecha';
- if(date>=todayStr)return'';
+ if(e.extra||date>=todayStr)return'';
  return a.omitidas.indexOf(date)>=0?'omitida':'pendiente';
 }
 /* weeks: semanas del plan que terminan en la actual (hasta 4) */
@@ -1307,6 +1346,7 @@ function adherence(a,weeks,logsArr,todayStr){
   const date=fd(addDays(wk.mon,d));
   if(!isPlanned(e)||date<a.inicio)return;
   const ok=done.has(date)?1:0;
+  if(e.extra&&!ok)return;
   if(i===arr.length-1){w.plan++;w.hechas+=ok;}
   if(date<todayStr||ok){m.plan++;m.hechas+=ok;}
  }));
@@ -1321,7 +1361,8 @@ const NOVEDADES=[
   {x:'Puedes marcar los días en que no puedes entrenar y el plan se reorganiza. Qué hacer: márcalos en el perfil, o con «No puedo este día» en la semana.',go:'perfil',b:'Marcar días'},
   {x:'Hay cronómetros para hasta 4 personas en un solo celular.',go:'crono',b:'Ir a Cronómetros'},
   {x:'La pestaña Registro ahora es solo de sesiones; tus tests anteriores están en el historial de Tests.'}]},
- {v:3,t:'Dosis completas y modo «Empezar sesión»',items:[{x:'Cada ejercicio trae series, repeticiones y descanso; cada bloque dice cuántos pegues dar y qué hacer si no sale; nuevo modo Empezar sesión con casillas, descansos automáticos y registro al terminar.',go:'plan',b:'Ver el plan de hoy'}]}
+ {v:3,t:'Dosis completas y modo «Empezar sesión»',items:[{x:'Cada ejercicio trae series, repeticiones y descanso; cada bloque dice cuántos pegues dar y qué hacer si no sale; nuevo modo Empezar sesión con casillas, descansos automáticos y registro al terminar.',go:'plan',b:'Ver el plan de hoy'}]},
+ {v:4,t:'Movilidad para todos',items:[{x:'Ahora todos pueden hacer movilidad: aparece en tu plan o dentro de una sesión, y puedes añadirla en cualquier día de descanso.',mov:true}]}
 ];
 function pendingNews(a){return NOVEDADES.filter(n=>n.v>(a.cambiosVistos||0));}
 function bloqueoLargo(x){const i=pd(x&&x.ini),f=pd(x&&x.fin);return!!(i&&f&&daysBetween(i,f)>=6);}   /* 7 días o más: sugerir Parada */
@@ -1806,7 +1847,7 @@ function content(e,wk,a,lvl){
    add('Agarres específicos (opcional, al final)',['Pinza, regleta de 20 mm y roma: 30 s, 3 por mano, 3-4 series.'].concat(asymText(latestTests(a)&&latestTests(a).tests)),
     [['Pinza','Pulgar en oposición, muñeca recta.'],['Regleta de 20 mm','Semiarqueo, hombro activo.'],['Roma','Mano abierta, muñeca neutra.']].map(g=>X('Agarre: '+g[0],lv(lvl,3,4),{seg:30,reps:'30 s por mano (3 veces)',int:'moderado',d:90,load:true,opcional:true,como:g[1]})),keep);
   }
-  o.why='Sesión de movilidad del grupo en lugar de yoga genérico; con flexibilidad baja se hacen 2 por semana si hay días y con media o alta 1.';o.src=GRUPO+' y criterio del plan';
+  o.why='Sesión de movilidad del grupo en lugar de yoga genérico; con flexibilidad baja se hacen 2 por semana y con media o alta 1; si no queda día libre, va como bloque corto dentro de una sesión.';o.src=GRUPO+' y criterio del plan';
  }else if(k==='parada'){
   o.min=0;add('Parada',['Sin sesiones. Movilidad suave opcional si te sientes bien.'],[X('Movilidad suave (opcional)',1,{seg:600,int:'suave',opcional:true,como:'Solo si no molesta nada.'})],keep);o.why='Descansar por completo mientras dura la parada; al volver hay semanas de reentrada.';o.src='criterio del plan';
  }
@@ -1822,6 +1863,16 @@ function content(e,wk,a,lvl){
   s.ej.forEach(x=>{if(!x.proyId)x.series=halfSets(x.series);});
  });
  if(deload&&k!=='yoga')o.secs.forEach(s=>{if(!s.keep&&s.ej.length&&s.h.indexOf('(la mitad')<0&&!s.notas.some(n=>/mitad de las series/.test(n)))s.notas.push('Descarga o reentrada: la mitad de las series.');});
+ if(e.movBlock){
+  add('Movilidad corta',['20 min al final de la sesión, porque no quedó un día libre para hacerla aparte.','Los 6 ejercicios prioritarios de la rutina del grupo.'],movEx(lvl,true));
+  if(o.min)o.min+=20;
+  o.src+=(o.src?', ':'')+'movilidad: '+GRUPO;
+ }
+ if(e.extra){
+  o.name='Movilidad suave';
+  o.why='Descanso activo que añadiste tú: movilidad sin forzar. Puedes quitarla cuando quieras.';
+  if(e.unico)o.secs[0].notas.push('Es tu único día de descanso: es suave; mantenla de 30-40 min.');
+ }
  injSections(o,e,wk);
  o.secs.forEach(s=>{delete s.main;delete s.keep;s.l=s.notas.concat(s.ej.map(exText));});
  return o;
@@ -1861,7 +1912,7 @@ function diagnose(a,plan,wk){
   const tm=testMode(L.lvl,wk);
   items.push(tm==='pospuesto'?{t:'Test de dedos pospuesto',x:TXT_POSPUESTO,why:'No se hace un esfuerzo máximo con una zona sin recuperar.',src:'criterio del plan'}:tm==='tiempo'?{t:'Test de tiempo colgado',x:'No necesitas test máximo: mide cuánto aguantas en 20 mm con tu peso (tope 60 s). Está en la pestaña Tests.',why:'Da una línea base sin cargar los dedos al máximo.',src:'criterio del plan'}:{t:'Test de dedos pendiente',x:'Se hace una vez por ciclo, en la primera sesión de escalada de la semana 1. El paso a paso está en la pestaña Tests.',why:'Medirlo una vez por ciclo permite ajustar cargas.',src:'fuentes 1 y 6, regla 1'});
  }
- if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: hasta 2 sesiones de movilidad por semana si hay días y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
+ if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: 2 sesiones de movilidad por semana (en día libre o como bloque corto dentro de otra sesión) y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
  const hl=horstLow(a);
  if(hl){
   const nm=hl.areas.map(x=>HORST_AREAS.find(y=>y[0]===x)[1]);
@@ -2237,11 +2288,14 @@ function blockHtml(e,d,interactive){
  return'<button type="button" class="blk g-'+g+(e.m?' maint':'')+(e.reen?' reen':'')+'" data-act="goto" data-day="'+d+'">'+inner+'</button>';
 }
 function blkSub(e){
- if(e.k==='roca')return(e.total>1?'Día '+e.n+'/'+e.total:'Jornada de roca')+(e.lugar?' · '+e.lugar:'');
- if(e.k==='fuerza'&&e.alt&&!e.test)return(e.alt==='dedos'?'Dedos y tracción':'Piernas y potencia')+(e.test?' · test':'');
+ if(e.k==='roca')return(e.total>1?'Día '+e.n+'/'+e.total:'Jornada de roca')+(e.lugar?' · '+e.lugar:'')+(e.movBlock?' + movilidad corta':'');
+ if(e.k==='fuerza'&&e.alt&&!e.test)return(e.alt==='dedos'?'Dedos y tracción':'Piernas y potencia')+(e.test?' · test':'')+(e.movBlock?' + movilidad corta':'');
+ if(e.extra)return'Descanso activo';
+ const plus=e.movBlock?' + movilidad corta':'';
  const L={fuerza:'Dedos y boulder',resistencia:'Resistencia',potres:'Potencia',tecnica:'Técnica',aerobica:'ARC',descarga:'Medio volumen',roca:'Jornada de roca',evento:'Día objetivo',pesas:'Fuerza general',yoga:'Movilidad',puesta:'Medio volumen',corta_fuerza:'45 min',corta_libre:'45-60 min'};
- return(L[e.k]||'')+(e.test?' · test':'');
+ return(L[e.k]||'')+(e.test?' · test':'')+plus;
 }
+function movBtn(act,date,txt){return'<button type="button" class="btn sm" data-act="'+act+'" data-date="'+date+'">'+txt+'</button>';}
 function dayCell(a,wk,e,d,done,td){
  const date=fd(addDays(wk.mon,d)),st=done?dayStatus(a,e,date,done,td):'';
  let h=blockHtml(e,d);
@@ -2249,11 +2303,13 @@ function dayCell(a,wk,e,d,done,td){
  else if(st==='pendiente')h+='<p class="st">pendiente</p><button type="button" class="btn sm" data-act="regpast" data-date="'+date+'" data-k="'+esc(e.k)+'">Registrar</button><button type="button" class="btn sm" data-act="omit" data-date="'+date+'">No la hice</button>';
  else if(st==='omitida')h+='<p class="st">no la hice</p><button type="button" class="btn sm" data-act="unomit" data-date="'+date+'">Deshacer</button>';
  if(isBlocked(a,date))h+='<button type="button" class="btn sm" data-act="unblock" data-date="'+date+'">Quitar bloqueo</button>';
+ else if(e.extra)h+=movBtn('movdel',date,'Quitar');
+ else if(e.k==='descanso'&&!e.bloq&&date>=a.inicio)h+=movBtn('movadd',date,'Añadir movilidad este día');
  else if(!st&&e.k!=='descanso'&&e.k!=='parada')h+='<button type="button" class="btn sm" data-act="block" data-date="'+date+'">No puedo este día</button>';
  return h;
 }
 function moveHtml(wk,e,d){
- if(['roca','evento'].indexOf(e.k)>=0||wk.type==='parada')return'';
+ if(['roca','evento'].indexOf(e.k)>=0||e.extra||wk.type==='parada')return'';
  const opts=[0,1,2,3,4,5,6].filter(x=>x!==d&&['roca','parada','evento'].indexOf(wk.days[x].k)<0).map(x=>[fd(addDays(wk.mon,x)),DAYS_LONG[x]+' '+dlabel(addDays(wk.mon,x))]);
  if(!opts.length)return'';
  return'<details class="mv"><summary>Mover a…</summary><div class="actions"><label for="mv-'+d+'">Día</label><select id="mv-'+d+'">'+opt(opts,opts[0][0])+'</select><button type="button" class="btn" data-act="move" data-d="'+d+'" data-o="'+e.o+'" data-k="'+esc(e.k)+'" data-sem="'+fd(wk.mon)+'">Mover</button></div><p class="why">Se puede mover a cualquier día; si rompe una regla de carga verás un aviso.</p></details>';
@@ -2272,7 +2328,7 @@ function cronoBtns(list){
 function newsHtml(a){
  const l=pendingNews(a);
  if(!l.length)return'';
- return'<div class="card news" id="novedades" role="region" aria-label="Novedades"><h2>Novedades</h2>'+l.map(n=>'<h3>'+esc(n.t)+'</h3><ul>'+n.items.map(i=>'<li>'+esc(i.x)+(i.go?' <button type="button" class="btn" data-act="go" data-to="'+i.go+'">'+esc(i.b)+'</button>':'')+'</li>').join('')+'</ul>').join('')+'<div class="actions"><button type="button" class="btn primary" data-act="entendido">Entendido</button></div></div>';
+ return'<div class="card news" id="novedades" role="region" aria-label="Novedades"><h2>Novedades</h2>'+l.map(n=>'<h3>'+esc(n.t)+'</h3><ul>'+n.items.map(i=>'<li>'+esc(i.x)+(i.go?' <button type="button" class="btn" data-act="go" data-to="'+i.go+'">'+esc(i.b)+'</button>':'')+(i.mov&&!a.quiereYoga?' <button type="button" class="btn" data-act="movon">Activar movilidad</button>':'')+'</li>').join('')+'</ul>').join('')+'<div class="actions"><button type="button" class="btn primary" data-act="entendido">Entendido</button></div></div>';
 }
 function undoHtml(a){
  const u=S.undo;
@@ -2363,11 +2419,11 @@ function todayHtml(a,weeks){
  if(td<a.inicio)h+='<p>Tu plan empieza el '+esc(dlabel(pd(a.inicio)))+'.</p>';
  else{
   const e=wk.days[d];
-  if(e.k==='descanso'||e.k==='parada')h+='<p>'+(e.k==='parada'?'Estás en parada: sin sesiones.':e.bloq?'Marcaste que hoy no puedes entrenar.':'Hoy toca descanso.')+'</p>'+(done.has(td)?'<p class="st ok">✓ Sesión registrada hoy</p>':'');
+  if(e.k==='descanso'||e.k==='parada')h+='<p>'+(e.k==='parada'?'Estás en parada: sin sesiones.':e.bloq?'Marcaste que hoy no puedes entrenar.':'Hoy toca descanso.')+'</p>'+(done.has(td)?'<p class="st ok">✓ Sesión registrada hoy</p>':'')+(e.k==='descanso'&&!e.bloq?'<div class="actions">'+movBtn('movadd',td,'Añadir movilidad este día').replace('btn sm','btn')+'</div>':'');
   else{
    const c=content(e,wk,a,wk.lvl.lvl);
    h+='<p><b>'+esc(c.name)+'</b>'+(c.min?' · ~'+c.min+' min':'')+'</p>'+(done.has(td)?'<p class="st ok">✓ Hecha</p>':'')+
-    (e.k==='evento'?'':'<div class="actions"><button type="button" class="btn primary big" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button></div>');
+    (e.k==='evento'?'':'<div class="actions"><button type="button" class="btn primary big" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button>'+(e.extra?movBtn('movdel',td,'Quitar').replace('btn sm','btn'):'')+'</div>');
   }
  }
  const ad=adherence(a,weeks,logs,td),f=x=>x.plan?x.hechas+' de '+x.plan+' ('+Math.round(100*x.hechas/x.plan)+' %)':'sin sesiones';
@@ -2605,7 +2661,8 @@ function viewPlan(){
   if(e.k!=='evento')h+='<div class="actions"><button type="button" class="btn'+(isT?' primary big':'')+'" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button></div>';
   c.secs.forEach(s=>{h+=(s.seg?'<div class="seg">':'')+secHtml(s)+(s.seg?'</div>':'')+(s.h==='Test'&&e.test?'<div class="actions"><button type="button" class="btn primary" data-act="go" data-to="tests">Hacer el test paso a paso</button></div>':'')+cronoBtns(cronoFor(s));});
   h+='<p class="why">Por qué: '+esc(c.why)+' ('+esc(c.src)+')</p>';
-  if(!isBlocked(a,date))h+='<div class="actions"><button type="button" class="btn" data-act="block" data-date="'+date+'">No puedo este día</button></div>';
+  if(e.extra)h+='<div class="actions">'+movBtn('movdel',date,'Quitar').replace('btn sm','btn')+'</div>';
+  else if(!isBlocked(a,date))h+='<div class="actions"><button type="button" class="btn" data-act="block" data-date="'+date+'">No puedo este día</button></div>';
   h+=moveHtml(wk,e,d)+'</article>';
  });
  if(!any)h+='<p class="sub">'+(wk.type==='parada'?'Parada: sin sesiones.':'No hay sesiones esta semana.')+'</p>';
@@ -2730,7 +2787,7 @@ function viewPerfil(){
  h+=fld('f-hang','¿Tienes hangboard?','<select id="f-hang" name="f-hang">'+opt(SINO,v.hang)+'</select>');
  h+=fld('f-pesasacceso','Acceso a pesas','<select id="f-pesasacceso" name="f-pesasacceso">'+opt([['gimnasio','Gimnasio'],['casa','Casa'],['no','No']],v.pesasAcceso)+'</select>');
  h+=fld('f-quierepesas','¿Quieres día de pesas?','<select id="f-quierepesas" name="f-quierepesas">'+opt(SINO,v.quierePesas)+'</select>');
- h+=fld('f-quiereyoga','¿Quieres sesiones de movilidad y flexibilidad?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>');
+ h+=fld('f-quiereyoga','¿Quieres sesiones de movilidad y flexibilidad?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>','Recomendado para todos; con flexibilidad baja se programan 2 por semana.');
  h+=fld('f-pieplano','¿Pie plano?','<select id="f-pieplano" name="f-pieplano">'+opt(SINO,v.piePlano)+'</select>');
  h+=fld('f-subepeso','¿Te cuesta subir de peso?','<select id="f-subepeso" name="f-subepeso">'+opt(SINO,v.subePeso)+'</select>');
  h+=fld('f-notas','Notas','<textarea id="f-notas" name="f-notas" maxlength="1000">'+esc(v.notas)+'</textarea>','',true);
@@ -2862,6 +2919,13 @@ function blockDate(date){
  if(isBlocked(a,date)){toast('Ese día ya está marcado como no disponible');render();return;}
  /* los cambios manuales que apuntaban a ese día dejan de aplicar */
  changeDays(a,a.bloqueos.concat([{ini:date,fin:date,motivo:''}]),a.movimientos.filter(m=>m.a!==date),'Marcaste que no puedes entrenar el '+dlabel(pd(date))+'. La semana se reorganizó.');
+}
+function setMobility(date,on){
+ const a=curAthlete();if(!a||!pd(date))return;
+ const rest=a.extras.filter(x=>x.fecha!==date),next=normAthlete(Object.assign({},a,{extras:on?rest.concat([{fecha:date,k:'yoga'}]):rest}));
+ S.draft.perfil=null;
+ const only=on&&generatePlan(next,1,false,{from:weekIndex(next,pd(date)),tests:testsOf(next)}).weeks[0].days.some(e=>e.unico);
+ return putAthlete(next,{onOk:()=>{toast(!on?'Movilidad quitada':only?'Añadida. Es suave; mantenla de 30-40 min':'Movilidad añadida el '+dlabel(pd(date)));}});
 }
 function moveSession(b){
  const a=curAthlete(),sel=$('mv-'+b.getAttribute('data-d'));if(!a||!sel)return;
@@ -3233,7 +3297,7 @@ document.addEventListener('submit',ev=>{
   showErr('perr','');
   const id=S.draft.perfil.forId==='new'?uuid():S.draft.perfil.forId;
   const prevA=athletes.find(x=>x.id===id);
-  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
+  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
   /* el formulario solo se cierra cuando el guardado salió bien; si falla, lo escrito queda y se puede reintentar */
   const form=S.draft.perfil;
   putAthlete(a,{onOk:()=>{
@@ -3299,6 +3363,9 @@ document.addEventListener('click',ev=>{
  else if(act==='revdel'){const a=curAthlete();if(a){const i=Number(b.getAttribute('data-i'));putAthlete(normAthlete(Object.assign({},a,{revisiones:a.revisiones.filter((x,k)=>k!==i)})),{onOk:()=>{toast('Revisión quitada');render();}});}}
  else if(act==='go'){const to=b.getAttribute('data-to');S.draft.creating=false;S.draft.perfil=null;if(to==='plan'){S.week=null;S.cal=null;}if(location.hash==='#'+to){S.view=to;render();}else location.hash='#'+to;window.scrollTo(0,0);}
  else if(act==='entendido'){const a=curAthlete();if(a)putAthlete(normAthlete(Object.assign({},a,{cambiosVistos:VERSION_CAMBIOS,nuevoVisto:true})),{onOk:()=>{toast('Listo');}});}
+/* sección 16 */
+ else if(act==='movon'){const a=curAthlete();if(a){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{quiereYoga:true})),{onOk:()=>{toast('Movilidad activada');}});}}
+ else if(act==='movadd'||act==='movdel'){setMobility(b.getAttribute('data-date'),act==='movadd');}
  else if(act==='block'){blockDate(b.getAttribute('data-date'));}
  else if(act==='blocktoday'){S.week=null;S.cal=null;blockDate(fd(today()));}
  else if(act==='unblock'){const a=curAthlete(),date=b.getAttribute('data-date');if(a)changeDays(a,unblockDate(a.bloqueos,date),a.movimientos,'Quitaste el bloqueo del '+dlabel(pd(date))+'.');}
