@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan de escalada</title>
-<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal continuo (los ciclos se repiten, numerados como «Ciclo N · semana k», con calendario de 16 semanas y navegación ilimitada), revisiones de ciclo con test de dedos y grados que ajustan el siguiente ciclo, paradas por lesión, enfermedad, viaje o trabajo con semanas de reentrada, sesiones detalladas y un registro de carga por esfuerzo percibido. Salidas a roca de uno o varios días seguidos (p. ej. sábado y domingo, viernes a domingo o puentes) y salidas planificadas con fechas y lugar, con la semana de gimnasio adaptada. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV.">
+<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal continuo (los ciclos se repiten, numerados como «Ciclo N · semana k», con calendario de 16 semanas y navegación ilimitada), revisiones de ciclo con test de dedos y grados que ajustan el siguiente ciclo, paradas por lesión, enfermedad, viaje o trabajo con semanas de reentrada, sesiones detalladas y un registro de carga por esfuerzo percibido. Salidas a roca de uno o varios días seguidos (p. ej. sábado y domingo, viernes a domingo o puentes) y salidas planificadas con fechas y lugar, con la semana de gimnasio adaptada. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV. Incluye potencia, dinámicos, coordinación y piernas (programa ajustado del grupo, T4C + UNAL): sesiones de fuerza que alternan dedos y tracción con piernas y potencia, bloque de dinámicos y coordinación según el estilo de boulder (competencia, roca clásica o ambos), core para principiantes, sesión de movilidad y flexibilidad, autoevaluación del libro Training for Climbing y batería de tests completos (kg o lb) con aviso de asimetría.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -100,6 +100,10 @@ button.blk{cursor:pointer}
 .cell.maint{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 26%,var(--bg))}
 .cell.reen,.pbar.reen{border:2px dashed var(--fg)}
 .cell.g-parada{border:1px solid var(--line)}
+.tdet{grid-column:1/-1}
+.tdet>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .fld{display:flex;flex-direction:column;gap:4px}
 .fld.wide{grid-column:1/-1}
@@ -202,10 +206,59 @@ function normRevisiones(v){
   out.push({fecha:fd(f),kg:numOrNull(x.kg),boulder:oneOf(x.boulder,BOULD,'No sé'),roca:oneOf(x.roca,ROCAG,'No sé'),dominadas:numOrNull(x.dominadas),
    flex:oneOf(x.flex,['baja','media','alta'],''),
    recuperadas:Array.from(new Set((Array.isArray(x.recuperadas)?x.recuperadas:[]).filter(z=>ZONAS.indexOf(z)>=0))),
-   nota:String(x.nota||'').slice(0,300)});
+   nota:String(x.nota||'').slice(0,300),tests:normTests(x.tests)});
  });
  return out.sort((p,q)=>p.fecha<q.fecha?-1:p.fecha>q.fecha?1:0);
 }
+/* ---- potencia, dinámicos, coordinación y piernas (sección 13) ---- */
+const ESTILOS=[['competencia','Competencia moderna (dinámicos, coordinación, saltos)'],['clasica','Roca clásica (regletas, bloqueos)'],['ambos','Ambos']];
+const DINAMICOS=[['baja','Baja'],['media','Media'],['alta','Alta']];
+const LB=0.45359237;
+function kgFromUnit(v,u){const n=numOrNull(v);if(n==null)return null;return Math.round((u==='lb'?n*LB:n)*100)/100;}
+function unitFromKg(kg,u){if(kg==null)return'';return u==='lb'?Math.round(kg/LB*10)/10:kg;}
+/* campos de la batería de tests: [clave, etiqueta, tipo] tipo: g = carga de agarre (kg/lb), s = segundos, c = centímetros, n = repeticiones */
+const TEST_GRIP=[['circ','Roma circular'],['rect','Roma rectangular'],['pinza','Pinza'],['reg','Regleta pequeña'],['reg20','Regleta 20 mm']];
+const TEST_OTHER=[['susEst','Suspensión estática (s)','s'],['susDin','Suspensión dinámica (s)','s'],['alcD','Alcance de brazo arriba, derecho (cm)','c'],['alcI','Alcance de brazo arriba, izquierdo (cm)','c'],['puente','Core: puente (s)','s'],['plancLat','Core: plancha lateral (s)','s'],['crunch','Core: crunch en 30 s (rep.)','n'],['plancha','Core: plancha (s)','s']];
+function testKeys(){const k=[];TEST_GRIP.forEach(g=>{k.push(g[0]+'I',g[0]+'D');});TEST_OTHER.forEach(o=>k.push(o[0]));return k;}
+function normTests(v){
+ if(!v||typeof v!=='object')return null;
+ const o={};let any=false;
+ testKeys().forEach(k=>{const n=numOrNull(v[k]);if(n!=null&&n>=0){o[k]=n;any=true;}else o[k]=null;});
+ o.sentadilla=oneOf(v.sentadilla,['si','no'],'');
+ if(o.sentadilla)any=true;
+ o.unidad=v.unidad==='lb'?'lb':'kg';
+ return any?o:null;
+}
+/* asimetría izquierda/derecha en pruebas de agarre: más de 10 % de diferencia */
+function gripAsym(t){
+ const out=[];
+ if(!t)return out;
+ TEST_GRIP.forEach(g=>{
+  const i=t[g[0]+'I'],d=t[g[0]+'D'];
+  if(i==null||d==null||i<=0||d<=0)return;
+  const mx=Math.max(i,d),pc=(mx-Math.min(i,d))/mx*100;
+  if(pc>10)out.push({k:g[0],name:g[1],weak:i<d?'izquierdo':'derecho',pct:pc});
+ });
+ return out;
+}
+function latestTests(a,n){
+ const l=(a.revisiones||[]).filter(r=>r.tests);
+ return l[l.length-1-(n||0)]||null;
+}
+const HORST_AREAS=[['mental','Mental'],['tecnica','Técnica y táctica'],['fisica','Física']];
+function normHorst(v){
+ const o={};
+ HORST_AREAS.forEach(x=>{const n=numOrNull(v&&typeof v==='object'?v[x[0]]:null);o[x[0]]=n!=null&&n>=0&&n<=50?Math.round(n):null;});
+ return o;
+}
+/* área con menor total (si hay empate se devuelven todas); solo si están los tres totales */
+function horstLow(a){
+ const h=a&&a.horst;
+ if(!h||HORST_AREAS.some(x=>h[x[0]]==null))return null;
+ const mn=Math.min.apply(null,HORST_AREAS.map(x=>h[x[0]]));
+ return{min:mn,areas:HORST_AREAS.filter(x=>h[x[0]]===mn).map(x=>x[0])};
+}
+function dinOn(a){return a.estilo!=='clasica'||a.dinamicos==='baja';}
 function normRocaDias(r){
  /* campo nuevo rocaDias; si falta, el antiguo diaRoca (un solo día); si tampoco, sábado */
  if(Array.isArray(r.rocaDias)){
@@ -246,7 +299,11 @@ function normAthlete(r){
   pesasAcceso:oneOf(r.pesasAcceso,['gimnasio','casa','no'],'no'),
   quierePesas:tb(r.quierePesas),quiereYoga:tb(r.quiereYoga),
   piePlano:tb(r.piePlano),subePeso:tb(r.subePeso),
-  notas:String(r.notas||'').slice(0,1000)
+  notas:String(r.notas||'').slice(0,1000),
+  estilo:oneOf(r.estilo,ESTILOS.map(x=>x[0]),oneOf(r.foco,['boulder','roca','ambos'],'ambos')==='roca'?'clasica':'ambos'),
+  dinamicos:oneOf(r.dinamicos,DINAMICOS.map(x=>x[0]),'media'),
+  horst:normHorst(r.horst),
+  nuevoVisto:tb(r.nuevoVisto)
  };
 }
 function athleteToForm(a){
@@ -255,7 +312,8 @@ function athleteToForm(a){
   paradas:a.paradas.map(x=>Object.assign({},x)),revisiones:a.revisiones.map(x=>Object.assign({},x,{recuperadas:x.recuperadas.slice()})),inicio:a.inicio,evento:a.evento,meses:a.meses.slice(),flex:a.flex,
   test:a.test==null?'':String(a.test),dominadas:a.dominadas==null?'':String(a.dominadas),lesAct:Object.assign({},a.lesAct),lesPrev:Object.assign({},a.lesPrev),lesDetalle:a.lesDetalle,dolorDedos:a.dolorDedos,chasquido:a.chasquido?'si':'no',
   hang:a.hang?'si':'no',pesasAcceso:a.pesasAcceso,quierePesas:a.quierePesas?'si':'no',quiereYoga:a.quiereYoga?'si':'no',
-  piePlano:a.piePlano?'si':'no',subePeso:a.subePeso?'si':'no',notas:a.notas};
+  piePlano:a.piePlano?'si':'no',subePeso:a.subePeso?'si':'no',notas:a.notas,
+  estilo:a.estilo,dinamicos:a.dinamicos,horst:{mental:a.horst.mental==null?'':String(a.horst.mental),tecnica:a.horst.tecnica==null?'':String(a.horst.tecnica),fisica:a.horst.fisica==null?'':String(a.horst.fisica)}};
 }
 function normLog(r){
  r=r&&typeof r==='object'?r:{};
@@ -733,7 +791,7 @@ function capSessions(gym,wk,L,mwPk){
 }
 function generatePlan(a,n,spike,opts){
  n=n||16;opts=opts||{};
- if(!a.paradas||!a.revisiones)a=normAthlete(a);
+ if(!a.paradas||!a.revisiones||!a.estilo||!a.horst)a=normAthlete(a);
  const now=opts.today||today(),tests=opts.tests||[];
  const start=mondayOf(pd(a.inicio)||today());
  let from=0;
@@ -751,6 +809,16 @@ function generatePlan(a,n,spike,opts){
  };
  const weeks=[],pend=[],pat=[];
  for(let i=m0;i<=end;i++)pat.push(rocaOn(i));
+ /* alternancia dedos/piernas continua entre sesiones y semanas: se cuentan las sesiones de Fuerza previstas por el mesociclo desde la semana 1 */
+ const altCum=[0];
+ for(let i=0;i<=end;i++){
+  const st=TL[i];let n=0;
+  if(st.type==='train'&&!(i===evIdx-1&&evIdx>=1)){
+   const mw0=st.pre!=null?mesoWeek('4321',st.pre):mesoWeek(st.cyc.meso,st.cw,st.cyc.mods);
+   mw0.gym.forEach(e=>{if(e.k==='fuerza'&&!e.m)n++;});
+  }
+  altCum.push(altCum[i]+Math.min(n,2));
+ }
  /* pasada 1: semana, ciclo y sesiones de gimnasio base (solo las semanas de la ventana) */
  for(let i=from;i<=end;i++){
   const st=TL[i],mon=st.mon,cyc=st.cyc,meso=cyc.meso;
@@ -844,6 +912,11 @@ function generatePlan(a,n,spike,opts){
   wk.days=pl.days;wk.warns=wk.warns.concat(pl.warns);
   for(let d=0;d<7;d++)if(wk.stop[d]&&wk.days[d].k!=='roca')wk.days[d]={k:'parada'};
   if(dedosRestricted(inj))wk.days.forEach(e=>{if(e.k==='fuerza')e.sub=true;});
+  /* sección 13: intermedio y avanzado alternan «Dedos y tracción» / «Piernas y potencia» entre sesiones y semanas */
+  if(wk.lvl.lvl!=='principiante'){
+   const fs=wk.days.filter(e=>e.k==='fuerza'&&!e.m);
+   fs.forEach((e,q)=>{e.alt=(altCum[wk.i]+q)%2===0?'dedos':'piernas';});
+  }
   assignPrehab(wk,inj);
   if(wk.test){
    let t=wk.days.find(e=>e.k==='fuerza'&&!e.m)||wk.days.find(e=>e.k==='descarga')||wk.days.find(e=>GROUP[e.k]!=='descanso'&&GROUP[e.k]!=='parada'&&e.k!=='yoga'&&e.k!=='pesas'&&e.k!=='roca');
@@ -904,43 +977,131 @@ function pesasScheme(pk){
  if(pk==='resistencia'||pk==='potres'||pk==='prio-vias'||pk==='descarga')return'Fase de resistencia/descarga: 2-3 series de 12-15 repeticiones.';
  return'Fase base: 3 series de 8-12 repeticiones.';
 }
+/* ---- sección 13: bloques de potencia, dinámicos, coordinación, piernas y movilidad ---- */
+const GRUPO='programa ajustado del grupo (T4C + UNAL)';
+const CLIMB=['tecnica','fuerza','resistencia','potres','aerobica','descarga'];   /* sesiones de escalada de gimnasio */
+function zr(wk,z){return !!(wk&&wk.inj&&wk.inj.zones[z]&&wk.inj.zones[z].restricted);}
+function dinLines(a,lvl,wk){
+ const big=zr(wk,'dedos')||zr(wk,'hombro'),noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),shoulder=zr(wk,'hombro');
+ const I=(t,f)=>Object.assign({t:t,small:0,jump:0,campus:0,over:0},f||{});
+ let it;
+ if(lvl==='principiante')it=[I('Dinámicos cortos a presas grandes.'),I('Saltos al primer agarre, controlados.',{jump:1}),I('Cambios de mano y de pie rápidos.'),I('Travesía con «toques»: 5-8 movimientos ×3-5.')];
+ else{
+  it=[I('Dynos y lanzamientos a una mano.',{small:1,jump:1}),I('Saltos «correr y saltar» (run and jump) sencillos.',{jump:1}),I('Paddle y dobles a presas grandes.'),I('Movimientos coordinados en volúmenes.'),I('Pies a la pared en desplome.',{over:1})];
+  if(lvl==='avanzado')it.push(I('Dinámicos dobles en campus con presas grandes.',{campus:1}),I('Saltos con cambio de dirección.',{jump:1}));
+ }
+ const L=['15-25 min tras el calentamiento, con el sistema nervioso fresco y antes del trabajo al límite.'];
+ it.forEach(x=>{
+  if(big&&x.campus)return;
+  if(noJump&&x.jump)return;
+  if(shoulder&&x.over)return;
+  L.push(big&&x.small?x.t.replace(/\.$/,'')+', solo a presas grandes.':x.t);
+ });
+ if(lvl==='principiante')L.push('Sin campus.');
+ else if(lvl==='avanzado')L.push('Bloques de competencia: 4 min por bloque, mínimo 5 bloques, como en un round (programa ajustado del grupo).');
+ else L.push('3-6 bloques de estilo competencia, máximo 4 pegues cada uno, 3 min de descanso.');
+ if(big)L.push('Dedos u hombro restringidos: dinámicos solo a presas grandes y volúmenes, sin presas pequeñas.');
+ if(noJump)L.push('Rodilla o tobillo restringidos: sin saltos ni caídas desde altura; baja destrepando.');
+ if(a.dinamicos==='baja')L.push('Autoevaluación de dinámicos baja: empieza por lo más simple y sube la dificultad poco a poco (criterio del plan).');
+ return L;
+}
+function piernasLines(a,wk){
+ const noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),noW=a.pesasAcceso==='no',L=[];
+ if(!noW){
+  L.push('Arrancada con mancuerna: 5-8 repeticiones ×2-3.');
+  if(zr(wk,'espalda'))L.push('Espalda baja restringida: cambia el peso muerto por puente de glúteo con carga, 3×10 (criterio del plan).');
+  else L.push('Peso muerto sumo 10-15 ×2-3, o convencional 3-6 ×2-4, con progresión de series al 70 %, 80 % y 85-90 % (calienta al 50-60 %).');
+  L.push(noJump?'Sentadilla hasta un rango sin dolor (rodilla o tobillo restringidos).':'Sentadilla profunda.');
+  L.push('Pantorrilla a una pierna: 15-20 ×3-4.');
+ }else{
+  L.push('Sin pesas: variante con peso corporal.');
+  if(noJump){L.push('Zancadas controladas y sentadilla búlgara lenta: 3×8-10 por pierna (criterio del plan).');}
+  else{L.push('Saltos a cajón y zancadas con salto: 3 series de 5-8 (criterio del plan).');L.push('Sentadilla búlgara: 3×8-10 por pierna (criterio del plan).');}
+  L.push('Pantorrilla a una pierna con peso corporal: 15-20 ×3-4.');
+ }
+ L.push('«Puntitas y sentadilla»: 15-20 ×3-4.');
+ L.push('Elevación de punta de pie: 1-2 min.');
+ L.push('Caminar en talones: 1 min.');
+ if(noJump)L.push('Rodilla o tobillo restringidos: sin saltos ni caídas desde altura.');
+ return L;
+}
+function dedosExtraLines(a,lvl,wk){
+ const big=zr(wk,'dedos')||zr(wk,'hombro'),noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),L=[];
+ if(!big)L.push('Lunges en campus con pies: 6-12 movimientos ×2-3.');
+ else L.push('Dedos u hombro restringidos: sin campus.');
+ if(zr(wk,'codo'))L.push('Codo restringido: sin dominadas lastradas ni potencia de tracción (criterio del plan).');
+ else{
+  L.push('Dominadas lastradas: 3-5 repeticiones ×3-5, con un peso con el que llegarías a 7-8 como máximo.');
+  if(lvl==='avanzado'&&!big)L.push('Campus ladder (solo avanzado).');
+  if(!zr(wk,'hombro')){
+   L.push('Potencia complementaria: dominadas de potencia (al pecho) 5-12 ×1-3.');
+   L.push('Dominadas con cambio de mano o «barra cruzada»: 5 por brazo ×3.');
+   if(!noJump)L.push('Dominadas con salto: 10 ×3.');
+  }else L.push('Hombro restringido: sin potencia de tracción (criterio del plan).');
+ }
+ return L;
+}
+function movLines(short){
+ const l=['Mariposa con contracción-relajación 5/10: 5-10 repeticiones ×2-3.','Posición 90/90: 10-15 ×2-3.','Sentadilla profunda abierta activa: 60 s ×2-3.','Rana con peso: 60-90 s ×2-3.','Tobillo: 60 s ×2-3.','«Wall quack rock»: 5 ×2-3.','Caminar de elefante: 5 ×2-3.','Pancake suave: 30-60 s ×2-3.','Sentadilla cosaca: 5 ×1-2.','Movimiento 90/90: 6 ×1-2.','Plié con agarre de dedos de pie: 15 ×1-2.','Butcher block: 60 s ×1-2.','Crab lift: 60 s ×1-2.'];
+ return short?l.slice(0,6):l;
+}
+function coreLines(){return['Elevaciones de rodillas colgado: 15-20 ×1-2.','Supermans: 16-20 ×1-2.','Plancha escaladora: 20-30 repeticiones.','Crunch con pies arriba: 25-50 ×2-3.'];}
+function asymText(t){
+ const as=gripAsym(t);
+ return as.map(x=>'Asimetría en '+x.name.toLowerCase()+': el lado '+x.weak+' rinde '+fmtN(x.pct,0)+' % menos. Prioriza el lado débil (empieza por él) en agarres específicos (criterio del plan).');
+}
 function content(e,wk,a,lvl){
  if(wk&&wk.ea&&wk.ea.peso===a.peso)a=Object.assign({},a,{test:wk.ea.test,dominadas:wk.ea.dominadas,flex:wk.ea.flex});   /* valores de la última revisión */
+ if(!a.estilo||!a.horst)a=normAthlete(a);
+ let dinUsed=false;
  const k=e.k,ind=!!(e.m||e.lite);
  const warm='Calentamiento 15-20 min: movilidad (hombros, muñecas, cadera) y 4-6 bloques progresivos.';
  const cool='Cierre de antagonistas 10 min: flexiones 3×10 y rotación externa con banda 3×15 (con el día de pesas suman 2 veces por semana).';
  const half=ind?' (la mitad del volumen)':'';
- const o={name:nameOf(e),min:60,secs:[],why:'',src:''};
+ const o={name:nameOf(e)+(e.k==='fuerza'&&e.alt?' · '+(e.alt==='dedos'?'Dedos y tracción':'Piernas y potencia'):''),min:60,secs:[],why:'',src:''};
  const add=(h,l)=>o.secs.push({h:h,l:l});
+ const withDin=()=>{if(!dinOn(a))return;add('Dinámicos y coordinación',dinLines(a,lvl,wk));o.min+=20;dinUsed=true;};
  const testLine=e.test?['Test de dedos: suspensión de 10 s en regleta de 20 mm con carga añadida (kg; negativo = asistencia). Regístralo en la pestaña Registro.']:null;
  if(k==='tecnica'){
   o.min=e.lite?45:90;
   add('Calentamiento',[warm]);
+  if(!e.lite&&!e.reen)withDin();
   add('Parte principal'+half,['20-40 min de vías o bloques 1-2 grados por debajo del máximo: pies silenciosos y repetir con mejor técnica.','10-30 min cerca del límite.']);
   if(e.reen&&!e.lite&&a.hang){
    const w=a.peso,t=a.test,ld=w&&t!=null?' Carga calculada: '+fmtKg(.6*(w+t)-w)+' kg sobre tu peso corporal (60% de tu test).':'';
    add('Hangboard (reentrada)',[wk&&wk.abra?'Solo Abrahangs (~40%, pies apoyados), 4×10 s con 20 s de pausa.':'Suspensiones hasta el 60% (Abrahangs o semiarqueo), 4×10 s con 3 min de pausa; sin máximos ni campus.'+ld]);
   }
+  {const hl=horstLow(a);if(hl&&(hl.areas.indexOf('mental')>=0||hl.areas.indexOf('tecnica')>=0))add('Práctica deliberada · criterio del plan',['Lectura de bloque: antes de cada intento, repasa agarre por agarre y pies y decide la secuencia.','Visualización: ensaya el bloque con los ojos cerrados antes de pegar.','Rutina pre-pegue: respiración, revisión de pies y un gesto fijo antes de cada intento.']);}
   add('Cierre',[cool]);
   o.why=e.reen?'Tras una parada de 7 días o más baja la tolerancia a la carga: se vuelve con técnica y volumen, hangboard hasta el 60% y sin Fuerza máxima (Hörst; Devise 2022).':'La técnica va primero y el volumen submáximo se recupera rápido.';o.src=e.reen?'fuente 6, Hörst y criterio del plan':'fuentes 3, 7, 8, 12 y T4C Beginners';
  }else if(k==='fuerza'){
   o.min=e.m?50:90;
   add('Calentamiento',[warm,'Añade 2 suspensiones de 10 s al 60%.']);
-  add('Hangboard',hbLines(a,lvl,wk,e));
+  if(!e.m)withDin();
+  if(e.alt==='piernas')add('Piernas y potencia',piernasLines(a,wk));
+  else{
+   const hb=hbLines(a,lvl,wk,e),dz=wk&&wk.inj&&wk.inj.zones.dedos;
+   if(e.alt==='dedos'&&a.hang&&!(wk&&wk.abra)&&!(dz&&(dz.restricted||dz.vulnerable)))hb.push('Opción del '+GRUPO+': 7 s colgado y 53 s de pausa ×3, 2-3 series.');
+   add('Hangboard',hb);
+   if(e.alt==='dedos')add('Dedos y tracción',dedosExtraLines(a,lvl,wk));
+  }
   add('Boulder'+half,[boulderLine(lvl,e.sub)]);
   if(testLine)add('Test',testLine);
   add('Cierre',[cool]);
-  o.why='La fuerza de dedos es la variable que más predice el rendimiento; el trabajo específico 2 veces por semana mejora más que solo escalar.'+(e.sub?' Con los dedos restringidos se pasa a fuerza submáxima (criterio del plan).':'');o.src='fuentes 1, 2, 6, 7';
+  o.why='La fuerza de dedos es la variable que más predice el rendimiento; el trabajo específico 2 veces por semana mejora más que solo escalar.'+(e.sub?' Con los dedos restringidos se pasa a fuerza submáxima (criterio del plan).':'')+(e.alt?' Las sesiones de fuerza alternan dedos y tracción con piernas y potencia, como en el '+GRUPO+'.':'');o.src='fuentes 1, 2, 6, 7'+(e.alt?', '+GRUPO:'');
  }else if(k==='resistencia'){
   o.min=e.lite?45:75;
   add('Calentamiento',[warm]);
-  add('Resistencia de fuerza'+half,lvl==='avanzado'?['3-5 vías casi máximas con 10 min de pausa.','Repeaters 30 s/30 s ×2-4.']:['4×4 de unos 30 min, o intervalos en vía.','Repeaters 30 s/30 s ×2-4.']);
+  {const rl=lvl==='avanzado'?['3-5 vías casi máximas con 10 min de pausa.','Repeaters 30 s/30 s ×2-4.']:['4×4 de unos 30 min, o intervalos en vía.','Repeaters 30 s/30 s ×2-4.'];
+   if(a.estilo!=='clasica')rl.push('El 4×4 de boulder puede hacerse con bloques de estilo competencia (dinámicos y coordinación), según el '+GRUPO+'.');
+   add('Resistencia de fuerza'+half,rl);}
   if(a.hang&&!(wk.inj&&wk.inj.zones.dedos.restricted)&&lvl!=='principiante'&&!ind)add('Hangboard opcional',['Repeaters 7 s/3 s ×6, 3 series al 60%.'+(a.peso&&a.test!=null?' Carga calculada: '+fmtKg(.6*(a.peso+a.test)-a.peso)+' kg.':'')]);
   add('Cierre',[cool]);
   o.why='Al 80% el hangboard sube fuerza y resistencia; la resistencia local se entrena por bloques.';o.src='fuentes 4, 5, 6 y T4C';
  }else if(k==='potres'){
   o.min=75;
   add('Calentamiento',[warm]);
+  withDin();
   add('Potencia-resistencia',['Circuitos de 6-10 movimientos o 4×4 de bloques, 3-5 series con 4 min de pausa.']);
   add('Cierre',[cool]);
   o.why='En boulder dominan los esfuerzos máximos cortos con recuperación repetida.';o.src='fuente 4 y T4C';
@@ -990,18 +1151,30 @@ function content(e,wk,a,lvl){
  }else if(k==='pesas'){
   o.min=50;
   const l=[pesasScheme(wk.pk),'Autorregula con 2 repeticiones en reserva.','Sentadilla o peso muerto rumano.','Press (banca o flexiones).',(wk.inj&&wk.inj.zones.codo&&(wk.inj.zones.codo.restricted||wk.inj.zones.codo.vulnerable))?'Remo ligero y pocas dominadas: codo vulnerable (criterio del plan).':(e.light?'Remo o dominadas en versión ligera: mañana hay sesión dura.':'Remo o dominadas.'),'Rotación externa y core (hollow, elevaciones de piernas).'];
+  if(lvl==='principiante'&&!a.piePlano)l.push('Pantorrillas (elevaciones de talón 15-20 ×3) y pie corto 3×30 s ('+GRUPO+').');
   if(a.piePlano)l.push('Pie plano: pie corto 3×30 s y elevaciones de talón.');
   add('Pesas',l);
   o.why='Autorregular por repeticiones en reserva gana más fuerza que un % fijo.';o.src='fuente 9 y fuente 3';
  }else if(k==='yoga'){
   const baja=a.flex==='baja';
-  o.min=e.short?20:(baja?35:25);
-  add(e.soft?'Yoga suave (descanso activo)':'Movilidad',baja?['Cadera e isquios: rana, paloma, pancake y pinza, 2×45-60 s cada una.',e.short?'Versión corta de 20 min.':'Duración total 30-40 min.']:['Mantenimiento de movilidad 20-30 min.']);
+  o.min=e.short?20:(e.soft?30:(baja?60:40));
+  add(e.soft?'Movilidad suave (descanso activo)':'Movilidad y flexibilidad',movLines(e.short||e.soft).concat(e.short?['Versión corta de 20 min.']:[e.soft?'Sin forzar los rangos.':'Duración total 40-60 min.']));
   if(baja)add('A diario',['10 min de movilidad de cadera.']);
-  o.why='Criterio del plan para tu flexibilidad; las fuentes no lo cubren de forma directa.';o.src='criterio del plan';
+  const dz=wk&&wk.inj&&wk.inj.zones.dedos;
+  if((lvl==='intermedio'||lvl==='avanzado')&&!(dz&&dz.restricted)&&!e.short&&!e.soft){
+   const l=['Pinza, regleta de 20 mm y roma: 30 s, 3 por mano, 3-4 series.'].concat(asymText(latestTests(a)&&latestTests(a).tests));
+   add('Agarres específicos (opcional, al final)',l);
+  }
+  o.why='Sesión de movilidad del grupo en lugar de yoga genérico; con flexibilidad baja se hacen 2 por semana si hay días y con media o alta 1.';o.src=GRUPO+' y criterio del plan';
  }else if(k==='parada'){
   o.min=0;add('Parada',['Sin sesiones. Movilidad suave opcional si te sientes bien.']);o.why='Descansar por completo mientras dura la parada; al volver hay semanas de reentrada.';o.src='criterio del plan';
  }
+ if(lvl==='principiante'&&CLIMB.indexOf(k)>=0){
+  const ci=o.secs.findIndex(x=>x.h==='Cierre'),cs={h:'Core · '+GRUPO,l:coreLines()};
+  if(ci>=0)o.secs.splice(ci,0,cs);else o.secs.push(cs);
+  o.src+=(o.src?', ':'')+GRUPO;
+ }
+ if(dinUsed){o.why+=' Dinámicos y coordinación: en el boulder de competencia dominan los esfuerzos máximos cortos y repetidos, y se entrenan con el sistema nervioso fresco.';o.src+=(o.src?', ':'')+'fuente 4, '+GRUPO+' y criterio del plan';}
  injSections(o,e,wk);
  return o;
 }
@@ -1035,7 +1208,28 @@ function diagnose(a,plan,wk){
    items.push({t:'Fuerza de dedos: '+fmtN(ratio,2),x:weak?'Eslabón débil: dedos. La referencia aproximada para tu grado es '+fmtN(exp,2)+'.':'En línea con la referencia aproximada ('+fmtN(exp,2)+').',why:'Ratio = (peso + añadido) / peso en regleta de 20 mm, 10 s. Referencia aproximada: 1,0 + 0,05 × V.',src:'fuentes 1, 2, 6'});
   }else items.push({t:'Fuerza de dedos: '+fmtN(ratio,2),x:'Indica tu grado de boulder para compararlo con la referencia aproximada.',why:'La fuerza de dedos es la variable número 1.',src:'fuentes 1, 2, 3, 4'});
  }else items.push({t:'Test de dedos pendiente',x:'Haz el test esta semana: suspensión de 10 s en regleta de 20 mm con kg añadidos (negativo = asistencia).',why:'Medirlo al inicio y cada 4-6 semanas permite ajustar cargas.',src:'fuentes 1 y 6, regla 1'});
- if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: yoga hasta 2 veces por semana si hay días y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
+ if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: hasta 2 sesiones de movilidad por semana si hay días y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
+ const hl=horstLow(a);
+ if(hl){
+  const nm=hl.areas.map(x=>HORST_AREAS.find(y=>y[0]===x)[1]);
+  const tot=HORST_AREAS.map(y=>y[1]+' '+a.horst[y[0]]+'/50').join(' · ');
+  items.push({t:'Área a priorizar: '+nm.join(' y '),x:'Totales de la autoevaluación: '+tot+'. '+(hl.areas.some(x=>x!=='fisica')?'Las sesiones de Técnica incluyen práctica deliberada (lectura de bloque, visualización y rutina pre-pegue).':'Prioriza el trabajo físico del plan.'),why:'El área con menor total de la autoevaluación del libro (30 ítems) es la que más margen tiene.',src:'criterio del plan y '+GRUPO});
+ }
+ if(dinOn(a))items.push({t:'Dinámicos y coordinación incluidos',x:'Estilo de boulder: '+ESTILOS.find(y=>y[0]===a.estilo)[1]+'; autoevaluación de dinámicos: '+a.dinamicos+'. Se añade un bloque de 15-25 min tras el calentamiento en las sesiones de escalada.',why:'En boulder de competencia dominan los esfuerzos máximos cortos, dinámicos y coordinados.',src:'fuente 4, '+GRUPO});
+ else items.push({t:'Dinámicos y coordinación: no incluidos',x:'Estilo roca clásica y dinámicos '+a.dinamicos+': el plan no añade el bloque. Cámbialo en el perfil si quieres entrenarlos.',why:'Solo se añade con estilo de competencia o ambos, o con dinámicos bajos.',src:'criterio del plan'});
+ {
+  const lt=latestTests(a),pt=latestTests(a,1);
+  if(lt){
+   const t=lt.tests,u=t.unidad;
+   const asy=gripAsym(t);
+   const rows=[];
+   TEST_GRIP.forEach(g=>['I','D'].forEach(sd=>{const k=g[0]+sd,v=t[k];if(v==null)return;const pv=pt&&pt.tests?pt.tests[k]:null;rows.push(g[1]+(sd==='I'?' izq.':' der.')+': '+fmtN(unitFromKg(v,u),1)+' '+u+(pv!=null?' (antes '+fmtN(unitFromKg(pv,u),1)+', '+(v-pv>=0?'+':'')+fmtN(unitFromKg(v-pv,u),1)+')':''));}));
+   TEST_OTHER.forEach(o=>{const v=t[o[0]];if(v==null)return;const pv=pt&&pt.tests?pt.tests[o[0]]:null;rows.push(o[1].replace(/ \(.*\)$/,'')+': '+fmtN(v,0)+(pv!=null?' (antes '+fmtN(pv,0)+', '+(v-pv>=0?'+':'')+fmtN(v-pv,0)+')':''));});
+   if(t.sentadilla)rows.push('Sentadilla profunda: '+(t.sentadilla==='si'?'sí':'no'));
+   items.push({t:'Tests completos del '+lt.fecha,x:(pt?'Último frente al anterior ('+pt.fecha+'): ':'Primera medición; en la próxima revisión verás la evolución. ')+rows.join(' · ')+'.',why:'Batería de tests del grupo: fuerza específica, resistencia, flexibilidad y core.',src:GRUPO});
+   if(asy.length)items.push({t:'Asimetría',x:asy.map(x=>x.name+': lado '+x.weak+' '+fmtN(x.pct,0)+' % más débil').join('; ')+'. Prioriza el lado débil en agarres específicos.',why:'Una diferencia izquierda/derecha mayor del 10 % en una prueba de agarre es asimetría.',src:'criterio del plan'});
+  }
+ }
  if(a.dominadas!=null&&a.dominadas<5)items.push({t:'Eslabón: tracción general',x:'Menos de 5 dominadas: suma remo y dominadas asistidas en el día de pesas.',why:'La fuerza general y específica deben estar en el programa.',src:'fuente 3'});
  const inj=(wk&&wk.inj)||plan.inj;
  if(wk&&wk.unrec&&wk.unrec.length)items.push({t:'Parada por lesión sin recuperar',x:'Zona: '+wk.unrec.map(z=>ZN[z]).join(', ')+'. Se mantienen sus restricciones y el hangboard es solo Abrahangs hasta marcarla como recuperada en una revisión de ciclo o en el perfil.',why:'Volver a cargar una zona sin recuperar es la causa más habitual de recaída.',src:'criterio del plan'});
@@ -1111,7 +1305,9 @@ function csvAthletes(list){
   ['detalle_lesion',a=>a.lesDetalle,1],['dolor_dedos',a=>a.dolorDedos],['chasquido',a=>a.chasquido],['hangboard',a=>a.hang],['acceso_pesas',a=>a.pesasAcceso],
   ['quiere_pesas',a=>a.quierePesas],['quiere_yoga',a=>a.quiereYoga],['pie_plano',a=>a.piePlano],['sube_peso',a=>a.subePeso],['notas',a=>a.notas,1],
   ['paradas',a=>a.paradas.map(x=>x.ini+'/'+x.fin+'/'+x.motivo+'/'+x.zona+'/'+(x.recuperada?'recuperada':'')).join(';'),1],
-  ['revisiones',a=>a.revisiones.map(r=>r.fecha+'/'+(r.kg==null?'':r.kg)+'/'+r.boulder+'/'+r.roca+'/'+(r.dominadas==null?'':r.dominadas)+'/'+r.flex+'/'+r.recuperadas.join('+')).join(';'),1]];
+  ['revisiones',a=>a.revisiones.map(r=>r.fecha+'/'+(r.kg==null?'':r.kg)+'/'+r.boulder+'/'+r.roca+'/'+(r.dominadas==null?'':r.dominadas)+'/'+r.flex+'/'+r.recuperadas.join('+')).join(';'),1],
+  ['estilo_boulder',a=>a.estilo],['dinamicos',a=>a.dinamicos],['horst_mental',a=>a.horst.mental],['horst_tecnica',a=>a.horst.tecnica],['horst_fisica',a=>a.horst.fisica],
+  ['tests_completos',a=>a.revisiones.filter(r=>r.tests).map(r=>r.fecha+':'+testKeys().filter(k=>r.tests[k]!=null).map(k=>k+'='+r.tests[k]).concat(r.tests.sentadilla?['sentadilla='+r.tests.sentadilla]:[]).join('|')).join(';'),1]];
  return toCsv(cols,list);
 }
 function csvLogs(list,aths){
@@ -1383,22 +1579,35 @@ function blockHtml(e,d,interactive){
 }
 function blkSub(e){
  if(e.k==='roca')return(e.total>1?'Día '+e.n+'/'+e.total:'Jornada de roca')+(e.lugar?' · '+e.lugar:'');
+ if(e.k==='fuerza'&&e.alt)return(e.alt==='dedos'?'Dedos y tracción':'Piernas y potencia')+(e.test?' · test':'');
  const L={fuerza:'Dedos y boulder',resistencia:'Resistencia',potres:'Potencia',tecnica:'Técnica',aerobica:'ARC',descarga:'Medio volumen',roca:'Jornada de roca',evento:'Día objetivo',pesas:'Fuerza general',yoga:'Movilidad',puesta:'Medio volumen',corta_fuerza:'45 min',corta_libre:'45-60 min'};
  return(L[e.k]||'')+(e.test?' · test':'');
 }
 function defaultWeek(a){return weekIndex(a,today());}
 function legendHtml(){
- const it=[['fuerza','Fuerza'],['resistencia','Resistencia'],['tecnica','Técnica/aeróbica'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga'],['descanso','Descanso'],['descarga','Descarga'],['exam','Poco tiempo'],['puesta','Puesta a punto'],['parada','Parada']];
+ const it=[['fuerza','Fuerza'],['resistencia','Resistencia'],['tecnica','Técnica/aeróbica'],['roca','Roca'],['pesas','Pesas'],['yoga','Movilidad'],['descanso','Descanso'],['descarga','Descarga'],['exam','Poco tiempo'],['puesta','Puesta a punto'],['parada','Parada']];
  return '<div class="legend">'+it.map(x=>'<span><i class="sw g-'+x[0]+'"></i>'+x[1]+'</span>').join('')+'<span><i class="sw maint g-fuerza"></i>Mantenimiento</span><span><i class="sw reen g-tecnica"></i>Reentrada</span></div>';
 }
 function testsOf(a){return logs.filter(l=>l.athleteId===a.id&&l.tipo==='test'&&l.kg!=null).map(l=>({fecha:l.fecha,kg:l.kg}));}
 function ratioTxt(a,kg){return a.peso?fmtN(ratioDedos(a,kg),2):'—';}
+function testsFormHtml(r){
+ const tv=k=>r.t[k]==null?'':r.t[k];
+ let h='<details class="tdet" id="rv-tests"'+(r.open?' open':'')+'><summary>Tests completos (opcional)</summary>';
+ h+='<p class="sub">Batería de tests del grupo ('+GRUPO+'). Elige la unidad de las cargas; se guardan en kg.</p>';
+ h+=fld('rv-t-unit','Unidad de las cargas','<select id="rv-t-unit" name="rv-t-unit" data-u="'+r.u+'">'+opt([['kg','kg'],['lb','lb']],r.u)+'</select>');
+ h+='<h4>Fuerza específica: carga por mano ('+r.u+')</h4><div class="tgrid">'+TEST_GRIP.map(g=>'<div class="fld"><b>'+g[1]+'</b><div class="pair"><div class="fld"><label for="rv-t-'+g[0]+'I">Izq.</label>'+inp('rv-t-'+g[0]+'I','number',tv(g[0]+'I'),'inputmode="decimal" step="0.1" min="0"')+'</div><div class="fld"><label for="rv-t-'+g[0]+'D">Der.</label>'+inp('rv-t-'+g[0]+'D','number',tv(g[0]+'D'),'inputmode="decimal" step="0.1" min="0"')+'</div></div></div>').join('')+'</div>';
+ h+='<h4>Resistencia, flexibilidad y core</h4><div class="tgrid">'+TEST_OTHER.map(o=>'<div class="fld"><label for="rv-t-'+o[0]+'">'+o[1]+'</label>'+inp('rv-t-'+o[0],'number',tv(o[0]),'inputmode="decimal" step="0.5" min="0"')+'</div>').join('');
+ h+=fld('rv-t-sent','Sentadilla profunda','<select id="rv-t-sent" name="rv-t-sent"><option value=""'+(r.sent?'':' selected')+'>Sin dato</option>'+opt(SINO,r.sent)+'</select>')+'</div></details>';
+ return h;
+}
 function revisionHtml(a,wk,tests){
  if(!S.draft.rev){
   const e=effAthlete(a,tests,'9999-12-31');
-  S.draft.rev={fecha:fd(today()),kg:'',boulder:e.boulder,roca:e.roca,dominadas:e.dominadas==null?'':String(e.dominadas),flex:e.flex,rec:[],nota:''};
+  S.draft.rev={fecha:fd(today()),kg:'',boulder:e.boulder,roca:e.roca,dominadas:e.dominadas==null?'':String(e.dominadas),flex:e.flex,rec:[],nota:'',u:'kg',t:{},sent:'',open:false};
  }
  const r=S.draft.rev;
+ if(!r.t||typeof r.t!=='object')r.t={};
+ if(r.u!=='lb')r.u='kg';
  const zs=ZONAS.filter(z=>(wk.inj&&wk.inj.zones[z].act!=='ninguna')||(wk.unrec&&wk.unrec.indexOf(z)>=0));
  const ser=dedoSeries(a,tests,'9999-12-31');
  let h='<section><div class="card" id="revision"><h3>Revisión de ciclo</h3><p class="sub">'+(wk.cyc.no===1&&wk.cw===0?'Primera semana: deja una línea base. ':'')+'Se hace en cada semana de descarga. El plan usa los valores de la revisión más reciente al iniciar el ciclo siguiente.</p>';
@@ -1412,7 +1621,9 @@ function revisionHtml(a,wk,tests){
  h+=fld('rv-flex','Flexibilidad','<select id="rv-flex" name="rv-flex">'+opt([['baja','Baja'],['media','Media'],['alta','Alta']],r.flex||'media')+'</select>');
  h+='<fieldset class="fld wide"><legend>Lesiones: marca la zona si ya está recuperada</legend>';
  h+=zs.length?'<div class="checks">'+zs.map(z=>'<label><input type="checkbox" id="rv-rec-'+z+'" name="rv-rec-'+z+'"'+(r.rec.indexOf(z)>=0?' checked':'')+'>'+esc(ZN[z])+' recuperada</label>').join('')+'</div>':'<p class="sub">No hay lesiones activas.</p>';
- h+='</fieldset></form><p id="rverr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="frev" class="btn primary">Guardar revisión</button></div></div></section>';
+ h+='</fieldset>';
+ h+=testsFormHtml(r);
+ h+='</form><p id="rverr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="frev" class="btn primary">Guardar revisión</button></div></div></section>';
  return h;
 }
 function viewPlan(){
@@ -1429,6 +1640,7 @@ function viewPlan(){
  const sug=paradaSugerida(a,logs,today());
  if(sug)h+='<div class="warn" role="status"><p><b>¿Paraste?</b> Llevas '+sug.dias+' días sin registros. Si estuviste parado, registra la parada para que el plan se adapte a la vuelta.</p><div class="actions"><button type="button" class="btn primary" data-act="parsug">Registrar la parada</button></div></div>';
  if(a.paradas.some(p=>!p.fin&&p.ini<=fd(today())))h+='<div class="warn" role="status"><p>Tienes una parada abierta (sigues parado). Al volver, marca su fin para planificar la reentrada.</p><div class="actions"><button type="button" class="btn" data-act="parfin">Terminó la parada (hoy)</button></div></div>';
+ if(!a.nuevoVisto)h+='<div class="warn" role="status" id="nuevo"><p><b>Nuevo:</b> completa estilo de boulder y dinámicos. El plan ahora incluye potencia, dinámicos, coordinación y piernas ('+GRUPO+').</p><div class="actions"><button type="button" class="btn primary" data-act="gonuevo">Ir al perfil</button></div></div>';
  h+='<section><div class="bar-nav"><button type="button" class="btn" data-act="prev"'+(S.week===0?' disabled':'')+'>Semana anterior</button><button type="button" class="btn" data-act="next">Semana siguiente</button><button type="button" class="btn" data-act="hoy">Ir a hoy</button></div>';
  h+='<h2>Semana '+(S.week+1)+' · '+esc(wk.label)+'</h2><p class="sub">'+dlabel(wk.mon)+' al '+dlabel(addDays(wk.mon,6))+(wk.cicloTxt?' · '+esc(wk.cicloTxt):'')+(wk.test?' · test de dedos':'')+'</p>';
  if(wk.cyc.why.length&&wk.cw!=null)h+='<div class="card" style="margin-top:8px"><h3>Ajustes del ciclo '+wk.cyc.no+'</h3><ul class="rs">'+wk.cyc.why.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
@@ -1539,6 +1751,8 @@ function viewPerfil(){
  h+=fld('f-boulder','Boulder: máximo encadenado',  '<select id="f-boulder" name="f-boulder">'+opt(BOULD,v.boulder)+'</select>');
  h+=fld('f-roca','Roca: redpoint','<select id="f-roca" name="f-roca">'+opt(ROCAG,v.roca)+'</select>');
  h+=fld('f-foco','Foco','<select id="f-foco" name="f-foco">'+opt([['boulder','Boulder'],['roca','Roca (vías)'],['ambos','Ambos']],v.foco)+'</select>');
+ h+=fld('f-estilo','Estilo de boulder objetivo','<select id="f-estilo" name="f-estilo">'+opt(ESTILOS,v.estilo)+'</select>','Competencia moderna añade dinámicos y coordinación al plan.');
+ h+=fld('f-dinamicos','Autoevaluación de dinámicos y coordinación','<select id="f-dinamicos" name="f-dinamicos">'+opt(DINAMICOS,v.dinamicos)+'</select>','Si es baja, el bloque de dinámicos se añade aunque tu estilo sea roca clásica.');
  h+='<fieldset class="fld wide"><legend>Días disponibles para escalar en el gimnasio</legend><div class="checks">'+DAYS.map((n,d)=>'<label><input type="checkbox" id="f-dia-'+d+'" name="f-dia-'+d+'"'+(v.dias.indexOf(d)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div></fieldset>';
  h+=fld('f-freq','Frecuencia de roca','<select id="f-freq" name="f-freq">'+opt([['nunca','Casi nunca (cada 3-4 semanas o más)'],['15','Cada 15 días'],['8','Cada 8 días']],v.freq)+'</select>');
  h+='<fieldset class="fld wide"><legend>Días de cada salida a roca</legend><div class="checks">'+DAYS.map((n,d)=>'<label><input type="checkbox" id="f-rd-'+d+'" name="f-rd-'+d+'"'+(v.rocaDias.indexOf(d)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div><small>Marca 1, 2, 3 o más días seguidos (p. ej. Sáb+Dom, Vie-Dom o Sáb-Lun). Dom→Lun cuenta como seguido.</small><p id="f-rd-warn" class="warn" role="status"'+(rocaAviso(v.rocaDias)?'':' hidden')+'>'+esc(rocaAviso(v.rocaDias))+'</p></fieldset>';
@@ -1554,6 +1768,7 @@ function viewPerfil(){
  h+=fld('f-evento','Competencia o salida objetivo (opcional)',inp('f-evento','date',v.evento));
  h+='<fieldset class="fld wide"><legend>Meses de exámenes o poco tiempo</legend><div class="checks">'+MONTHS_LONG.map((n,i)=>'<label><input type="checkbox" id="f-mes-'+(i+1)+'" name="f-mes-'+(i+1)+'"'+(v.meses.indexOf(i+1)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div></fieldset>';
  h+=fld('f-flex','Flexibilidad','<select id="f-flex" name="f-flex">'+opt([['baja','Baja'],['media','Media'],['alta','Alta']],v.flex)+'</select>');
+ h+='<fieldset class="fld wide"><legend>Autoevaluación del libro Training for Climbing (opcional)</legend><p class="sub">Tres totales de 0 a 50 del cuestionario de 30 ítems. El área con menor total se muestra como «área a priorizar» en el diagnóstico.</p><div class="tgrid">'+HORST_AREAS.map(x=>'<div class="fld"><label for="f-h-'+x[0]+'">'+x[1]+' (0-50)</label>'+inp('f-h-'+x[0],'number',(v.horst||{})[x[0]]==null?'':v.horst[x[0]],'inputmode="numeric" step="1" min="0" max="50"')+'</div>').join('')+'</div></fieldset>';
  h+=fld('f-test','Test de dedos: kg añadidos (regleta 20 mm, 10 s)',inp('f-test','number',v.test,'inputmode="decimal" step="0.5"'),'Opcional. Negativo = asistencia.');
  h+=fld('f-dominadas','Dominadas máximas',inp('f-dominadas','number',v.dominadas,'inputmode="numeric" step="1" min="0" max="100"'));
  h+='<fieldset class="fld wide"><legend>Lesiones por zona</legend><p class="sub">Lesión actual (si es «en rehabilitación», con diagnóstico) y lesiones anteriores.</p>'+ZONAS.map(z=>'<div class="lesrow"><b>'+esc(ZN[z])+'</b><div class="fld"><label for="f-les-'+z+'">Lesión actual</label><select id="f-les-'+z+'" name="f-les-'+z+'">'+opt(LES_ACT,(v.lesAct||{})[z])+'</select></div><div class="fld"><label for="f-prev-'+z+'">Lesión anterior</label><select id="f-prev-'+z+'" name="f-prev-'+z+'">'+opt(LES_PREV,(v.lesPrev||{})[z])+'</select></div></div>').join('')+'</fieldset>';
@@ -1563,7 +1778,7 @@ function viewPerfil(){
  h+=fld('f-hang','¿Tienes hangboard?','<select id="f-hang" name="f-hang">'+opt(SINO,v.hang)+'</select>');
  h+=fld('f-pesasacceso','Acceso a pesas','<select id="f-pesasacceso" name="f-pesasacceso">'+opt([['gimnasio','Gimnasio'],['casa','Casa'],['no','No']],v.pesasAcceso)+'</select>');
  h+=fld('f-quierepesas','¿Quieres día de pesas?','<select id="f-quierepesas" name="f-quierepesas">'+opt(SINO,v.quierePesas)+'</select>');
- h+=fld('f-quiereyoga','¿Quieres yoga?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>');
+ h+=fld('f-quiereyoga','¿Quieres sesiones de movilidad y flexibilidad?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>');
  h+=fld('f-pieplano','¿Pie plano?','<select id="f-pieplano" name="f-pieplano">'+opt(SINO,v.piePlano)+'</select>');
  h+=fld('f-subepeso','¿Te cuesta subir de peso?','<select id="f-subepeso" name="f-subepeso">'+opt(SINO,v.subePeso)+'</select>');
  h+=fld('f-notas','Notas','<textarea id="f-notas" name="f-notas" maxlength="1000">'+esc(v.notas)+'</textarea>','',true);
@@ -1588,7 +1803,9 @@ function collectParadas(){
 }
 function collectRev(){
  const g=id=>{const el=$(id);return el?el.value:'';};
- return{fecha:g('rv-fecha'),kg:g('rv-kg'),boulder:g('rv-boulder'),roca:g('rv-roca'),dominadas:g('rv-dom'),flex:g('rv-flex'),rec:ZONAS.filter(z=>$('rv-rec-'+z)&&$('rv-rec-'+z).checked),nota:''};
+ const t={};testKeys().forEach(k=>{t[k]=g('rv-t-'+k);});
+ const det=$('rv-tests');
+ return{fecha:g('rv-fecha'),kg:g('rv-kg'),boulder:g('rv-boulder'),roca:g('rv-roca'),dominadas:g('rv-dom'),flex:g('rv-flex'),rec:ZONAS.filter(z=>$('rv-rec-'+z)&&$('rv-rec-'+z).checked),nota:'',u:g('rv-t-unit')==='lb'?'lb':'kg',t:t,sent:g('rv-t-sent'),open:!!(det&&det.open)};
 }
 function collectProfile(){
  const g=id=>{const el=$(id);return el?el.value:'';};
@@ -1597,7 +1814,8 @@ function collectProfile(){
   dias:[0,1,2,3,4,5,6].filter(d=>$('f-dia-'+d)&&$('f-dia-'+d).checked),freq:g('f-freq'),rocaDias:[0,1,2,3,4,5,6].filter(d=>$('f-rd-'+d)&&$('f-rd-'+d).checked),salidas:collectSalidas(),paradas:collectParadas(),inicio:g('f-inicio'),evento:g('f-evento'),
   meses:[1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>$('f-mes-'+m)&&$('f-mes-'+m).checked),flex:g('f-flex'),test:g('f-test'),dominadas:g('f-dominadas'),
   lesAct:zsel('f-les-'),lesPrev:zsel('f-prev-'),lesDetalle:g('f-lesdetalle'),dolorDedos:g('f-dolordedos'),chasquido:g('f-chasquido'),hang:g('f-hang'),pesasAcceso:g('f-pesasacceso'),quierePesas:g('f-quierepesas'),quiereYoga:g('f-quiereyoga'),
-  piePlano:g('f-pieplano'),subePeso:g('f-subepeso'),notas:g('f-notas')};
+  piePlano:g('f-pieplano'),subePeso:g('f-subepeso'),notas:g('f-notas'),
+  estilo:g('f-estilo'),dinamicos:g('f-dinamicos'),horst:{mental:g('f-h-mental'),tecnica:g('f-h-tecnica'),fisica:g('f-h-fisica')}};
 }
 const LOGTYPES=[['tecnica','Técnica y volumen'],['fuerza','Fuerza máxima'],['resistencia','Resistencia de fuerza'],['potres','Potencia-resistencia'],['aerobica','Aeróbica (ARC)'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga y movilidad'],['test','Test de dedos'],['otro','Otro']];
 function tipoName(t){const f=LOGTYPES.find(x=>x[0]===t);return f?f[1]:t;}
@@ -1696,7 +1914,15 @@ document.addEventListener('change',ev=>{
  const f=ev.target.closest&&ev.target.closest('form');
  if(!f)return;
  if(f.id==='fperfil'&&S.draft.perfil){S.draft.perfil.v=collectProfile();const w=$('f-rd-warn');if(w){const t=rocaAviso(S.draft.perfil.v.rocaDias);w.textContent=t;w.hidden=!t;}}
- if(f.id==='frev')S.draft.rev=collectRev();
+ if(f.id==='frev'){
+  const prev=ev.target.getAttribute&&ev.target.getAttribute('data-u');
+  if(ev.target.id==='rv-t-unit'&&prev&&prev!==ev.target.value){
+   const to=ev.target.value;ev.target.setAttribute('data-u',to);
+   TEST_GRIP.forEach(g=>['I','D'].forEach(sd=>{const el=$('rv-t-'+g[0]+sd),n=el?numOrNull(el.value):null;if(n!=null)el.value=String(Math.round(n*(to==='lb'?1/LB:LB)*10)/10);}));
+   const h=document.querySelector('#rv-tests h4');if(h)h.textContent='Fuerza específica: carga por mano ('+to+')';
+  }
+  S.draft.rev=collectRev();
+ }
  if(f.id==='fregistro'){S.draft.registro=collectLog();const w=$('r-kgwrap');if(w)w.hidden=S.draft.registro.tipo!=='test';}
 });
 document.addEventListener('submit',ev=>{
@@ -1724,10 +1950,14 @@ document.addEventListener('submit',ev=>{
    if(x.fin&&x.fin<x.ini){showErr('perr','Parada '+(i+1)+': el fin no puede ser anterior al inicio.');return;}
    if(x.motivo==='lesion'&&!x.zona){showErr('perr','Parada '+(i+1)+': indica la zona de la lesión.');return;}
   }
+  for(let i=0;i<HORST_AREAS.length;i++){
+   const x=HORST_AREAS[i],n=numOrNull(v.horst[x[0]]);
+   if(v.horst[x[0]]!==''&&(n==null||n<0||n>50)){showErr('perr','Autoevaluación '+x[1].toLowerCase()+': el total va de 0 a 50.');return;}
+  }
   showErr('perr','');
   const id=S.draft.perfil.forId==='new'?uuid():S.draft.perfil.forId;
   const prevA=athletes.find(x=>x.id===id);
-  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[]}));
+  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[],nuevoVisto:true}));
   /* el formulario solo se cierra cuando el guardado salió bien; si falla, lo escrito queda y se puede reintentar */
   const form=S.draft.perfil;
   putAthlete(a,{onOk:()=>{
@@ -1763,7 +1993,10 @@ document.addEventListener('submit',ev=>{
   if(v.kg!==''&&numOrNull(v.kg)==null){showErr('rverr','El test de dedos debe ser un número.');return;}
   if(v.dominadas!==''&&numOrNull(v.dominadas)==null){showErr('rverr','Las dominadas deben ser un número.');return;}
   showErr('rverr','');
-  const rev={fecha:v.fecha,kg:numOrNull(v.kg),boulder:v.boulder,roca:v.roca,dominadas:numOrNull(v.dominadas),flex:v.flex,recuperadas:v.rec,nota:''};
+  for(const k of testKeys()){if(v.t[k]!==''&&(numOrNull(v.t[k])==null||numOrNull(v.t[k])<0)){showErr('rverr','Los tests completos deben ser números positivos.');return;}}
+  const tt={unidad:v.u,sentadilla:v.sent};
+  testKeys().forEach(k=>{const isG=/[ID]$/.test(k)&&TEST_GRIP.some(g=>k===g[0]+'I'||k===g[0]+'D');tt[k]=isG?kgFromUnit(v.t[k],v.u):numOrNull(v.t[k]);});
+  const rev={fecha:v.fecha,kg:numOrNull(v.kg),boulder:v.boulder,roca:v.roca,dominadas:numOrNull(v.dominadas),flex:v.flex,recuperadas:v.rec,nota:'',tests:tt};
   const a2=normAthlete(Object.assign({},a,{revisiones:a.revisiones.concat([rev])}));
   putAthlete(a2,{onOk:()=>{S.draft.rev=null;S.draft.perfil=null;toast('Revisión guardada');}});
   return;
@@ -1784,6 +2017,7 @@ document.addEventListener('click',ev=>{
  else if(act==='parsug'){const a=curAthlete(),g=a&&paradaSugerida(a,logs,today());if(g){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{paradas:a.paradas.concat([{ini:g.ini,fin:g.fin,motivo:'otro',zona:'',recuperada:false}])})),{onOk:()=>{toast('Parada registrada; puedes editar el motivo en el perfil');render();}});}}
  else if(act==='parfin'){const a=curAthlete();if(a){const t=fd(today());S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{paradas:a.paradas.map(p=>p.fin?p:Object.assign({},p,{fin:p.ini>t?p.ini:t}))})),{onOk:()=>{toast('Fin de parada registrado');render();}});}}
  else if(act==='revdel'){const a=curAthlete();if(a){const i=Number(b.getAttribute('data-i'));putAthlete(normAthlete(Object.assign({},a,{revisiones:a.revisiones.filter((x,k)=>k!==i)})),{onOk:()=>{toast('Revisión quitada');render();}});}}
+ else if(act==='gonuevo'){S.draft.creating=false;S.draft.perfil=null;if(location.hash==='#perfil'){S.view='perfil';render();}else location.hash='#perfil';}
  else if(act==='cancelnew'){S.draft.creating=false;S.draft.perfil=null;render();}
  else if(act==='prev'){S.week=Math.max(0,S.week-1);S.cal=S.week;render();}
  else if(act==='next'){S.week=S.week+1;S.cal=S.week;render();}

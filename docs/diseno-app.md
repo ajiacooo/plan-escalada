@@ -166,3 +166,40 @@ Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra
 
 ### Corrección sección 11
 - Aplicar también a salidas de 1 día: nada de Pesas el día siguiente y Fuerza máxima ≥48 h después del último día de roca (regla 4). Se acepta que cambie el plan respecto a la versión anterior.
+
+## 13. Potencia, dinámicos, coordinación y piernas (añadido 21-dic a pedido de Angel)
+Fuente: Excel ajustados por el grupo UNAL a partir de T4C (`Entreno intermedio(5.11-5.13a o V3 a V8)(1).xlsx`, `Entreno novatos (5.10d o V3 y menor).xlsm`, `Parametros.xlsx`, `Evaluacion Libro HORST gente UNAL.xlsx`) + fuente 4 (boulder = esfuerzos máximos cortos anaeróbicos repetidos). Etiqueta en la app: **"programa ajustado del grupo (T4C + UNAL)"**; lo que no tenga respaldo en evidencia.md lleva además "criterio del plan".
+
+### Cuestionario (perfil)
+- **Estilo de boulder objetivo**: competencia moderna (dinámicos, coordinación, saltos) / roca clásica (regletas, bloqueos) / ambos. Por defecto: "ambos" si foco boulder o ambos; "roca clásica" si foco roca.
+- **Autoevaluación de dinámicos y coordinación**: baja / media / alta (por defecto media).
+- **Autoevaluación Hörst (opcional)**: tres totales de 0 a 50: mental, técnica-táctica, física (cuestionario de 30 ítems del libro, el grupo ya la usa). El área con menor total se muestra como "área a priorizar" en el diagnóstico; si mental o técnica-táctica es la más baja, añadir a las sesiones de Técnica una nota de práctica deliberada (lectura de bloque, visualización, rutina pre-pegue).
+
+### Sesión de Fuerza máxima-Poder: alternar énfasis
+- Intermedio y avanzado: las sesiones de Fuerza alternan **"Dedos y tracción"** y **"Piernas y potencia"** (como en el Excel: L piernas / X dedos / V piernas y a la semana siguiente al revés). En semanas con una sola sesión de Fuerza, alternar por semana. La parte de boulder casi máximo/límite (30-60 min, 3 min de descanso) es común a ambas.
+  - **Dedos y tracción**: hangboard según reglas existentes (o 7 s/53 s ×3, 2-3 series en avanzado/intermedio sin restricción), lunges en campus con pies (6-12 mov ×2-3), dominadas lastradas 3-5 ×3-5 (peso para 7-8 máx), campus ladder solo avanzado.
+  - **Piernas y potencia**: arrancada con mancuerna 5-8 ×2-3; peso muerto sumo 10-15 ×2-3 o convencional 3-6 ×2-4 con progresión de series 70 / 80 / 85-90 % (calentar 50-60 %); sentadilla profunda; pantorrilla a una pierna 15-20 ×3-4; "puntitas y sentadilla" 15-20 ×3-4; elevación de punta de pie 1-2 min; caminar en talones 1 min. Si no hay pesas: saltos a cajón, zancadas con salto, sentadilla búlgara y pantorrilla con peso corporal.
+- Principiante: no alterna; añade **core en cada sesión de escalada** (programa novatos: elevaciones de rodillas colgado 15-20 ×1-2, supermans 16-20 ×1-2, plancha escaladora 20-30, crunch pies arriba 25-50 ×2-3) y pantorrillas/pie corto en el día de pesas.
+
+### Bloque "Dinámicos y coordinación" (nuevo, en sesiones de escalada)
+- Se añade si el estilo objetivo es competencia o ambos, o si la autoevaluación de dinámicos es baja. 15-25 min tras el calentamiento (con el sistema nervioso fresco), antes del trabajo al límite.
+- Contenido por nivel:
+  - Principiante: dinámicos cortos a presas grandes, saltos al primer agarre controlados, cambios de mano y de pie rápidos, travesía con "toques" (5-8 movimientos ×3-5). Sin campus.
+  - Intermedio: dynos y lanzamientos a una mano, saltos "correr y saltar" (run and jump) sencillos, paddle/dobles a presas grandes, movimientos coordinados en volúmenes, pies a la pared en desplome; 3-6 bloques de estilo competencia, máx 4 pegues cada uno, 3 min descanso.
+  - Avanzado: lo anterior más dinámicos dobles en campus con presas grandes, saltos con cambio de dirección, "bloques de competencia": 4 min por bloque, mínimo 5 bloques, como en un round (programa de Fran).
+- Restricciones: dedos o hombro restringidos → sin dinámicos a presas pequeñas, solo a presas grandes y volúmenes; rodilla o tobillo restringidos → sin saltos ni caídas desde altura (bajar destrepando); principiante → sin campus.
+- Potencia complementaria (en la sesión de Fuerza "Dedos y tracción", intermedio/avanzado): dominadas de potencia (al pecho) 5-12 ×1-3; dominadas con cambio de mano / "barra cruzada" 5 por brazo ×3; dominadas con salto 10 ×3 (programa de Fran).
+- En fase de Resistencia: el 4x4 de boulder puede hacerse con bloques de estilo competencia (dinámicos y coordinación) si el estilo objetivo lo incluye.
+
+### Movilidad y flexibilidad (reemplaza el contenido genérico de yoga)
+- Sesión del grupo (40-60 min): mariposa con contracción-relajación 5/10 (5-10 ×2-3), posición 90/90 (10-15 ×2-3), sentadilla profunda abierta activa 60 s ×2-3, rana con peso 60-90 s ×2-3, tobillo 60 s ×2-3, "wall quack rock" 5 ×2-3, caminar de elefante 5 ×2-3, pancake suave 30-60 s ×2-3, sentadilla cosaca 5 ×1-2, movimiento 90/90 6 ×1-2, plié con agarre de dedos de pie 15 ×1-2, butcher block 60 s ×1-2, crab lift 60 s ×1-2.
+- Opcional al final: **agarres específicos** (pinza, regleta 20 mm, roma) 30 s, 3 por mano, 3-4 series, solo intermedio/avanzado sin restricción de dedos.
+- Flexibilidad baja → 2 sesiones/semana si hay días; media/alta → 1.
+
+### Revisión de ciclo: batería de tests del grupo (opcional)
+- Añadir a la tarjeta de Revisión, en un desplegable "Tests completos (opcional)": carga en roma circular, roma rectangular, pinza, regleta pequeña y regleta 20 mm por mano (izq/der); tiempo de suspensión estática y dinámica (s); sentadilla profunda (sí/no); alcance de brazo arriba der/izq; core: puente (s), plancha lateral (s), crunch en 30 s, plancha (s).
+- Unidad seleccionable kg / lb (convertir y guardar en kg).
+- Guardar en `revisiones[].tests` (jsonb del perfil). Mostrar evolución simple (último vs anterior) en el diagnóstico. Si la diferencia izquierda/derecha en una prueba de agarre supera 10 %, aviso "asimetría" y sugerencia de priorizar el lado débil en agarres específicos (criterio del plan).
+
+### Perfiles existentes
+- No requieren migración de datos: los campos nuevos toman los valores por defecto al cargar y el plan se recalcula solo. Mostrar una vez por perfil un aviso "Nuevo: completa estilo de boulder y dinámicos" con botón que lleva al perfil (marcar como visto en el perfil al guardar).
