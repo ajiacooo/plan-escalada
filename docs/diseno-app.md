@@ -138,3 +138,31 @@ Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra
 
 ### Registro
 - Sin cambios de estructura: cada día de roca se registra por separado (tipo Roca). La carga sRPE semanal ya suma todos los días.
+
+## 12. Continuidad, revisiones de ciclo y paradas (añadido 21-dic a pedido de Angel)
+### Horizonte
+- El plan es continuo: los ciclos se repiten sin fin. El calendario muestra 16 semanas **desde la semana actual** (o la semana navegada), con navegación ilimitada hacia adelante y atrás hasta la fecha de inicio. Numerar "Ciclo N · semana k".
+- La posición en el ciclo solo avanza en semanas de entrenamiento normales; las semanas de exámenes, paradas y reentrada no la avanzan (ver reglas).
+
+### Revisión de ciclo
+- En cada semana de descarga (y en la semana 1 del primer ciclo) aparece la tarjeta "Revisión de ciclo": test de dedos (kg añadidos 20 mm 10 s), grado boulder, grado roca, dominadas, flexibilidad, estado de lesiones (marcar zona "recuperada"). Guardar como `revisiones` (lista con fecha y valores) dentro del perfil; el perfil usa los valores de la revisión más reciente. Los tests de dedos del registro también cuentan.
+- Ajustes automáticos al iniciar el siguiente ciclo, con su "por qué" visible:
+  - Nivel recalculado con los grados nuevos.
+  - Ratio de dedos mejora ≥5 % frente a la revisión anterior → mantener modelo.
+  - Mejora <2 % en dos revisiones seguidas → cambiar énfasis: Bloques 5+1 invierte la prioridad; 4-3-2-1 pasa a 3-2-1 durante un ciclo; 3-2-1 alarga la fase de fuerza 1 semana; DUP y Bloques de 2 semanas suben hangboard de 80 % a 90-100 % si es intermedio/avanzado sin restricción de dedos (fuente 6). Marcar como "criterio del plan" los umbrales 5 % / 2 %.
+  - Si no hay revisión, mantener el modelo y mostrar recordatorio.
+
+### Paradas
+- Lista "Paradas" en el perfil: inicio, fin (puede quedar abierta = sigue parado), motivo (lesión / enfermedad / viaje / trabajo o exámenes / otro), zona si es lesión.
+- Detección: si hay registros y pasan ≥10 días sin ninguno, banner "¿Paraste? Registra la parada" con botón que crea una parada con esas fechas.
+- Al volver (según la duración):
+  - <7 días: seguir donde iba.
+  - 7-20 días: 1 semana de "Reentrada" (Técnica y volumen, hangboard ≤60 %, sin Fuerza máxima) y retomar la fase donde quedó (Hörst: resistencia se pierde tras 7-10 días; Devise: 60 % tras inactividad, fuente 6).
+  - 21-27 días: 2 semanas de Reentrada y reiniciar el ciclo actual desde la semana 1.
+  - ≥28 días: 2 semanas de Reentrada y reiniciar desde la fase base (4-3-2-1 base o Base técnica para principiante; Hörst: tras ≥4 sem de parón).
+  - Motivo lesión: además mantener restricciones de esa zona hasta que se marque "recuperada" en una revisión o en el perfil; hangboard solo Abrahangs.
+- Las semanas dentro de una parada se muestran como "Parada" (gris) sin sesiones; solo movilidad opcional. Las salidas a roca del patrón no se colocan durante paradas.
+- Color: Reentrada = color de Técnica con borde discontinuo; Parada = gris neutro.
+
+### Corrección sección 11
+- Aplicar también a salidas de 1 día: nada de Pesas el día siguiente y Fuerza máxima ≥48 h después del último día de roca (regla 4). Se acepta que cambie el plan respecto a la versión anterior.
