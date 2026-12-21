@@ -101,3 +101,14 @@ Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra
 - **Registro**: añadir a cada sesión "dolor 0-10" y "zona". Aviso si la misma zona tiene dolor ≥3 en 2 registros seguidos: "baja intensidad en esa zona y consulta si persiste".
 - **Reglas de parada** (siempre visibles en el plan, criterio del plan): parar la sesión ante chasquido, dolor agudo localizado o dolor que persiste >48 h; no escalar con dolor >3/10.
 - Etiquetar como "criterio del plan" lo que no tenga fuente en evidencia.md (la evidencia del proyecto solo respalda: dedos y hombros son las lesiones más frecuentes y la prevención es tolerancia progresiva a la carga (fuente 3); cargas bajas en hangboard son seguras (6, 7); sRPE para evitar picos (10)).
+
+## 10. Backend Supabase (decidido 21-dic por Angel)
+- Hosting: GitHub Pages o Vercel (página estática). Esquema y seguridad: `supabase/schema.sql` del repo (tablas `athletes` y `logs`, RLS: cada usuario solo lo suyo; vistas `v_carga_semanal`, `v_tests_dedos` para analizar desde el panel).
+- Configuración pública en `config.js` (opcional, cargado con <script src="config.js"> antes del script principal; si falta, no pasa nada): `window.PLAN_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" }`. La anon key es pública por diseño; la protección es RLS.
+- Librería: supabase-js UMD fijada `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js`, cargada solo si hay config (inyectar el script dinámicamente).
+- **Selección de almacenamiento** (adaptador único con la misma interfaz): 1) `window.claude.use("db")` si responde (dentro de Claude); 2) Supabase si hay config; 3) localStorage. Mostrar en la cabecera qué modo está activo.
+- **Cuenta**: con Supabase, antes de ver datos, pantalla "Entrar" con correo + contraseña (crear cuenta / entrar / ¿olvidaste tu contraseña? → resetPasswordForEmail con redirectTo = URL actual). Botón "Salir". Sesión persistida por supabase-js.
+- Mapeo: perfil → `athletes` {id, nombre, data: perfil completo}. Registro → `logs` {id, athlete_id, fecha, tipo, minutos, rpe, dolor, zona, test_kg, nota, data: registro completo}. Al leer, reconstruir objetos de la app desde `data` (y columnas si faltan). No enviar `owner` (lo pone el default auth.uid()).
+- Migración: si el usuario entra con Supabase y hay datos en localStorage ('ep_athletes', 'ep_logs'), ofrecer botón "Subir mis datos de este navegador" (una vez; no borrar los locales).
+- Exportar: botón "Descargar CSV" no funciona en el artifact de Claude, pero sí en GitHub Pages: mostrar "Copiar CSV" siempre y "Descargar CSV" solo fuera de Claude (cuando no hay window.claude).
+- Errores de red: mensaje visible y reintentar; nunca perder lo escrito en el formulario.

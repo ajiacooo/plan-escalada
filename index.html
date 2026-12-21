@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan de escalada</title>
-<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal, mesociclos de 16 semanas, sesiones detalladas y un registro de carga por esfuerzo percibido. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor.">
-<meta charset="utf-8">
+<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal, mesociclos de 16 semanas, sesiones detalladas y un registro de carga por esfuerzo percibido. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -125,6 +125,7 @@ small{color:var(--muted)}
 <body>
 <div id="app"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
 <script>
 {
 /*LOGIC-START*/
@@ -647,69 +648,294 @@ function notesFor(a,inj){
  return n;
 }
 
-/* ================= estado y almacenamiento ================= */
-const S={view:'plan',sel:null,week:null,draft:{perfil:null,registro:null,creating:false},confirm:null};
-let athletes=[],logs=[],mode='pending',dbh=null,timer=null,unsubs=[],gotA=false,gotL=false,chain=Promise.resolve();
+/* ================= almacenamiento: adaptador con tres backends ================= */
+/*STORE-START*/
+const SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isUuid(s){return typeof s==='string'&&UUID_RE.test(s);}
+function uuid(){
+ try{if(typeof crypto!=='undefined'&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+ return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});
+}
+/* id con forma de uuid, siempre igual para el mismo id antiguo (para subir datos viejos sin duplicar) */
+function legacyUuid(s){
+ const h=[2166136261,2654435761,1597334677,3812015801];s=String(s);
+ for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);for(let k=0;k<4;k++)h[k]=Math.imul(h[k]^(c+k),16777619)>>>0;}
+ const x=h.map(n=>n.toString(16).padStart(8,'0')).join('');
+ return x.slice(0,8)+'-'+x.slice(8,12)+'-4'+x.slice(13,16)+'-'+'89ab'[parseInt(x[16],16)&3]+x.slice(17,20)+'-'+x.slice(20,32);
+}
+function plain(o){const c=Object.assign({},o);delete c.id;return JSON.parse(JSON.stringify(c));}
+
+/* --- mapeo app <-> fila de Supabase (no se envía owner: lo pone auth.uid()) --- */
+function athleteToRow(a){return{id:a.id,nombre:a.nombre||'',data:plain(a)};}
+function rowToAthlete(r){
+ const d=r&&r.data&&typeof r.data==='object'?r.data:{};
+ return normAthlete(Object.assign({nombre:r&&r.nombre},d,{id:r&&r.id}));
+}
+function logToRow(l){
+ return{id:l.id,athlete_id:l.athleteId,fecha:l.fecha,tipo:l.tipo,minutos:Math.round(l.minutos),rpe:l.rpe,dolor:l.dolor,zona:l.zona||null,test_kg:l.kg,nota:l.nota||null,data:plain(l)};
+}
+function rowToLog(r){
+ r=r||{};
+ const d=r.data&&typeof r.data==='object'?r.data:{};
+ const cols={athleteId:r.athlete_id,fecha:r.fecha,tipo:r.tipo,minutos:r.minutos,rpe:r.rpe,dolor:r.dolor,zona:r.zona,kg:r.test_kg,nota:r.nota};
+ return normLog(Object.assign(cols,d,{id:r.id,athleteId:r.athlete_id||d.athleteId}));
+}
+
+/* --- CSV (comas, comillas dobles; texto libre protegido contra fórmulas de hoja de cálculo) --- */
+function csvCell(v,txt){
+ if(v==null)return'';
+ let s=Array.isArray(v)?v.join(';'):String(v);
+ if(txt&&/^[=+\-@\t\r]/.test(s))s="'"+s;
+ return/[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function toCsv(cols,rows){
+ return[cols.map(c=>c[0]).join(',')].concat(rows.map(r=>cols.map(c=>csvCell(c[1](r),c[2])).join(','))).join('\n')+'\n';
+}
+function zonesStr(m){return ZONAS.filter(z=>m&&m[z]&&m[z]!=='ninguna'&&m[z]!=='no').map(z=>z+':'+m[z]).join(';');}
+function csvAthletes(list){
+ const cols=[['id',a=>a.id],['nombre',a=>a.nombre,1],['peso',a=>a.peso],['anios',a=>a.anios],['boulder',a=>a.boulder],['roca',a=>a.roca],['foco',a=>a.foco],
+  ['dias',a=>a.dias],['freq',a=>a.freq],['dia_roca',a=>a.diaRoca],['inicio',a=>a.inicio],['evento',a=>a.evento],['meses',a=>a.meses],['flex',a=>a.flex],
+  ['test_dedos_kg',a=>a.test],['dominadas',a=>a.dominadas],['lesiones_actuales',a=>zonesStr(a.lesAct)],['lesiones_anteriores',a=>zonesStr(a.lesPrev)],
+  ['detalle_lesion',a=>a.lesDetalle,1],['dolor_dedos',a=>a.dolorDedos],['chasquido',a=>a.chasquido],['hangboard',a=>a.hang],['acceso_pesas',a=>a.pesasAcceso],
+  ['quiere_pesas',a=>a.quierePesas],['quiere_yoga',a=>a.quiereYoga],['pie_plano',a=>a.piePlano],['sube_peso',a=>a.subePeso],['notas',a=>a.notas,1]];
+ return toCsv(cols,list);
+}
+function csvLogs(list,aths){
+ const nm={};(aths||[]).forEach(a=>{nm[a.id]=a.nombre;});
+ const cols=[['id',l=>l.id],['athlete_id',l=>l.athleteId],['nombre',l=>nm[l.athleteId]||'',1],['fecha',l=>l.fecha],['tipo',l=>l.tipo],['minutos',l=>l.minutos],['rpe',l=>l.rpe],
+  ['srpe',l=>l.minutos*l.rpe],['dolor',l=>l.dolor],['zona',l=>l.zona],['test_kg',l=>l.kg],['nota',l=>l.nota,1]];
+ return toCsv(cols,list);
+}
+
+/* --- backend local (localStorage u objeto con getItem/setItem) --- */
+function readLocal(st){
+ let a=[],l=[];
+ try{a=(JSON.parse(st.getItem('ep_athletes')||'[]')||[]).map(normAthlete).filter(x=>x.id);}catch(e){a=[];}
+ try{l=(JSON.parse(st.getItem('ep_logs')||'[]')||[]).map(normLog).filter(x=>x.id);}catch(e){l=[];}
+ return{athletes:a,logs:l};
+}
+function localBackend(st){
+ const wr=(a,l)=>{try{st.setItem('ep_athletes',JSON.stringify(a));st.setItem('ep_logs',JSON.stringify(l));}catch(e){throw new Error('El navegador no permite guardar datos.');}};
+ return{kind:'local',live:false,
+  async load(){return readLocal(st);},
+  async putAthlete(a){const d=readLocal(st);const i=d.athletes.findIndex(x=>x.id===a.id);if(i>=0)d.athletes[i]=a;else d.athletes.push(a);wr(d.athletes,d.logs);},
+  async putLog(l){const d=readLocal(st);const i=d.logs.findIndex(x=>x.id===l.id);if(i>=0)d.logs[i]=l;else d.logs.push(l);wr(d.athletes,d.logs);},
+  async delLog(id){const d=readLocal(st);wr(d.athletes,d.logs.filter(x=>x.id!==id));},
+  async delAthlete(id){const d=readLocal(st);wr(d.athletes.filter(x=>x.id!==id),d.logs.filter(x=>x.athleteId!==id));}};
+}
+
+/* --- backend Supabase (client = resultado de supabase.createClient) --- */
+function sbCheck(r){if(r&&r.error)throw r.error;return r;}
+function supabaseBackend(client){
+ async function all(table,order){
+  const out=[];
+  for(let from=0;;from+=1000){
+   const r=sbCheck(await client.from(table).select('*').order(order,{ascending:true}).range(from,from+999));
+   const rows=r.data||[];out.push.apply(out,rows);
+   if(rows.length<1000)break;
+  }
+  return out;
+ }
+ async function many(table,rows){for(let i=0;i<rows.length;i+=200)sbCheck(await client.from(table).upsert(rows.slice(i,i+200)));}
+ return{kind:'supabase',live:false,
+  async load(){
+   const a=await all('athletes','created_at'),l=await all('logs','fecha');
+   return{athletes:a.map(rowToAthlete).filter(x=>x.id),logs:l.map(rowToLog).filter(x=>x.id)};
+  },
+  async putAthlete(a){sbCheck(await client.from('athletes').upsert(athleteToRow(a)));},
+  async putLog(l){sbCheck(await client.from('logs').upsert(logToRow(l)));},
+  async delLog(id){sbCheck(await client.from('logs').delete().eq('id',id));},
+  async delAthlete(id){sbCheck(await client.from('athletes').delete().eq('id',id));}, /* los registros se borran en cascada */
+  async upsertAthletes(list){await many('athletes',list.map(athleteToRow));},
+  async upsertLogs(list){await many('logs',list.map(logToRow));}};
+}
+
+/* --- backend Claude db (el de siempre; las suscripciones actualizan las listas en vivo) --- */
+function claudeBackend(dbh){
+ return{kind:'claude',live:true,
+  async putAthlete(a){await dbh.doc('athletes/'+a.id).set(plain(a));},
+  async putLog(l){await dbh.doc('logs/'+l.id).set(plain(l));},
+  async delLog(id){await dbh.doc('logs/'+id).delete();},
+  async delAthlete(id,logIds){for(const x of logIds||[])await dbh.doc('logs/'+x).delete();await dbh.doc('athletes/'+id).delete();}};
+}
+
+/* --- migración: datos del navegador -> Supabase (upsert por id; no se borra nada local) --- */
+function localCounts(st){const d=readLocal(st);return{athletes:d.athletes.length,logs:d.logs.length};}
+async function migrateLocal(sb,st){
+ const d=readLocal(st),map={};
+ const aths=d.athletes.map(a=>{const id=isUuid(a.id)?a.id:legacyUuid(a.id);map[a.id]=id;return Object.assign({},a,{id:id});});
+ let skipped=0;
+ const logs=[];
+ d.logs.forEach(l=>{
+  const aid=map[l.athleteId];
+  if(!aid){skipped++;return;}
+  logs.push(Object.assign({},l,{id:isUuid(l.id)?l.id:legacyUuid(l.id),athleteId:aid}));
+ });
+ await sb.upsertAthletes(aths);   /* primero perfiles: los registros los necesitan */
+ await sb.upsertLogs(logs);
+ return{athletes:aths.length,logs:logs.length,skipped:skipped};
+}
+
+/* --- elección de backend: 1) Claude db  2) Supabase si hay config  3) localStorage ---
+   Fuera de Claude (sin window.claude) no se espera nada: la decisión es inmediata. */
+function hasSbConfig(cfg){return!!(cfg&&typeof cfg.supabaseUrl==='string'&&cfg.supabaseUrl&&typeof cfg.supabaseAnonKey==='string'&&cfg.supabaseAnonKey);}
+async function chooseBackend(o){
+ if(o.claude){
+  let d=null,tm;
+  try{d=await Promise.race([Promise.resolve(o.getClaudeDb()),new Promise(r=>{tm=setTimeout(()=>r(null),o.timeoutMs==null?10000:o.timeoutMs);})]);}catch(e){d=null;}
+  clearTimeout(tm);
+  if(d)return{kind:'claude',db:d};
+ }
+ if(hasSbConfig(o.config)){
+  try{const client=await o.loadSupabase(o.config);if(client)return{kind:'supabase',client:client};}
+  catch(e){return{kind:'sberror',error:e};}
+ }
+ return{kind:'local'};
+}
+/*STORE-END*/
+
+/* ================= estado ================= */
+const S={view:'plan',sel:null,week:null,draft:{perfil:null,registro:null,creating:false},confirm:null,auth:{email:'',msg:'',err:'',busy:false,recovery:false}};
+/* mode: pending | db (Claude) | sb (Supabase con sesión) | auth (Supabase sin sesión) | sberror | local */
+let athletes=[],logs=[],mode='pending',backend=null,sbClient=null,sbUser=null,netErr=null,authPw='',authPw2='',migMsg='',migHide=false,migBusy=false;
+let timer=null,unsubs=[],gotA=false,gotL=false,chain=Promise.resolve();
 const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let toastT=null;
 function toast(t){const el=$('toast');el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>{el.textContent='';},3500);}
-function uuid(){try{return crypto.randomUUID();}catch(e){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}}
-function loadLocal(){
- try{athletes=(JSON.parse(localStorage.getItem('ep_athletes')||'[]')||[]).map(normAthlete).filter(a=>a.id);}catch(e){athletes=[];}
- try{logs=(JSON.parse(localStorage.getItem('ep_logs')||'[]')||[]).map(normLog).filter(l=>l.id);}catch(e){logs=[];}
+function errMsg(e){
+ const m=String((e&&(e.message||e.error_description||e.details))||e||'');
+ if(/failed to fetch|networkerror|load failed|network request/i.test(m))return'Sin conexión con el servidor. Revisa tu internet.';
+ if(/row-level security|permission denied|jwt/i.test(m))return'El servidor rechazó la operación (sesión vencida o sin permiso). Sal y vuelve a entrar.';
+ if(/relation .* does not exist|schema cache/i.test(m))return'Faltan las tablas en Supabase: corre supabase/schema.sql en el SQL Editor.';
+ return m||'Error desconocido.';
 }
-function saveLocal(){try{localStorage.setItem('ep_athletes',JSON.stringify(athletes));localStorage.setItem('ep_logs',JSON.stringify(logs));}catch(e){}}
+function authMsg(e){
+ const m=String((e&&e.message)||e||'');
+ if(/invalid login credentials/i.test(m))return'Correo o contraseña incorrectos.';
+ if(/email not confirmed/i.test(m))return'Confirma tu correo (revisa tu bandeja) y vuelve a entrar.';
+ if(/already registered|already been registered/i.test(m))return'Ese correo ya tiene cuenta. Usa «Entrar».';
+ if(/password should be at least|weak/i.test(m))return'La contraseña debe tener al menos 6 caracteres.';
+ if(/rate limit|too many/i.test(m))return'Demasiados intentos. Espera unos minutos.';
+ if(/failed to fetch|network/i.test(m))return'Sin conexión con el servidor. Revisa tu internet.';
+ return m||'No se pudo completar la acción.';
+}
+function loadLocal(){const d=readLocal(localStorage);athletes=d.athletes;logs=d.logs;}
 function goLocal(){
  if(mode==='local')return;
- clearTimeout(timer);unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];dbh=null;
- mode='local';loadLocal();render();
+ clearTimeout(timer);unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];
+ mode='local';backend=localBackend(localStorage);netErr=null;loadLocal();render();
 }
 function markDb(){if(mode==='pending'&&gotA&&gotL){clearTimeout(timer);mode='db';}}
-async function initStorage(){
- timer=setTimeout(goLocal,10000);
- let d=null;
- try{d=await window.claude?.use?.('db');}catch(e){d=null;}
- if(mode==='local')return;
- if(!d){goLocal();return;}
- dbh=d;
+function connectClaude(d){
+ backend=claudeBackend(d);
+ timer=setTimeout(fallback,10000);
  try{
   unsubs.push(d.collection('athletes').onSnapshot(snap=>{
-   if(mode==='local')return;
+   if(mode!=='pending'&&mode!=='db')return;
    athletes=snap.docs.filter(x=>x.exists).map(x=>normAthlete(Object.assign({},x.data(),{id:x.id})));
    if(!(snap.docs.length===0&&snap.metadata&&snap.metadata.fromCache))gotA=true;
    markDb();render();
-  },()=>goLocal()));
+  },()=>fallback()));
   unsubs.push(d.collection('logs').onSnapshot(snap=>{
-   if(mode==='local')return;
+   if(mode!=='pending'&&mode!=='db')return;
    logs=snap.docs.filter(x=>x.exists).map(x=>normLog(Object.assign({},x.data(),{id:x.id})));
    if(!(snap.docs.length===0&&snap.metadata&&snap.metadata.fromCache))gotL=true;
    markDb();render();
-  },()=>goLocal()));
- }catch(e){goLocal();}
+  },()=>fallback()));
+ }catch(e){fallback();}
 }
-function enqueue(fn){chain=chain.then(fn).catch(e=>{toast('No se pudo guardar');});return chain;}
-function plain(o){const c=Object.assign({},o);delete c.id;return JSON.parse(JSON.stringify(c));}
-function putAthlete(a){
- if(mode==='db'&&dbh)return enqueue(()=>dbh.doc('athletes/'+a.id).set(plain(a)));
- const i=athletes.findIndex(x=>x.id===a.id);if(i>=0)athletes[i]=a;else athletes.push(a);
- saveLocal();render();return Promise.resolve();
+/* Claude db no respondió: se prueba Supabase (si hay config) y si no, local */
+function fallback(){
+ if(mode==='local'||mode==='sb'||mode==='auth')return;
+ clearTimeout(timer);unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];
+ athletes=[];logs=[];gotA=gotL=false;mode='pending';
+ startWithout(true);
 }
-function putLog(l){
- if(mode==='db'&&dbh)return enqueue(()=>dbh.doc('logs/'+l.id).set(plain(l)));
- logs.push(l);saveLocal();render();return Promise.resolve();
+function loadSupabaseLib(){
+ return new Promise((res,rej)=>{
+  if(window.supabase&&window.supabase.createClient){res();return;}
+  const s=document.createElement('script');let done=false;
+  const fin=f=>v=>{if(!done){done=true;clearTimeout(tm);f(v);}};
+  const tm=setTimeout(()=>{if(!done){done=true;s.remove();rej(new Error('La librería de Supabase tardó demasiado en cargar.'));}},15000);
+  s.src=SB_LIB;s.async=true;s.onload=fin(res);
+  s.onerror=()=>{if(!done){done=true;clearTimeout(tm);s.remove();rej(new Error('No se pudo cargar la librería de Supabase.'));}};
+  document.head.appendChild(s);
+ });
 }
-function delLog(id){
- if(mode==='db'&&dbh)return enqueue(()=>dbh.doc('logs/'+id).delete());
- logs=logs.filter(l=>l.id!==id);saveLocal();render();return Promise.resolve();
+async function makeClient(cfg){
+ if(sbClient)return sbClient;
+ await loadSupabaseLib();
+ if(!(window.supabase&&window.supabase.createClient))throw new Error('La librería de Supabase no está disponible.');
+ return window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
 }
+function startWithout(noClaude){
+ return chooseBackend({claude:noClaude?null:window.claude,config:window.PLAN_CONFIG,timeoutMs:10000,
+  getClaudeDb:()=>window.claude.use('db'),loadSupabase:makeClient}).then(pick=>{
+  if(pick.kind==='claude')connectClaude(pick.db);
+  else if(pick.kind==='supabase')connectSupabase(pick.client);
+  else if(pick.kind==='sberror'){mode='sberror';S.auth.err=errMsg(pick.error);render();}
+  else goLocal();
+ });
+}
+function initStorage(){
+ /* fuera de Claude no hay espera: la decisión es inmediata */
+ if(window.claude)mode='pending';
+ return startWithout(false);
+}
+function redirectUrl(){return location.origin+location.pathname;}
+function connectSupabase(client){
+ sbClient=client;
+ client.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>onAuth(ev,session),0);}); /* sin await dentro del callback */
+ Promise.resolve(client.auth.getSession()).then(r=>onAuth('INITIAL_SESSION',r&&r.data&&r.data.session),()=>onAuth('INITIAL_SESSION',null));
+}
+function onAuth(ev,session){
+ if(!sbClient)return;
+ if(ev==='PASSWORD_RECOVERY'){S.auth.recovery=true;S.auth.err='';S.auth.msg='';mode='auth';render();return;}
+ if(ev==='SIGNED_OUT'||!session){
+  if(ev==='SIGNED_OUT'||mode==='pending'||mode==='auth'){
+   athletes=[];logs=[];sbUser=null;backend=null;netErr=null;S.sel=null;mode='auth';render();
+  }
+  return;
+ }
+ if(S.auth.recovery){mode='auth';render();return;}   /* primero cambiar la contraseña */
+ if(sbUser&&session.user&&sbUser.id===session.user.id&&(mode==='sb'||mode==='pending'))return;
+ enterSb(session);
+}
+async function enterSb(session){
+ sbUser=session.user||{};backend=supabaseBackend(sbClient);mode='pending';render();
+ S.auth.err='';S.auth.msg='';authPw='';authPw2='';
+ await reload();
+}
+async function reload(){
+ if(!backend||backend.kind!=='supabase')return;
+ try{
+  const d=await backend.load();athletes=d.athletes;logs=d.logs;netErr=null;
+ }catch(e){netErr={label:'cargar tus datos',msg:errMsg(e),fn:async()=>{const d=await backend.load();athletes=d.athletes;logs=d.logs;}};}
+ if(mode==='pending'||mode==='sb')mode='sb';
+ render();
+}
+
+/* operaciones: la lista en memoria solo cambia si se guardó bien; si falla queda un aviso con «Reintentar» */
+function enqueue(fn){chain=chain.then(fn);return chain;}
+function run(label,fn,onOk,onFail){
+ return enqueue(async()=>{
+  try{await fn();netErr=null;if(onOk)onOk();render();return true;}
+  catch(e){netErr={label:label,msg:errMsg(e),fn:fn,onOk:onOk};if(onFail)onFail();render();return false;}
+ });
+}
+function upsertList(list,item){const i=list.findIndex(x=>x.id===item.id);if(i>=0)list[i]=item;else list.push(item);}
+function putAthlete(a,o){o=o||{};return run('guardar el perfil',()=>backend.putAthlete(a),()=>{if(!backend.live)upsertList(athletes,a);if(o.onOk)o.onOk();},o.onFail);}
+function putLog(l,o){o=o||{};return run('guardar el registro',()=>backend.putLog(l),()=>{if(!backend.live)upsertList(logs,l);if(o.onOk)o.onOk();},o.onFail);}
+function delLog(id){return run('borrar el registro',()=>backend.delLog(id),()=>{if(!backend.live)logs=logs.filter(l=>l.id!==id);});}
 function delAthlete(id){
  const mine=logs.filter(l=>l.athleteId===id).map(l=>l.id);
- if(mode==='db'&&dbh){
-  mine.forEach(x=>enqueue(()=>dbh.doc('logs/'+x).delete()));
-  return enqueue(()=>dbh.doc('athletes/'+id).delete());
- }
- logs=logs.filter(l=>l.athleteId!==id);athletes=athletes.filter(a=>a.id!==id);saveLocal();render();return Promise.resolve();
+ return run('borrar el perfil',()=>backend.delAthlete(id,mine),()=>{if(!backend.live){logs=logs.filter(l=>l.athleteId!==id);athletes=athletes.filter(a=>a.id!==id);}});
+}
+function leaveSession(){
+ const c=sbClient;
+ return Promise.resolve(c&&c.auth.signOut()).catch(()=>{}).then(()=>onAuth('SIGNED_OUT',null));
 }
 
 /* ================= vistas ================= */
@@ -720,13 +946,20 @@ function curAthlete(){
  return a||null;
 }
 function sortedAthletes(){return athletes.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre,'es'));}
+function modeBadge(){
+ const t={local:'Guardado solo en este navegador',db:'Guardado en tu cuenta de Claude',sb:'Guardado en la nube (Supabase)',auth:'Nube (Supabase): sin sesión',sberror:'Nube (Supabase): sin conexión',pending:'Conectando…'}[mode]||'';
+ let h='<p class="notice" id="modebadge">'+esc(t)+(mode==='sb'&&sbUser&&sbUser.email?' · '+esc(sbUser.email):'')+'</p>';
+ if(mode==='sb')h+='<div class="row"><button type="button" class="btn" data-act="refresh">Actualizar</button><button type="button" class="btn" data-act="signout">Salir</button></div>';
+ return h;
+}
 function header(){
+ if(mode==='auth'||mode==='sberror'||mode==='pending')return '<header class="band"><div class="wrap"><h1>Plan de escalada</h1>'+modeBadge()+'</div></header>';
  const chips=sortedAthletes().map(a=>'<button type="button" class="chip" data-act="pick" data-id="'+esc(a.id)+'" aria-pressed="'+(!S.draft.creating&&a.id===S.sel)+'">'+esc(a.nombre||'Sin nombre')+'</button>').join('');
  const tabs=[['plan','Plan'],['perfil','Perfil'],['registro','Registro']].map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('');
  return '<header class="band"><div class="wrap"><h1>Plan de escalada</h1>'+
   '<nav class="nav" aria-label="Secciones">'+tabs+'</nav>'+
   '<div class="row" role="group" aria-label="Deportista">'+chips+'<button type="button" class="btn" data-act="new">Nuevo perfil</button></div>'+
-  (mode==='local'?'<p class="notice">Guardado solo en este navegador</p>':'')+'</div></header>';
+  modeBadge()+'</div></header>';
 }
 function blockHtml(e,d,interactive){
  const g=GROUP[e.k]||'descanso';
@@ -807,6 +1040,40 @@ function riskHtml(inj){
 function refsHtml(){
  return'<section><h2>Referencias</h2><ol class="refs">'+SRC.slice(1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><p class="sub">Además, los programas T4C de Hörst (Beginners, Intermediate, Advanced).</p></section>';
 }
+function notices(){
+ let h='';
+ if(netErr)h+='<div class="warn red" role="alert"><p><b>No se pudo '+esc(netErr.label)+'.</b> '+esc(netErr.msg)+' Lo que escribiste sigue aquí.</p><div class="actions"><button type="button" class="btn" data-act="retry">Reintentar</button></div></div>';
+ if(mode==='sb'){
+  const c=localCounts(localStorage),key='ep_migrado_'+(sbUser&&sbUser.id);
+  let done=false;try{done=!!localStorage.getItem(key);}catch(e){}
+  if(migMsg)h+='<div class="warn" role="status"><p>'+esc(migMsg)+'</p></div>';
+  if(!done&&!migHide&&(c.athletes||c.logs))h+='<div class="warn" role="status"><p>Hay datos guardados en este navegador ('+c.athletes+' perfil(es), '+c.logs+' registro(s)). Puedes subirlos a tu cuenta; los de este navegador no se borran.</p><div class="actions"><button type="button" class="btn primary" data-act="migrate"'+(migBusy?' disabled':'')+'>Subir mis datos de este navegador</button><button type="button" class="btn" data-act="mighide">Ahora no</button></div></div>';
+ }
+ return h;
+}
+function viewAuth(){
+ const A=S.auth;
+ let h='<section><h2>'+(A.recovery?'Nueva contraseña':'Entrar')+'</h2>';
+ if(A.recovery){
+  h+='<p class="sub">Escribe tu nueva contraseña (mínimo 6 caracteres).</p><form id="fauthnew" class="form" style="margin-top:12px" novalidate>'+
+   fld('a-pw','Nueva contraseña',inp('a-pw','password',authPw,'autocomplete="new-password"'))+
+   fld('a-pw2','Repite la contraseña',inp('a-pw2','password',authPw2,'autocomplete="new-password"'))+'</form>';
+  h+=authMsgs()+'<div class="actions"><button type="submit" form="fauthnew" class="btn primary"'+(A.busy?' disabled':'')+'>Guardar contraseña</button></div>';
+ }else{
+  h+='<p class="sub">Tus perfiles y registros se guardan en tu cuenta. Solo tú los ves desde la app. Incluyen datos de lesiones, que son sensibles.</p><form id="fauth" class="form" style="margin-top:12px" novalidate>'+
+   fld('a-email','Correo',inp('a-email','email',A.email,'autocomplete="email" inputmode="email"'))+
+   fld('a-pw','Contraseña',inp('a-pw','password',authPw,'autocomplete="current-password"'),'Mínimo 6 caracteres.')+'</form>';
+  h+=authMsgs()+'<div class="actions"><button type="submit" form="fauth" class="btn primary"'+(A.busy?' disabled':'')+'>Entrar</button><button type="button" class="btn" data-act="authsignup"'+(A.busy?' disabled':'')+'>Crear cuenta</button><button type="button" class="btn" data-act="authreset"'+(A.busy?' disabled':'')+'>¿Olvidaste tu contraseña?</button></div>';
+ }
+ return h+'</section>';
+}
+function authMsgs(){
+ const A=S.auth;
+ return(A.err?'<p class="warn red" role="alert">'+esc(A.err)+'</p>':'')+(A.msg?'<p class="warn" role="status">'+esc(A.msg)+'</p>':'');
+}
+function viewSbError(){
+ return'<section><h2>No se pudo conectar con la nube</h2><p class="warn red" role="alert">'+esc(S.auth.err||'Error de conexión.')+'</p><div class="actions"><button type="button" class="btn primary" data-act="retrylib">Reintentar</button><button type="button" class="btn" data-act="uselocal">Usar solo en este navegador</button></div></section>';
+}
 function emptyState(){
  return'<div class="empty"><h2>Crea el primer perfil</h2><p class="sub">Responde el cuestionario y se genera un plan de 16 semanas.</p><button type="button" class="btn primary" data-act="new">Crear perfil</button></div>';
 }
@@ -877,6 +1144,18 @@ function weekLoads(a){
  }
  return res;
 }
+function exportHtml(){
+ let h='<h3>Exportar para analizar</h3><p class="sub">CSV de todos tus perfiles y de todos tus registros (dos archivos separados).</p><div class="actions"><button type="button" class="btn" data-act="csvcopy" data-t="a">Copiar CSV de perfiles</button><button type="button" class="btn" data-act="csvcopy" data-t="l">Copiar CSV de registros</button>';
+ if(!window.claude)h+='<button type="button" class="btn" data-act="csvdl" data-t="a">Descargar CSV de perfiles</button><button type="button" class="btn" data-act="csvdl" data-t="l">Descargar CSV de registros</button>';
+ return h+'</div>';
+}
+function csvText(t){return t==='a'?csvAthletes(sortedAthletes()):csvLogs(logs.slice().sort((x,y)=>x.fecha<y.fecha?-1:x.fecha>y.fecha?1:0),athletes);}
+function downloadCsv(t){
+ const blob=new Blob(['\uFEFF'+csvText(t)],{type:'text/csv;charset=utf-8'});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=u;a.download=t==='a'?'perfiles.csv':'registros.csv';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
 function viewRegistro(){
  const a=curAthlete();
  if(!a)return emptyState();
@@ -892,7 +1171,7 @@ function viewRegistro(){
  h+=fld('r-dolor','Dolor (0-10)',inp('r-dolor','number',r.dolor,'inputmode="numeric" min="0" max="10" step="1"'),'0 = sin dolor. No escales con dolor mayor de 3/10.');
  h+=fld('r-zona','Zona del dolor','<select id="r-zona" name="r-zona"><option value=""'+(r.zona?'':' selected')+'>Ninguna</option>'+opt(ZONAS.map(z=>[z,ZN[z]]),r.zona)+'</select>');
  h+=fld('r-nota','Nota',inp('r-nota','text',r.nota,'maxlength="500" autocomplete="off"'),'',true);
- h+='</form><p id="rerr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="fregistro" class="btn primary">Añadir registro</button><button type="button" class="btn" data-act="copy">Copiar JSON</button></div></section>';
+ h+='</form><p id="rerr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="fregistro" class="btn primary">Añadir registro</button><button type="button" class="btn" data-act="copy">Copiar JSON</button></div>'+exportHtml()+'</section>';
  const pw=painWarnings(logs.filter(l=>l.athleteId===a.id));
  h+='<section><h2>Dolor y reglas de parada</h2>'+pw.map(z=>'<div class="warn red" role="alert"><p><b>'+esc(ZN[z])+':</b> dolor de 3 o más en 2 registros seguidos. Baja la intensidad en esa zona y consulta si persiste.</p></div>').join('')+stopRules()+'</section>';
  const L=weekLoads(a),max=Math.max(1,...L.map(x=>x.v));
@@ -922,12 +1201,14 @@ function render(){
  const app=$('app');if(!app)return;
  let body;
  if(mode==='pending')body='<p class="sub">Cargando perfiles…</p>';
+ else if(mode==='auth')body=viewAuth();
+ else if(mode==='sberror')body=viewSbError();
  else if(S.view==='perfil')body=viewPerfil();
  else if(S.view==='registro')body=viewRegistro();
  else body=viewPlan();
  if(mode!=='pending'&&!athletes.length&&!S.draft.creating&&S.view==='perfil'){S.draft.creating=true;body=viewPerfil();}
  const ae=document.activeElement,keep=ae&&ae.id&&app.contains(ae)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
- app.innerHTML=header()+'<main><div class="wrap">'+body+'</div></main>';
+ app.innerHTML=header()+'<main><div class="wrap">'+(mode==='auth'||mode==='sberror'||mode==='pending'?'':notices())+body+'</div></main>';
  if(keep){const el=$(keep.id);if(el){el.focus();try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.e);}catch(x){}}}
 }
 
@@ -943,6 +1224,7 @@ document.addEventListener('input',ev=>{
  if(!f)return;
  if(f.id==='fperfil'&&S.draft.perfil)S.draft.perfil.v=collectProfile();
  if(f.id==='fregistro')S.draft.registro=collectLog();
+ if(f.id==='fauth'||f.id==='fauthnew'){const e=$('a-email'),p=$('a-pw'),q=$('a-pw2');if(e)S.auth.email=e.value;if(p)authPw=p.value;if(q)authPw2=q.value;}
 });
 document.addEventListener('change',ev=>{
  const f=ev.target.closest&&ev.target.closest('form');
@@ -962,8 +1244,13 @@ document.addEventListener('submit',ev=>{
   showErr('perr','');
   const id=S.draft.perfil.forId==='new'?uuid():S.draft.perfil.forId;
   const a=normAthlete(Object.assign({},v,{id:id}));
-  S.sel=id;S.draft.creating=false;S.draft.perfil=null;S.week=null;
-  putAthlete(a).then(()=>{toast('Perfil guardado');location.hash='#plan';if(S.view!=='plan')route();});
+  /* el formulario solo se cierra cuando el guardado salió bien; si falla, lo escrito queda y se puede reintentar */
+  const form=S.draft.perfil;
+  putAthlete(a,{onOk:()=>{
+   if(S.draft.perfil!==form)return;   /* el usuario ya cambió de pantalla o de borrador */
+   S.sel=id;S.draft.creating=false;S.draft.perfil=null;S.week=null;
+   toast('Perfil guardado');location.hash='#plan';if(S.view!=='plan')route();
+  }});
   return;
  }
  if(f.id==='fregistro'){
@@ -979,9 +1266,14 @@ document.addEventListener('submit',ev=>{
   if(dl!=null&&dl>0&&!v.zona){showErr('rerr','Indica la zona del dolor.');return;}
   showErr('rerr','');
   const l=normLog({id:uuid(),athleteId:a.id,fecha:v.fecha,tipo:v.tipo,minutos:mi,rpe:rp,nota:v.nota,kg:v.tipo==='test'?numOrNull(v.kg):null,dolor:dl==null?0:dl,zona:v.zona});
-  S.draft.registro=null;
-  putLog(l).then(()=>toast(dl>3?'Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Registro añadido'));
+  putLog(l,{onOk:()=>{
+   if(S.draft.registro===v)S.draft.registro=null;
+   toast(dl>3?'Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Registro añadido');
+  }});
+  return;
  }
+ if(f.id==='fauth'){authDo('signin');return;}
+ if(f.id==='fauthnew'){authDo('newpw');}
 });
 document.addEventListener('click',ev=>{
  const b=ev.target.closest&&ev.target.closest('[data-act]');
@@ -1000,12 +1292,63 @@ document.addEventListener('click',ev=>{
  else if(act==='delyes'){const a=curAthlete();S.confirm=null;if(a){S.sel=null;S.draft.perfil=null;delAthlete(a.id).then(()=>{toast('Perfil eliminado');location.hash='#plan';route();});}}
  else if(act==='logask'){S.confirm='log:'+b.getAttribute('data-id');render();}
  else if(act==='logyes'){S.confirm=null;delLog(b.getAttribute('data-id'));render();}
+ else if(act==='retry'){if(netErr){const e=netErr;netErr=null;render();run(e.label,e.fn,e.onOk);}}
+ else if(act==='refresh'){reload().then(()=>{if(!netErr)toast('Datos actualizados');});}
+ else if(act==='signout'){leaveSession();}
+ else if(act==='authsignup')authDo('signup');
+ else if(act==='authreset')authDo('reset');
+ else if(act==='retrylib'){mode='pending';S.auth.err='';render();startWithout(false);}
+ else if(act==='uselocal'){S.auth.err='';goLocal();}
+ else if(act==='mighide'){migHide=true;render();}
+ else if(act==='migrate'){
+  if(migBusy||!backend||backend.kind!=='supabase')return;
+  migBusy=true;migMsg='';render();
+  migrateLocal(backend,localStorage).then(r=>{
+   try{localStorage.setItem('ep_migrado_'+sbUser.id,'1');}catch(e){}
+   migMsg='Listo: se subieron '+r.athletes+' perfil(es) y '+r.logs+' registro(s)'+(r.skipped?' ('+r.skipped+' registro(s) sin perfil se omitieron)':'')+'. Los datos de este navegador siguen ahí.';
+   migBusy=false;return reload();
+  }).catch(e=>{migBusy=false;netErr={label:'subir tus datos',msg:errMsg(e),fn:async()=>{const r=await migrateLocal(backend,localStorage);try{localStorage.setItem('ep_migrado_'+sbUser.id,'1');}catch(x){}migMsg='Listo: se subieron '+r.athletes+' perfil(es) y '+r.logs+' registro(s).';await reload();}};render();});
+ }
+ else if(act==='csvcopy'){const t=b.getAttribute('data-t');(async()=>{try{await navigator.clipboard.writeText(csvText(t));toast(t==='a'?'CSV de perfiles copiado':'CSV de registros copiado');}catch(e){toast('No se pudo copiar');}})();}
+ else if(act==='csvdl'){downloadCsv(b.getAttribute('data-t'));}
  else if(act==='copy'){
   const a=curAthlete();if(!a)return;
   const txt=JSON.stringify({athlete:plain(a),logs:logs.filter(l=>l.athleteId===a.id).map(plain)},null,2);
   (async()=>{try{await navigator.clipboard.writeText(txt);toast('JSON copiado');}catch(e){toast('No se pudo copiar');}})();
  }
 });
+async function authDo(kind){
+ const A=S.auth;if(A.busy||!sbClient)return;
+ const email=(A.email||'').trim();
+ A.err='';A.msg='';
+ if(kind==='newpw'){
+  if(authPw.length<6){A.err='La contraseña debe tener al menos 6 caracteres.';render();return;}
+  if(authPw!==authPw2){A.err='Las contraseñas no coinciden.';render();return;}
+ }else{
+  if(!/^\S+@\S+\.\S+$/.test(email)){A.err='Escribe un correo válido.';render();return;}
+  if(kind!=='reset'&&authPw.length<6){A.err='La contraseña debe tener al menos 6 caracteres.';render();return;}
+ }
+ A.busy=true;render();
+ try{
+  let r;
+  if(kind==='signin'){r=await sbClient.auth.signInWithPassword({email:email,password:authPw});if(r.error)throw r.error;}
+  else if(kind==='signup'){
+   r=await sbClient.auth.signUp({email:email,password:authPw,options:{emailRedirectTo:redirectUrl()}});if(r.error)throw r.error;
+   if(!(r.data&&r.data.session))A.msg='Cuenta creada. Revisa tu correo para confirmarla y luego pulsa «Entrar».';
+  }
+  else if(kind==='reset'){r=await sbClient.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl()});if(r.error)throw r.error;A.msg='Si el correo tiene cuenta, te enviamos un enlace para cambiar la contraseña.';}
+  else if(kind==='newpw'){
+   r=await sbClient.auth.updateUser({password:authPw});if(r.error)throw r.error;
+   A.recovery=false;A.msg='';
+   const g=await sbClient.auth.getSession();const ses=g&&g.data&&g.data.session;
+   authPw='';authPw2='';A.busy=false;
+   if(ses)onAuth('SIGNED_IN',ses);else{mode='auth';render();}
+   toast('Contraseña actualizada');return;
+  }
+ }catch(e){A.err=authMsg(e);}
+ A.busy=false;
+ render();
+}
 window.addEventListener('hashchange',route);
 
 function start(data){
@@ -1014,6 +1357,7 @@ function start(data){
  if(data.sel)S.sel=data.sel;
  if(data.week!=null)S.week=data.week;
  if(data.draft&&typeof data.draft==='object')S.draft=Object.assign({perfil:null,registro:null,creating:false},data.draft);
+ try{if(/type=recovery/.test(location.hash))S.auth.recovery=true;}catch(e){}
  route();
  initStorage();
 }
