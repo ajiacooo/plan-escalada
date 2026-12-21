@@ -112,3 +112,57 @@ Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra
 - Migración: si el usuario entra con Supabase y hay datos en localStorage ('ep_athletes', 'ep_logs'), ofrecer botón "Subir mis datos de este navegador" (una vez; no borrar los locales).
 - Exportar: botón "Descargar CSV" no funciona en el artifact de Claude, pero sí en GitHub Pages: mostrar "Copiar CSV" siempre y "Descargar CSV" solo fuera de Claude (cuando no hay window.claude).
 - Errores de red: mensaje visible y reintentar; nunca perder lo escrito en el formulario.
+
+## 11. Salidas a roca de varios días (añadido 21-dic a pedido de Angel)
+### Cuestionario
+- Reemplaza "día de roca (sáb/dom)" por **"Días de cada salida"**: checkboxes Lun–Dom (por defecto Sáb). Permite 1, 2 o 3+ días seguidos (p. ej. Sáb+Dom, Vie–Dom, Sáb–Lun en puente). Validar que sean consecutivos (circular, Dom→Lun cuenta); si no, aviso.
+- Nueva lista **"Salidas planificadas"** (fechas concretas): filas con fecha inicio, fecha fin, lugar (texto) y objetivo (proyecto / volumen / viaje). Sirve para puentes festivos y viajes. Botones añadir/quitar.
+- Compatibilidad: perfiles con el campo antiguo de día de roca → `rocaDias = [ese día]`; sin campo → [Sáb]. No cambiar claves de almacenamiento.
+
+### Reglas de calendario
+- Los días de roca salen del patrón (frecuencia + días de salida) y de las salidas planificadas. Una salida planificada se coloca siempre, incluso en semanas de exámenes o descarga, con aviso ("salida en semana de exámenes/descarga: ve con objetivo suave"). Si una salida planificada cae en una semana que el patrón ya tenía roca, la planificada reemplaza a la del patrón en esa semana.
+- Una salida puede cruzar la semana (Dom→Lun): la colocación se hace por fechas reales, no solo por semana.
+- Cada día de roca = sesión intensa. Día anterior al primer día de roca = descanso (permitido yoga suave). Día siguiente al último día de roca: descanso o yoga/movilidad si la salida fue ≥2 días.
+- Sesiones de gimnasio en semanas con roca: salida de 1 día → máx 2 sesiones de gimnasio + roca (como ahora); 2 días → máx 2 (Fuerza + Resistencia ligera o Técnica); 3+ días → máx 1 (Fuerza o Técnica, la que toque en la fase), y la fase de esa semana se trata como semana de "aplicación".
+- Fuerza máxima al menos 48 h antes del primer día de roca y al menos 48 h después del último (regla 4). Si no cabe, se convierte en Técnica o se cae, con aviso.
+- Pesas: nunca la víspera ni el día siguiente a una salida.
+- Exámenes: el patrón de roca se apaga; solo las salidas planificadas cuentan.
+
+### Contenido de cada día de roca (criterio del plan + regla 4)
+- **Salida de 1 día**: calentar en 2 vías, 3-4 pegues al proyecto con 20-30 min de descanso, cerrar con 1-2 vías de volumen.
+- **Día 1 de varios**: proyecto (3-4 pegues), dejar reserva.
+- **Día 2**: volumen o a vista 1-2 grados bajo el máximo; proyecto solo si te sientes fresco y sin dolor de dedos (máx 2 pegues).
+- **Día 3 en adelante**: volumen suave y técnica; parar ante dolor de dedos o codo.
+- Si el objetivo de la salida planificada es "volumen", todos los días van como volumen. Si es "proyecto", aplicar la secuencia anterior.
+- En semanas con restricción de dedos por lesión, añadir a cada día de roca: "evita regletas pequeñas y arqueo cerrado".
+
+### Registro
+- Sin cambios de estructura: cada día de roca se registra por separado (tipo Roca). La carga sRPE semanal ya suma todos los días.
+
+## 12. Continuidad, revisiones de ciclo y paradas (añadido 21-dic a pedido de Angel)
+### Horizonte
+- El plan es continuo: los ciclos se repiten sin fin. El calendario muestra 16 semanas **desde la semana actual** (o la semana navegada), con navegación ilimitada hacia adelante y atrás hasta la fecha de inicio. Numerar "Ciclo N · semana k".
+- La posición en el ciclo solo avanza en semanas de entrenamiento normales; las semanas de exámenes, paradas y reentrada no la avanzan (ver reglas).
+
+### Revisión de ciclo
+- En cada semana de descarga (y en la semana 1 del primer ciclo) aparece la tarjeta "Revisión de ciclo": test de dedos (kg añadidos 20 mm 10 s), grado boulder, grado roca, dominadas, flexibilidad, estado de lesiones (marcar zona "recuperada"). Guardar como `revisiones` (lista con fecha y valores) dentro del perfil; el perfil usa los valores de la revisión más reciente. Los tests de dedos del registro también cuentan.
+- Ajustes automáticos al iniciar el siguiente ciclo, con su "por qué" visible:
+  - Nivel recalculado con los grados nuevos.
+  - Ratio de dedos mejora ≥5 % frente a la revisión anterior → mantener modelo.
+  - Mejora <2 % en dos revisiones seguidas → cambiar énfasis: Bloques 5+1 invierte la prioridad; 4-3-2-1 pasa a 3-2-1 durante un ciclo; 3-2-1 alarga la fase de fuerza 1 semana; DUP y Bloques de 2 semanas suben hangboard de 80 % a 90-100 % si es intermedio/avanzado sin restricción de dedos (fuente 6). Marcar como "criterio del plan" los umbrales 5 % / 2 %.
+  - Si no hay revisión, mantener el modelo y mostrar recordatorio.
+
+### Paradas
+- Lista "Paradas" en el perfil: inicio, fin (puede quedar abierta = sigue parado), motivo (lesión / enfermedad / viaje / trabajo o exámenes / otro), zona si es lesión.
+- Detección: si hay registros y pasan ≥10 días sin ninguno, banner "¿Paraste? Registra la parada" con botón que crea una parada con esas fechas.
+- Al volver (según la duración):
+  - <7 días: seguir donde iba.
+  - 7-20 días: 1 semana de "Reentrada" (Técnica y volumen, hangboard ≤60 %, sin Fuerza máxima) y retomar la fase donde quedó (Hörst: resistencia se pierde tras 7-10 días; Devise: 60 % tras inactividad, fuente 6).
+  - 21-27 días: 2 semanas de Reentrada y reiniciar el ciclo actual desde la semana 1.
+  - ≥28 días: 2 semanas de Reentrada y reiniciar desde la fase base (4-3-2-1 base o Base técnica para principiante; Hörst: tras ≥4 sem de parón).
+  - Motivo lesión: además mantener restricciones de esa zona hasta que se marque "recuperada" en una revisión o en el perfil; hangboard solo Abrahangs.
+- Las semanas dentro de una parada se muestran como "Parada" (gris) sin sesiones; solo movilidad opcional. Las salidas a roca del patrón no se colocan durante paradas.
+- Color: Reentrada = color de Técnica con borde discontinuo; Parada = gris neutro.
+
+### Corrección sección 11
+- Aplicar también a salidas de 1 día: nada de Pesas el día siguiente y Fuerza máxima ≥48 h después del último día de roca (regla 4). Se acepta que cambie el plan respecto a la versión anterior.
