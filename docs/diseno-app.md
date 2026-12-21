@@ -258,3 +258,40 @@ Fuente: Excel ajustados por el grupo UNAL a partir de T4C (`Entreno intermedio(5
   - v1: completa estilo de boulder, dinámicos y autoevaluación (botón → perfil).
   - v2: la prevención va primero en cada sesión; el test es una vez por ciclo con protocolo guiado en la pestaña Tests (botón → Tests); marca los días en que no puedes entrenar (botón → perfil); hay cronómetros para varias personas (botón → Cronómetros); el registro ahora es solo de sesiones.
 - Botón "Entendido" marca `cambiosVistos = VERSION_CAMBIOS` y guarda el perfil. Los perfiles nuevos se crean con `cambiosVistos = VERSION_CAMBIOS`.
+
+## 15. Series, repeticiones, intentos y modo entrenar interactivo (añadido 21-dic a pedido de Angel)
+
+### 15.1 Prescripción completa en cada ejercicio
+- Todos los ejercicios de todas las sesiones (calentamiento, prevención, bloques principales, cierre, pesas, movilidad, tests) se definen como datos estructurados: nombre, **series**, **repeticiones o tiempo**, **intensidad** (RIR, RPE, % o grado relativo), **descanso**, y "cómo hacerlo" (1-2 frases). Nada de ejercicios sin series/reps.
+- Se muestra compacto: "3 × 8-12 · RIR 2 · descanso 90 s"; al tocar el ejercicio se despliega "cómo hacerlo".
+- Los rangos de las fuentes se concretan por nivel: principiante = extremo bajo del rango; intermedio = medio; avanzado = alto. En fase de descarga o reentrada, la mitad de las series. Ejemplo: dominadas lastradas T4C 3-5 × 3-5 → principiante no aplica, intermedio 4 × 4, avanzado 5 × 5.
+- Calentamiento con dosis explícitas: aeróbico 5 min; movilidad 5 min (lista con reps); 4-6 bloques progresivos ×1 pegue cada uno, 1 min entre ellos; dominadas escapulares 1 × 6-12.
+
+### 15.2 Regla de intentos (boulder y vías)
+Mostrar en cada bloque de escalada, con su número concreto (T4C + criterio del plan):
+- **Bloques al límite**: máximo 4 pegues por bloque (avanzado 5), 3 min de descanso entre pegues, 3-7 bloques según nivel (principiante 2-3, intermedio 3-5, avanzado 5-7). Si tras 2 pegues no hay progreso (no llegas más alto ni resuelves el movimiento clave): trabaja por partes el movimiento clave (máx 3 intentos del movimiento), haz 1 pegue completo final y pasa al siguiente. Si tras el máximo no sale: márcalo como **proyecto pendiente** (se recuerda en la siguiente sesión de fuerza) y sigue con otro.
+- **Casi máximos** (1-3 grados bajo tu límite): máx 3 pegues; si no sale en 3, baja un grado.
+- **Técnica y volumen**: 1-2 pegues; si no sale en 2, cámbialo por uno más fácil (lo que importa es la calidad).
+- **Dinámicos y coordinación**: 4-6 intentos por movimiento, 1-2 min entre intentos; para cuando la calidad baje.
+- **4x4**: si caes, cambia ese bloque por uno más fácil para mantener las 4 vueltas sin parar.
+- **Vías**: proyecto 3-4 pegues con 20-30 min; resistencia, 2-3 vías casi máximas con 10 min.
+- **Fin de la parte al límite**: cuando 2 pegues seguidos salen peor que el anterior (fatiga) o se acaba el tiempo del bloque.
+
+### 15.3 Modo entrenar (interactivo)
+- Botón **"Empezar sesión"** en cada sesión (destacado en la de hoy). Abre una vista paso a paso a pantalla completa (ruta #entrenar) con barra de progreso.
+- Paso 1 siempre **Seguridad y prevención**: casilla "Leí las reglas de parada" para continuar; prehab con sus series marcables.
+- Cada ejercicio muestra sus series como casillas grandes; al marcar una serie arranca solo el **descanso** del ejercicio (motor de cronómetros de la sección 14, con pitido y vibración); botón "Saltar descanso".
+- Campo opcional de carga por serie (kg) en pesas y hangboard; después de la serie, 3 botones rápidos: **Fácil / Justo / Al fallo**. Para la próxima vez la app sugiere la carga: Fácil → +2,5 kg (o +1 rep), Justo → igual, Al fallo → −2,5 kg (autorregulación, fuente 9). Mostrar "Última vez: X kg".
+- En bloques de escalada: contador por bloque con botones "+ pegue", "Encadenado ✓" y "Lo dejo"; la regla de intentos se aplica en vivo ("Llevas 2 sin progreso: trabaja el movimiento clave por partes"; al llegar al máximo: "Márcalo como proyecto y sigue"). Los proyectos pendientes se guardan en el perfil.
+- Si el ejercicio es por tiempo (suspensiones, planchas, 4x4, bloque de competencia), botón para abrir su cronómetro de intervalos ya configurado.
+- Al terminar: resumen (duración real medida, series hechas/planeadas, bloques encadenados), pide RPE (1-10, botones grandes) y dolor (0-10 + zona). Crea el registro de la sesión automáticamente (tipo, minutos reales, RPE, dolor) y guarda la ejecución en `data.ejecucion` del registro (series, cargas, valoraciones, bloques). Se puede editar antes de guardar.
+- Progreso a salvo: la sesión en curso se guarda en localStorage (`ep_sesion_activa_<perfil>`) y en el snapshot de recarga en caliente; al volver: "Tienes una sesión a medias: continuar / descartar".
+- Funciona con una mano a 360 px: botones ≥ 56 px en esta vista.
+
+### 15.4 Más interacción en el plan
+- En el grid semanal: tocar un día abre su sesión; las sesiones ya registradas ese día aparecen con ✓ "hecha"; las pasadas sin registro, "pendiente" con opción de registrar o marcar "no la hice" (no cambia el plan, solo la adherencia).
+- Indicador de **adherencia** de la semana y de las últimas 4 semanas (sesiones hechas / planeadas).
+- Tarjeta "Hoy" arriba del plan con la sesión del día y el botón "Empezar sesión".
+
+### 15.5 Novedades v3
+- Subir `VERSION_CAMBIOS` a 3: "Cada ejercicio trae series, repeticiones y descanso; cada bloque dice cuántos pegues dar y qué hacer si no sale; nuevo modo Empezar sesión con casillas, descansos automáticos y registro al terminar." Botón → plan de hoy.
