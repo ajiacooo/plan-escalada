@@ -166,3 +166,95 @@ Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra
 
 ### Corrección sección 11
 - Aplicar también a salidas de 1 día: nada de Pesas el día siguiente y Fuerza máxima ≥48 h después del último día de roca (regla 4). Se acepta que cambie el plan respecto a la versión anterior.
+
+## 13. Potencia, dinámicos, coordinación y piernas (añadido 21-dic a pedido de Angel)
+Fuente: Excel ajustados por el grupo UNAL a partir de T4C (`Entreno intermedio(5.11-5.13a o V3 a V8)(1).xlsx`, `Entreno novatos (5.10d o V3 y menor).xlsm`, `Parametros.xlsx`, `Evaluacion Libro HORST gente UNAL.xlsx`) + fuente 4 (boulder = esfuerzos máximos cortos anaeróbicos repetidos). Etiqueta en la app: **"programa ajustado del grupo (T4C + UNAL)"**; lo que no tenga respaldo en evidencia.md lleva además "criterio del plan".
+
+### Cuestionario (perfil)
+- **Estilo de boulder objetivo**: competencia moderna (dinámicos, coordinación, saltos) / roca clásica (regletas, bloqueos) / ambos. Por defecto: "ambos" si foco boulder o ambos; "roca clásica" si foco roca.
+- **Autoevaluación de dinámicos y coordinación**: baja / media / alta (por defecto media).
+- **Autoevaluación Hörst (opcional)**: tres totales de 0 a 50: mental, técnica-táctica, física (cuestionario de 30 ítems del libro, el grupo ya la usa). El área con menor total se muestra como "área a priorizar" en el diagnóstico; si mental o técnica-táctica es la más baja, añadir a las sesiones de Técnica una nota de práctica deliberada (lectura de bloque, visualización, rutina pre-pegue).
+
+### Sesión de Fuerza máxima-Poder: alternar énfasis
+- Intermedio y avanzado: las sesiones de Fuerza alternan **"Dedos y tracción"** y **"Piernas y potencia"** (como en el Excel: L piernas / X dedos / V piernas y a la semana siguiente al revés). En semanas con una sola sesión de Fuerza, alternar por semana. La parte de boulder casi máximo/límite (30-60 min, 3 min de descanso) es común a ambas.
+  - **Dedos y tracción**: hangboard según reglas existentes (o 7 s/53 s ×3, 2-3 series en avanzado/intermedio sin restricción), lunges en campus con pies (6-12 mov ×2-3), dominadas lastradas 3-5 ×3-5 (peso para 7-8 máx), campus ladder solo avanzado.
+  - **Piernas y potencia**: arrancada con mancuerna 5-8 ×2-3; peso muerto sumo 10-15 ×2-3 o convencional 3-6 ×2-4 con progresión de series 70 / 80 / 85-90 % (calentar 50-60 %); sentadilla profunda; pantorrilla a una pierna 15-20 ×3-4; "puntitas y sentadilla" 15-20 ×3-4; elevación de punta de pie 1-2 min; caminar en talones 1 min. Si no hay pesas: saltos a cajón, zancadas con salto, sentadilla búlgara y pantorrilla con peso corporal.
+- Principiante: no alterna; añade **core en cada sesión de escalada** (programa novatos: elevaciones de rodillas colgado 15-20 ×1-2, supermans 16-20 ×1-2, plancha escaladora 20-30, crunch pies arriba 25-50 ×2-3) y pantorrillas/pie corto en el día de pesas.
+
+### Bloque "Dinámicos y coordinación" (nuevo, en sesiones de escalada)
+- Se añade si el estilo objetivo es competencia o ambos, o si la autoevaluación de dinámicos es baja. 15-25 min tras el calentamiento (con el sistema nervioso fresco), antes del trabajo al límite.
+- Contenido por nivel:
+  - Principiante: dinámicos cortos a presas grandes, saltos al primer agarre controlados, cambios de mano y de pie rápidos, travesía con "toques" (5-8 movimientos ×3-5). Sin campus.
+  - Intermedio: dynos y lanzamientos a una mano, saltos "correr y saltar" (run and jump) sencillos, paddle/dobles a presas grandes, movimientos coordinados en volúmenes, pies a la pared en desplome; 3-6 bloques de estilo competencia, máx 4 pegues cada uno, 3 min descanso.
+  - Avanzado: lo anterior más dinámicos dobles en campus con presas grandes, saltos con cambio de dirección, "bloques de competencia": 4 min por bloque, mínimo 5 bloques, como en un round (programa de Fran).
+- Restricciones: dedos o hombro restringidos → sin dinámicos a presas pequeñas, solo a presas grandes y volúmenes; rodilla o tobillo restringidos → sin saltos ni caídas desde altura (bajar destrepando); principiante → sin campus.
+- Potencia complementaria (en la sesión de Fuerza "Dedos y tracción", intermedio/avanzado): dominadas de potencia (al pecho) 5-12 ×1-3; dominadas con cambio de mano / "barra cruzada" 5 por brazo ×3; dominadas con salto 10 ×3 (programa de Fran).
+- En fase de Resistencia: el 4x4 de boulder puede hacerse con bloques de estilo competencia (dinámicos y coordinación) si el estilo objetivo lo incluye.
+
+### Movilidad y flexibilidad (reemplaza el contenido genérico de yoga)
+- Sesión del grupo (40-60 min): mariposa con contracción-relajación 5/10 (5-10 ×2-3), posición 90/90 (10-15 ×2-3), sentadilla profunda abierta activa 60 s ×2-3, rana con peso 60-90 s ×2-3, tobillo 60 s ×2-3, "wall quack rock" 5 ×2-3, caminar de elefante 5 ×2-3, pancake suave 30-60 s ×2-3, sentadilla cosaca 5 ×1-2, movimiento 90/90 6 ×1-2, plié con agarre de dedos de pie 15 ×1-2, butcher block 60 s ×1-2, crab lift 60 s ×1-2.
+- Opcional al final: **agarres específicos** (pinza, regleta 20 mm, roma) 30 s, 3 por mano, 3-4 series, solo intermedio/avanzado sin restricción de dedos.
+- Flexibilidad baja → 2 sesiones/semana si hay días; media/alta → 1.
+
+### Revisión de ciclo: batería de tests del grupo (opcional)
+- Añadir a la tarjeta de Revisión, en un desplegable "Tests completos (opcional)": carga en roma circular, roma rectangular, pinza, regleta pequeña y regleta 20 mm por mano (izq/der); tiempo de suspensión estática y dinámica (s); sentadilla profunda (sí/no); alcance de brazo arriba der/izq; core: puente (s), plancha lateral (s), crunch en 30 s, plancha (s).
+- Unidad seleccionable kg / lb (convertir y guardar en kg).
+- Guardar en `revisiones[].tests` (jsonb del perfil). Mostrar evolución simple (último vs anterior) en el diagnóstico. Si la diferencia izquierda/derecha en una prueba de agarre supera 10 %, aviso "asimetría" y sugerencia de priorizar el lado débil en agarres específicos (criterio del plan).
+
+### Perfiles existentes
+- No requieren migración de datos: los campos nuevos toman los valores por defecto al cargar y el plan se recalcula solo. Mostrar una vez por perfil un aviso "Nuevo: completa estilo de boulder y dinámicos" con botón que lleva al perfil (marcar como visto en el perfil al guardar).
+
+## 14. Tests guiados, orden de sesión, días bloqueados, cronómetros y novedades (añadido 21-dic a pedido de Angel)
+
+### 14.1 Orden de cada sesión (todas las tarjetas de sesión)
+1. **Seguridad y prevención** (primero, siempre visible): reglas de parada, restricciones por lesión de esa persona y prehab de activación (5-10 min) si toca. Si no hay lesiones ni prehab, solo las reglas de parada en una línea.
+2. **Calentamiento**.
+3. **Test** (solo en la sesión de test, ver 14.2).
+4. Bloques principales (dinámicos y coordinación, fuerza, etc.).
+5. Cierre (antagonistas, movilidad).
+
+### 14.2 Tests: uno por ciclo y en su propia sección
+- **Frecuencia**: un solo día de test por ciclo, en la **primera sesión de escalada de la semana 1 de cada ciclo** (preferir la sesión de Fuerza si existe esa semana; si no, la primera). También tras una reentrada que reinicia ciclo. Quitar el test de las semanas de descarga. Mínimo 4 semanas entre tests. La tarjeta "Revisión de ciclo" pasa a esa misma semana 1 (antes en la descarga) y se rellena con el resultado del test.
+- Esa sesión es más corta en volumen: calentamiento → test → solo la mitad del bloque principal (el test ya es un esfuerzo máximo). Sin hangboard adicional ese día.
+- **Nueva ruta `#tests`** (pestaña "Tests"): protocolo guiado, cronómetro integrado, registro del resultado e historial con evolución. Sale del formulario de Registro: **Registro queda solo para sesiones** (fecha, tipo de sesión, minutos, RPE, dolor, zona, nota). Los registros antiguos de tipo "Test de dedos" se siguen mostrando en el historial de tests (no migrar datos; leerlos donde corresponda).
+- **Protocolo del test de dedos (intermedio/avanzado sin restricción)**, mostrado paso a paso con casillas:
+  1. Material: regleta de 20 mm, cinturón o arnés para lastre (o polea con contrapeso si no aguantas tu peso), báscula, cronómetro.
+  2. Hazlo descansado: sin escalada intensa en las 48 h previas.
+  3. Calentamiento general (10-15 min) + escalada fácil (10 min).
+  4. Calentamiento específico en la regleta: suspensiones de 10 s con ~50 %, ~70 % y ~85 % del esfuerzo estimado, 2-3 min de descanso entre cada una.
+  5. Posición: agarre de semiarqueo con 4 dedos, brazos extendidos, hombros activos (no colgado de los ligamentos), sin balanceo.
+  6. Intentos: empieza con la carga estimada; si aguantas 10 s completos con buena forma, sube 2-5 kg; descanso de 3 min entre intentos; máximo 5 intentos.
+  7. Resultado = mayor carga añadida sostenida 10 s completos. Si necesitas asistencia, el resultado es negativo (kg de ayuda).
+  8. Para si sientes dolor agudo, chasquido o la forma se pierde.
+  La app calcula el ratio (peso + carga)/peso, lo compara con el test anterior y con la referencia aproximada por grado.
+- **Principiante**: no hace test máximo. Test de "tiempo máximo colgado en 20 mm con peso corporal" (1 intento, tope 60 s; si no aguanta, pies en una silla y anotar "con apoyo"). Criterio del plan.
+- **Dedos restringidos o en rehabilitación**: sin test de dedos; mostrar "pospuesto hasta que la zona esté recuperada".
+- **Batería completa del grupo (opcional)** en la misma pestaña, cada prueba con su mini protocolo (mismo calentamiento; 3 min de descanso entre pruebas; mejor de 2 intentos): cargas en roma circular, roma rectangular, pinza, regleta pequeña y regleta 20 mm por mano (polea o dinamómetro de mano, 7-10 s, kg o lb); suspensión estática (tiempo máximo colgado en presa de referencia del muro, ambos brazos); suspensión dinámica (tiempo máximo alternando manos en la presa de referencia, protocolo del grupo, ajustable); sentadilla profunda (sí/no: talones en el suelo, muslos bajo la horizontal 5 s); alcance de brazo (cm); core: puente, plancha lateral y plancha (tiempo máx con buena forma), crunch en 30 s. Etiquetar "protocolo del grupo; ajustable".
+- Guardar los tests como registros de tipo test (se mantiene la colección/tabla `logs`: tipo "Test de dedos" con `kg`/`test_kg`, o tipo "Test completo" con los valores en `data`) y además en la revisión del ciclo. No cambiar schema.
+
+### 14.3 Cronómetros (ruta `#crono`, y acceso desde cada test y bloque cronometrado)
+- Hasta 4 cronómetros simultáneos en una pantalla (para 2-4 personas con un solo celular), cada uno con nombre (elegir perfil o escribir nombre) y botón grande de inicio/parada (≥ 64 px).
+- Modos: cronómetro (sube), cuenta regresiva y **intervalos** con presets: test 10 s (cuenta regresiva 3-2-1 antes), suspensión 7 s / 53 s, Abrahangs 10 s / 20 s ×6, repeaters 7 s / 3 s ×6, 4x4 (4 min de trabajo / 4 min de descanso ×4), bloque de competencia 4 min, descanso 3 min. Preset personalizado (trabajo, descanso, repeticiones).
+- Avisos: pitido corto con Web Audio (arrancar el audio en el primer toque) y vibración donde exista (`navigator.vibrate`, en try/catch); cambio de color grande entre trabajo y descanso; números de 48 px o más.
+- "Guardar en test": en modo cronómetro de un test por tiempo, botón para guardar el tiempo en el test de esa persona.
+- Mantener pantalla encendida con `navigator.wakeLock` si está disponible (try/catch; si no, aviso pequeño). Los cronómetros siguen correctos aunque el navegador congele la pestaña (calcular con marcas de tiempo, no sumando ticks).
+
+### 14.4 Días no disponibles y reprogramación
+- En el perfil: lista **"Días que no puedo entrenar"** (fecha o rango corto de hasta 6 días, motivo opcional). Rangos ≥7 días se sugieren como Parada (sección 12).
+- En el grid semanal: en cada día con sesión, botón **"No puedo este día"** (y en la cabecera del plan, "Hoy no puedo entrenar"). Crea el bloqueo y reprograma al instante; botón "Deshacer".
+- **Reglas de reprogramación** (congruentes con la carga):
+  1. Mover la sesión al siguiente día disponible de la misma semana que cumpla: 48 h entre sesiones duras (Fuerza, Potencia-resistencia, Resistencia, Roca), nada duro la víspera de roca, no dos días duros seguidos.
+  2. Si no cabe y es la sesión de mayor prioridad de la fase (Fuerza en fase de fuerza, Resistencia en fase de resistencia), reemplazar a la sesión de menor prioridad de la semana.
+  3. Si no cabe, se cae; si cae una sesión dura, no se compensa con volumen extra (no amontonar carga). Mostrar en la semana una nota: "Sesión X movida al día Y" o "Sesión X se pierde esta semana; no la recuperes amontonando".
+  4. Si el día bloqueado es el día del test, el test pasa a la siguiente sesión de escalada de esa semana o de la siguiente.
+  5. Pesas y movilidad: se mueven a un día libre si hay; si no, se caen.
+  6. Un día bloqueado que era de roca del patrón quita la roca; si era de una salida planificada, avisar.
+- **Mover manual**: botón "Mover a…" en cada sesión: elige día de la semana; la app permite el cambio pero muestra advertencia si rompe alguna regla del punto 1.
+- Guardar en el perfil: `bloqueos` (fechas) y `movimientos` (sesión de la semana X movida a fecha Y). Todo en `data` jsonb.
+
+### 14.5 Novedades para perfiles existentes
+- Reemplazar el aviso "Nuevo" por un sistema versionado: constante `VERSION_CAMBIOS` (empieza en 2 para este cambio; el aviso anterior de la sección 13 cuenta como versión 1). Cada perfil guarda `cambiosVistos` (número). Perfiles sin el campo: si ya tenían `nuevoVisto` = true → 1, si no → 0.
+- Mostrar una tarjeta "Novedades" en el plan con los cambios de cada versión no vista y **qué tiene que hacer la persona**:
+  - v1: completa estilo de boulder, dinámicos y autoevaluación (botón → perfil).
+  - v2: la prevención va primero en cada sesión; el test es una vez por ciclo con protocolo guiado en la pestaña Tests (botón → Tests); marca los días en que no puedes entrenar (botón → perfil); hay cronómetros para varias personas (botón → Cronómetros); el registro ahora es solo de sesiones.
+- Botón "Entendido" marca `cambiosVistos = VERSION_CAMBIOS` y guarda el perfil. Los perfiles nuevos se crean con `cambiosVistos = VERSION_CAMBIOS`.

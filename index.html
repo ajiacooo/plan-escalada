@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan de escalada</title>
-<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal continuo (los ciclos se repiten, numerados como «Ciclo N · semana k», con calendario de 16 semanas y navegación ilimitada), revisiones de ciclo con test de dedos y grados que ajustan el siguiente ciclo, paradas por lesión, enfermedad, viaje o trabajo con semanas de reentrada, sesiones detalladas y un registro de carga por esfuerzo percibido. Salidas a roca de uno o varios días seguidos (p. ej. sábado y domingo, viernes a domingo o puentes) y salidas planificadas con fechas y lugar, con la semana de gimnasio adaptada. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV.">
+<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal continuo (los ciclos se repiten, numerados como «Ciclo N · semana k», con calendario de 16 semanas y navegación ilimitada), revisiones de ciclo con test de dedos y grados que ajustan el siguiente ciclo, paradas por lesión, enfermedad, viaje o trabajo con semanas de reentrada, sesiones detalladas y un registro de carga por esfuerzo percibido. Salidas a roca de uno o varios días seguidos (p. ej. sábado y domingo, viernes a domingo o puentes) y salidas planificadas con fechas y lugar, con la semana de gimnasio adaptada. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV. Incluye potencia, dinámicos, coordinación y piernas (programa ajustado del grupo, T4C + UNAL): sesiones de fuerza que alternan dedos y tracción con piernas y potencia, bloque de dinámicos y coordinación según el estilo de boulder (competencia, roca clásica o ambos), core para principiantes, sesión de movilidad y flexibilidad, autoevaluación del libro Training for Climbing y batería de tests completos (kg o lb) con aviso de asimetría. Cada sesión empieza por la seguridad y la prevención; el test de dedos se hace una vez por ciclo en su pestaña Tests con protocolo paso a paso (test de tiempo para principiantes) e historial; cronómetros para hasta 4 personas en un celular (7/53, Abrahangs, repeaters, 4x4, bloques de competencia); y días que no puedes entrenar, con reprogramación de la semana según la carga, mover sesiones y deshacer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -100,6 +100,10 @@ button.blk{cursor:pointer}
 .cell.maint{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 26%,var(--bg))}
 .cell.reen,.pbar.reen{border:2px dashed var(--fg)}
 .cell.g-parada{border:1px solid var(--line)}
+.tdet{grid-column:1/-1}
+.tdet>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
 .fld{display:flex;flex-direction:column;gap:4px}
 .fld.wide{grid-column:1/-1}
@@ -125,6 +129,29 @@ small{color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw;font-weight:600;z-index:9}
 #toast:empty{display:none}
 .refs{font-size:14px;padding-left:22px;margin:8px 0}
+.btn.sm{display:block;width:100%;margin-top:4px;padding:4px 8px;font-size:14px;line-height:1.2}
+.blk.bloq{border-style:dashed}
+.cell.bloq{border:1px dashed var(--fg)}
+.seg{border:2px solid var(--bad);border-radius:8px;padding:8px 10px;margin-top:10px}
+.seg h4{margin-top:0}
+.crb{margin-top:8px}
+.mv>summary,.det>summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.mv select{width:auto;flex:1 1 180px}
+.news{border:2px solid var(--link);margin-bottom:12px}
+.news li{margin-bottom:8px}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.steps label{display:flex;gap:10px;align-items:flex-start;min-height:44px;font-weight:400;cursor:pointer}
+.steps input{width:24px;height:24px;min-height:0;flex:0 0 auto;margin-top:2px;padding:0}
+.crgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.cr{border:4px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.cr .num{font-size:clamp(56px,18vw,80px);font-weight:800;line-height:1.05;text-align:center;font-variant-numeric:tabular-nums}
+.cr .ph{text-align:center;font-weight:800;font-size:20px;min-height:30px}
+.cr .big{width:100%;min-height:72px;font-size:24px}
+.cr.ph-pre{background:#ffd23f;border-color:#ffd23f;color:#14161a}
+.cr.ph-work{background:#0b7a5a;border-color:#0b7a5a;color:#fff}
+.cr.ph-rest{background:#1f3fd1;border-color:#1f3fd1;color:#fff}
+.cr.ph-done{background:#8a1218;border-color:#8a1218;color:#fff}
+.cr label{color:inherit}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -202,10 +229,60 @@ function normRevisiones(v){
   out.push({fecha:fd(f),kg:numOrNull(x.kg),boulder:oneOf(x.boulder,BOULD,'No sé'),roca:oneOf(x.roca,ROCAG,'No sé'),dominadas:numOrNull(x.dominadas),
    flex:oneOf(x.flex,['baja','media','alta'],''),
    recuperadas:Array.from(new Set((Array.isArray(x.recuperadas)?x.recuperadas:[]).filter(z=>ZONAS.indexOf(z)>=0))),
-   nota:String(x.nota||'').slice(0,300)});
+   nota:String(x.nota||'').slice(0,300),tests:normTests(x.tests)});
  });
  return out.sort((p,q)=>p.fecha<q.fecha?-1:p.fecha>q.fecha?1:0);
 }
+/* ---- potencia, dinámicos, coordinación y piernas (sección 13) ---- */
+const ESTILOS=[['competencia','Competencia moderna (dinámicos, coordinación, saltos)'],['clasica','Roca clásica (regletas, bloqueos)'],['ambos','Ambos']];
+const DINAMICOS=[['baja','Baja'],['media','Media'],['alta','Alta']];
+const LB=0.45359237;
+function kgFromUnit(v,u){const n=numOrNull(v);if(n==null)return null;return Math.round((u==='lb'?n*LB:n)*100)/100;}
+function unitFromKg(kg,u){if(kg==null)return'';return u==='lb'?Math.round(kg/LB*10)/10:kg;}
+/* campos de la batería de tests: [clave, etiqueta, tipo] tipo: g = carga de agarre (kg/lb), s = segundos, c = centímetros, n = repeticiones */
+const TEST_GRIP=[['circ','Roma circular'],['rect','Roma rectangular'],['pinza','Pinza'],['reg','Regleta pequeña'],['reg20','Regleta 20 mm']];
+const TEST_OTHER=[['susEst','Suspensión estática (s)','s'],['susDin','Suspensión dinámica (s)','s'],['alcD','Alcance de brazo arriba, derecho (cm)','c'],['alcI','Alcance de brazo arriba, izquierdo (cm)','c'],['puente','Core: puente (s)','s'],['plancLat','Core: plancha lateral (s)','s'],['crunch','Core: crunch en 30 s (rep.)','n'],['plancha','Core: plancha (s)','s'],['hang20','Colgado en 20 mm con peso corporal (s)','s']];
+function testKeys(){const k=[];TEST_GRIP.forEach(g=>{k.push(g[0]+'I',g[0]+'D');});TEST_OTHER.forEach(o=>k.push(o[0]));return k;}
+function normTests(v){
+ if(!v||typeof v!=='object')return null;
+ const o={};let any=false;
+ testKeys().forEach(k=>{const n=numOrNull(v[k]);if(n!=null&&n>=0){o[k]=n;any=true;}else o[k]=null;});
+ o.sentadilla=oneOf(v.sentadilla,['si','no'],'');
+ if(o.sentadilla)any=true;
+ o.apoyo=v.apoyo==='si'?'si':'';
+ o.unidad=v.unidad==='lb'?'lb':'kg';
+ return any?o:null;
+}
+/* asimetría izquierda/derecha en pruebas de agarre: más de 10 % de diferencia */
+function gripAsym(t){
+ const out=[];
+ if(!t)return out;
+ TEST_GRIP.forEach(g=>{
+  const i=t[g[0]+'I'],d=t[g[0]+'D'];
+  if(i==null||d==null||i<=0||d<=0)return;
+  const mx=Math.max(i,d),pc=(mx-Math.min(i,d))/mx*100;
+  if(pc>10)out.push({k:g[0],name:g[1],weak:i<d?'izquierdo':'derecho',pct:pc});
+ });
+ return out;
+}
+function latestTests(a,n){
+ const l=(a.revisiones||[]).filter(r=>r.tests);
+ return l[l.length-1-(n||0)]||null;
+}
+const HORST_AREAS=[['mental','Mental'],['tecnica','Técnica y táctica'],['fisica','Física']];
+function normHorst(v){
+ const o={};
+ HORST_AREAS.forEach(x=>{const n=numOrNull(v&&typeof v==='object'?v[x[0]]:null);o[x[0]]=n!=null&&n>=0&&n<=50?Math.round(n):null;});
+ return o;
+}
+/* área con menor total (si hay empate se devuelven todas); solo si están los tres totales */
+function horstLow(a){
+ const h=a&&a.horst;
+ if(!h||HORST_AREAS.some(x=>h[x[0]]==null))return null;
+ const mn=Math.min.apply(null,HORST_AREAS.map(x=>h[x[0]]));
+ return{min:mn,areas:HORST_AREAS.filter(x=>h[x[0]]===mn).map(x=>x[0])};
+}
+function dinOn(a){return a.estilo!=='clasica'||a.dinamicos==='baja';}
 function normRocaDias(r){
  /* campo nuevo rocaDias; si falta, el antiguo diaRoca (un solo día); si tampoco, sábado */
  if(Array.isArray(r.rocaDias)){
@@ -215,6 +292,31 @@ function normRocaDias(r){
  const o=Number(r.diaRoca);
  if(r.diaRoca!=null&&r.diaRoca!==''&&Number.isInteger(o)&&o>=0&&o<=6)return[o];
  return[5];
+}
+const VERSION_CAMBIOS=2;   /* 1 = aviso de la sección 13; 2 = tests guiados, días bloqueados, cronómetros (sección 14) */
+function normBloqueos(v){
+ if(!Array.isArray(v))return[];
+ const out=[];
+ v.forEach(x=>{
+  if(!x||typeof x!=='object'||out.length>=120)return;
+  const i=pd(x.ini);if(!i)return;
+  let f=x.fin?pd(x.fin):i;
+  if(!f||f<i)return;
+  if(daysBetween(i,f)>5)f=addDays(i,5);   /* rango corto: hasta 6 días; 7 o más es una Parada */
+  out.push({ini:fd(i),fin:fd(f),motivo:String(x.motivo||'').slice(0,80)});
+ });
+ return out.sort((p,q)=>p.ini<q.ini?-1:p.ini>q.ini?1:0);
+}
+function normMovimientos(v){
+ if(!Array.isArray(v))return[];
+ const out=[];
+ v.forEach(x=>{
+  if(!x||typeof x!=='object'||!pd(x.sem)||!pd(x.a))return;
+  const o=Number(x.o);
+  if(!Number.isInteger(o)||o<0||o>6||typeof x.k!=='string')return;
+  out.push({sem:x.sem,o:o,k:x.k.slice(0,20),a:x.a,f:tb(x.f)});
+ });
+ return out.slice(-200);
 }
 function normAthlete(r){
  r=r&&typeof r==='object'?r:{};
@@ -246,7 +348,13 @@ function normAthlete(r){
   pesasAcceso:oneOf(r.pesasAcceso,['gimnasio','casa','no'],'no'),
   quierePesas:tb(r.quierePesas),quiereYoga:tb(r.quiereYoga),
   piePlano:tb(r.piePlano),subePeso:tb(r.subePeso),
-  notas:String(r.notas||'').slice(0,1000)
+  notas:String(r.notas||'').slice(0,1000),
+  estilo:oneOf(r.estilo,ESTILOS.map(x=>x[0]),oneOf(r.foco,['boulder','roca','ambos'],'ambos')==='roca'?'clasica':'ambos'),
+  dinamicos:oneOf(r.dinamicos,DINAMICOS.map(x=>x[0]),'media'),
+  horst:normHorst(r.horst),
+  nuevoVisto:tb(r.nuevoVisto),
+  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),
+  cambiosVistos:numOrNull(r.cambiosVistos)!=null?numOrNull(r.cambiosVistos):(tb(r.nuevoVisto)?1:0)
  };
 }
 function athleteToForm(a){
@@ -255,14 +363,31 @@ function athleteToForm(a){
   paradas:a.paradas.map(x=>Object.assign({},x)),revisiones:a.revisiones.map(x=>Object.assign({},x,{recuperadas:x.recuperadas.slice()})),inicio:a.inicio,evento:a.evento,meses:a.meses.slice(),flex:a.flex,
   test:a.test==null?'':String(a.test),dominadas:a.dominadas==null?'':String(a.dominadas),lesAct:Object.assign({},a.lesAct),lesPrev:Object.assign({},a.lesPrev),lesDetalle:a.lesDetalle,dolorDedos:a.dolorDedos,chasquido:a.chasquido?'si':'no',
   hang:a.hang?'si':'no',pesasAcceso:a.pesasAcceso,quierePesas:a.quierePesas?'si':'no',quiereYoga:a.quiereYoga?'si':'no',
-  piePlano:a.piePlano?'si':'no',subePeso:a.subePeso?'si':'no',notas:a.notas};
+  piePlano:a.piePlano?'si':'no',subePeso:a.subePeso?'si':'no',notas:a.notas,
+  bloqueos:a.bloqueos.map(x=>Object.assign({},x)),estilo:a.estilo,dinamicos:a.dinamicos,horst:{mental:a.horst.mental==null?'':String(a.horst.mental),tecnica:a.horst.tecnica==null?'':String(a.horst.tecnica),fisica:a.horst.fisica==null?'':String(a.horst.fisica)}};
 }
 function normLog(r){
  r=r&&typeof r==='object'?r:{};
  return{id:typeof r.id==='string'?r.id:'',athleteId:String(r.athleteId||''),fecha:pd(r.fecha)?r.fecha:fd(today()),
   tipo:String(r.tipo||'otro').slice(0,30),minutos:Math.max(0,numOrNull(r.minutos)||0),rpe:Math.min(10,Math.max(1,numOrNull(r.rpe)||1)),
   nota:String(r.nota||'').slice(0,500),kg:numOrNull(r.kg),
-  dolor:(function(){const d=numOrNull(r.dolor);return d==null?null:Math.min(10,Math.max(0,Math.round(d)));})(),zona:oneOf(r.zona,ZONAS,'')};
+  dolor:(function(){const d=numOrNull(r.dolor);return d==null?null:Math.min(10,Math.max(0,Math.round(d)));})(),zona:oneOf(r.zona,ZONAS,''),
+  seg:numOrNull(r.seg),apoyo:tb(r.apoyo),tests:normTests(r.tests)};
+}
+function isTestLog(l){return l.tipo==='test'||l.tipo==='test_completo';}
+/* une una revisión con la del mismo día (si existe): solo pisa lo que trae dato */
+function mergeRevision(list,rev){
+ const out=list.slice(),i=out.map(x=>x.fecha).lastIndexOf(rev.fecha);
+ if(i<0){out.push(rev);return out;}
+ const o=Object.assign({},out[i]);
+ ['kg','dominadas'].forEach(k=>{if(rev[k]!=null)o[k]=rev[k];});
+ ['boulder','roca'].forEach(k=>{if(rev[k]&&rev[k]!=='No sé')o[k]=rev[k];});
+ if(rev.flex)o.flex=rev.flex;
+ if(rev.nota)o.nota=rev.nota;
+ o.recuperadas=Array.from(new Set((o.recuperadas||[]).concat(rev.recuperadas||[])));
+ const nt=normTests(rev.tests);
+ if(nt){const t=Object.assign({},o.tests||{});Object.keys(nt).forEach(k=>{if(nt[k]!=null&&nt[k]!=='')t[k]=nt[k];});o.tests=t;}
+ out[i]=o;return out;
 }
 
 /* ---- diagnóstico ---- */
@@ -539,7 +664,7 @@ function adjustCycle(a,tests,c,prev){
  if(prev.lvl.lvl!==c.lvl.lvl)why.push('Nivel recalculado con los grados nuevos: pasa de '+LVN[prev.lvl.lvl]+' a '+LVN[c.lvl.lvl]+'.');
  const revs=a.revisiones.filter(r=>r.fecha>=ws&&r.fecha<c.cut);
  const ser=dedoSeries(a,tests,c.cut),fresh=ser.filter(x=>!x.base&&x.fecha>=ws);
- if(!revs.length&&!fresh.length){why.push('Sin revisión en el ciclo anterior: se mantiene el modelo. Haz la revisión de ciclo en la semana de descarga.');return;}
+ if(!revs.length&&!fresh.length){why.push('Sin revisión en el ciclo anterior: se mantiene el modelo. Haz el test y la revisión de ciclo en la semana 1.');return;}
  const n=ser.length;
  if(!fresh.length){why.push('Sin test de dedos nuevo en el ciclo anterior: se mantiene el modelo.');return;}
  if(n<2){why.push('Aún no hay un test anterior con el que comparar: se mantiene el modelo.');return;}
@@ -597,6 +722,8 @@ function weekCover(ivs,mon){
 /* estado de cada semana desde la fecha de inicio: tipo, posición en el ciclo y ciclo (barato: sin colocar sesiones) */
 function buildTimeline(a,tests,upTo,now){
  const start=mondayOf(pd(a.inicio)||today()),ivs=stopIntervals(a,now),tl=[];
+ const ev=pd(a.evento),evIdx=ev&&daysBetween(start,ev)>=0?Math.floor(daysBetween(start,ev)/7):-1;
+ let tPend=0,lastTest=-99;   /* un test por ciclo, en la semana 1, con 4 semanas o más entre tests (sección 14) */
  let cyc=null,cno=1,needNew=false,cw=0,cnt=0,pendReset=false,pendBase=false,pendRe=0,reTot=0,reD=0,baseLeft=0,prevPar=false,lastIv=null,ann=null;
  for(let i=0;i<=upTo;i++){
   const mon=addDays(start,7*i),cov=weekCover(ivs,mon);
@@ -622,6 +749,11 @@ function buildTimeline(a,tests,upTo,now){
   if(ann){st.ann=ann;ann=null;}
   if(baseLeft>0){st.pre=3-baseLeft;baseLeft--;}
   else{st.cw=cw;cw++;if(cw>=cyc.len){needNew=true;cw=0;}}
+  if(st.cw===0)tPend=3;
+  if(tPend>0&&st.pre==null){
+   if(evIdx>=1&&(i===evIdx||i===evIdx-1))tPend--;   /* sin esfuerzo máximo en la puesta a punto ni en la semana del evento */
+   else{if(i-lastTest>=4){st.testDue=true;lastTest=i;}tPend=0;}
+  }
   tl.push(st);
  }
  return tl;
@@ -731,15 +863,129 @@ function capSessions(gym,wk,L,mwPk){
  if(L===2)g=g.map((e,i)=>(e.k==='resistencia'||e.k==='potres')&&!e.lite?Object.assign({},e,{lite:true}):e);
  return g;
 }
+/* ---- días no disponibles y reprogramación (sección 14.4) ---- */
+const DAYTXT=['el lunes','el martes','el miércoles','el jueves','el viernes','el sábado','el domingo'];
+const GYM_K=['fuerza','resistencia','potres','tecnica','aerobica','descarga','puesta','corta_fuerza','corta_libre'];
+function isBlocked(a,f){return(a.bloqueos||[]).some(b=>f>=b.ini&&f<=b.fin);}
+/* la sesión que manda en la fase: si no cabe, desplaza a la de menor prioridad */
+function phaseKey(e,pk){
+ if(e.m)return false;
+ if(pk==='resistencia'||pk==='prio-vias')return e.k==='resistencia';
+ if(pk==='potres')return e.k==='potres';
+ if(pk==='exam')return e.k==='corta_fuerza';
+ if(pk==='taper')return e.k==='puesta';
+ return e.k==='fuerza';
+}
+/* reglas que rompe poner la sesión e el día t (vacío = se puede) */
+function ruleBreaks(e,t,ctx){
+ const out=[],gym=GYM_K.indexOf(e.k)>=0;
+ if(ctx.blocked[t])out.push('marcaste ese día como no disponible');
+ if(gym&&ctx.a.dias.indexOf(t)<0)out.push('no es uno de tus días disponibles de gimnasio');
+ if(ctx.forbid.has(t))out.push('es un día sin carga (parada o previo al evento)');
+ if(gym||e.k==='pesas'){
+  const nx=ctx.rd[t+2],pv=ctx.rd[t];   /* rd[0] = domingo anterior */
+  if(nx&&nx.n===1&&!ctx.rd[t+1])out.push('es la víspera de roca');
+  if(pv&&pv.n===pv.total&&(e.k==='fuerza'||e.k==='pesas'))out.push('no han pasado 48 h desde la roca');
+  else if(pv&&pv.n===pv.total&&pv.total>=2&&gym)out.push('es el día siguiente a una salida de varios días');
+ }
+ if(isHard(e)){
+  const near=[ctx.at(t-1),ctx.at(t+1)].filter(x=>x&&x!==e);
+  if(near.some(isHard))out.push('quedan dos sesiones duras seguidas (menos de 48 h)');
+ }
+ return out;
+}
+/* saca las sesiones de los días bloqueados y las recoloca sin amontonar carga */
+function reschedule(wk,ctx){
+ const days=wk.days,blocked=ctx.blocked,pending=[];
+ for(let d=0;d<7;d++){
+  if(!blocked[d])continue;
+  const e=days[d];
+  if(e.k==='parada')continue;
+  if(e.k==='descanso'){e.bloq=true;continue;}
+  if(e.forced)continue;   /* movida a mano a un día bloqueado */
+  if(e.k==='evento'){wk.warns.push('Marcaste como no disponible el día del evento ('+DAYS_LONG[d]+').');continue;}
+  if(e.k==='roca'){
+   if(e.planned){e.bloqAviso=true;wk.warns.push('Marcaste que no puedes '+DAYTXT[d]+', pero hay una salida planificada: ajusta o quita la salida en el perfil.');continue;}
+   days[d]={k:'descanso',bloq:true};ctx.rd[d+1]=null;
+   wk.notes.push('La roca del '+DAYS_LONG[d].toLowerCase()+' se quita: marcaste que no puedes ese día.');
+   continue;
+  }
+  days[d]={k:'descanso',bloq:true};pending.push({d:d,e:e});
+ }
+ /* renumerar los días de roca que quedan de cada salida */
+ for(let d=0;d<7;d++){
+  if(days[d].k!=='roca'||days[d].planned)continue;
+  let end=d;while(end+1<7&&days[end+1].k==='roca'&&!days[end+1].planned)end++;
+  if(!(d===0&&days[d].n>1)&&!(end===6&&days[end].total>days[end].n))for(let x=d;x<=end;x++){days[x]=Object.assign({},days[x],{n:x-d+1,total:end-d+1});ctx.rd[x+1]=days[x];}
+  d=end;
+ }
+ const gym=pending.filter(p=>GYM_K.indexOf(p.e.k)>=0).sort((x,y)=>pri(x.e)-pri(y.e)||x.d-y.d);
+ const extra=pending.filter(p=>p.e.k==='pesas'||p.e.k==='yoga');
+ const free=t=>days[t].k==='descanso'||days[t].k==='yoga'||days[t].k==='pesas';
+ const put=(p,t)=>{days[t]=Object.assign({},p.e,{movedFrom:p.d});};
+ gym.forEach(p=>{
+  let t=-1;
+  /* primero un día de descanso; si no hay, uno con yoga o pesas (que se reubica) */
+  [x=>days[x].k==='descanso',free].forEach(ok=>{if(t>=0)return;for(let x=p.d+1;x<7;x++)if(ok(x)&&!ruleBreaks(p.e,x,ctx).length){t=x;break;}});
+  if(t>=0){
+   if(days[t].k==='yoga'||days[t].k==='pesas')extra.push({d:t,e:days[t]});
+   put(p,t);wk.notes.push('Sesión «'+nameOf(p.e)+'» movida '+DAYTXT[t].replace(/^el /,'al ')+'.');return;
+  }
+  if(phaseKey(p.e,wk.pk)){
+   const c=[];for(let x=p.d+1;x<7;x++){const o=days[x];if(GYM_K.indexOf(o.k)>=0&&!blocked[x]&&pri(o)>pri(p.e)&&!ruleBreaks(p.e,x,ctx).length)c.push(x);}
+   c.sort((x,y)=>pri(days[y])-pri(days[x])||x-y);
+   if(c.length){
+    const x=c[0],old=days[x];put(p,x);
+    wk.notes.push('Sesión «'+nameOf(p.e)+'» movida '+DAYTXT[x].replace(/^el /,'al ')+' en lugar de «'+nameOf(old)+'».');
+    wk.notes.push('Sesión «'+nameOf(old)+'» se pierde esta semana; no la recuperes amontonando.');return;
+   }
+  }
+  wk.notes.push('Sesión «'+nameOf(p.e)+'» se pierde esta semana; no la recuperes amontonando.');
+ });
+ extra.forEach(p=>{
+  for(let x=p.d+1;x<7;x++){
+   if(days[x].k!=='descanso'||blocked[x]||ctx.forbid.has(x))continue;
+   if(p.e.k==='pesas'&&(ruleBreaks(p.e,x,ctx).length||(x<6&&days[x+1].k==='fuerza')))continue;
+   put(p,x);wk.notes.push('Sesión «'+nameOf(p.e)+'» movida '+DAYTXT[x].replace(/^el /,'al ')+'.');return;
+  }
+  wk.notes.push('Sesión «'+nameOf(p.e)+'» se pierde esta semana; no la recuperes amontonando.');
+ });
+}
+/* «Mover a…»: se permite siempre; se avisa si rompe una regla */
+function applyMoves(wk,ctx){
+ const sem=fd(wk.mon),days=wk.days;
+ (ctx.a.movimientos||[]).forEach(m=>{
+  if(m.sem!==sem)return;
+  const from=days.findIndex(e=>e.o===m.o&&e.k===m.k),to=daysBetween(wk.mon,pd(m.a));
+  if(from<0||to<0||to>6||to===from)return;
+  if(['roca','parada','evento'].indexOf(days[to].k)>=0)return;
+  const e=days[from],other=days[to];
+  days[to]=Object.assign({},e,{movedFrom:from,manual:true,forced:!!m.f&&!!ctx.blocked[to]});
+  days[from]=other.k==='descanso'?{k:'descanso',bloq:!!ctx.blocked[from]}:Object.assign({},other,{movedFrom:to,manual:true});
+  [[to,days[to]],[from,days[from]]].forEach(x=>{
+   if(x[1].k==='descanso')return;
+   const br=ruleBreaks(x[1],x[0],ctx);
+   if(br.length)wk.warns.push('Cambio manual («'+nameOf(x[1])+'», '+DAYS_LONG[x[0]].toLowerCase()+'): '+br.join('; ')+'.');
+  });
+ });
+}
+/* sesión donde va el test: Fuerza si existe; si no, la primera de escalada */
+function testDay(days,minD){
+ const ok=(e,d)=>d>=minD&&['fuerza','tecnica','resistencia','potres','aerobica'].indexOf(e.k)>=0;
+ let t=days.findIndex((e,d)=>ok(e,d)&&e.k==='fuerza'&&!e.m);
+ if(t<0)t=days.findIndex(ok);
+ return t;
+}
 function generatePlan(a,n,spike,opts){
  n=n||16;opts=opts||{};
- if(!a.paradas||!a.revisiones)a=normAthlete(a);
+ if(!a.paradas||!a.revisiones||!a.estilo||!a.horst||!a.bloqueos)a=normAthlete(a);
  const now=opts.today||today(),tests=opts.tests||[];
  const start=mondayOf(pd(a.inicio)||today());
  let from=0;
  if(opts.from!=null)from=Math.max(0,Math.floor(opts.from));
  else if(opts.fromDate){const d=typeof opts.fromDate==='string'?pd(opts.fromDate):opts.fromDate;if(d)from=weekIndex(a,d);}
- const end=from+n-1,m0=Math.max(0,from-1);
+ /* se calculan semanas de más antes (test aplazado) y una después (regla de 48 h) y luego se recortan */
+ const s0=Math.max(0,from-1),last=from+n-1,end=last+1,m0=Math.max(0,s0-1);
  const TL=getTimeline(a,tests,end,now);
  const ev=pd(a.evento);
  const evIdx=ev&&daysBetween(start,ev)>=0?Math.floor(daysBetween(start,ev)/7):-1;
@@ -751,11 +997,21 @@ function generatePlan(a,n,spike,opts){
  };
  const weeks=[],pend=[],pat=[];
  for(let i=m0;i<=end;i++)pat.push(rocaOn(i));
+ /* alternancia dedos/piernas continua entre sesiones y semanas: se cuentan las sesiones de Fuerza previstas por el mesociclo desde la semana 1 */
+ const altCum=[0];
+ for(let i=0;i<=end;i++){
+  const st=TL[i];let n=0;
+  if(st.type==='train'&&!(i===evIdx-1&&evIdx>=1)){
+   const mw0=st.pre!=null?mesoWeek('4321',st.pre):mesoWeek(st.cyc.meso,st.cw,st.cyc.mods);
+   mw0.gym.forEach(e=>{if(e.k==='fuerza'&&!e.m)n++;});
+  }
+  altCum.push(altCum[i]+Math.min(n,2));
+ }
  /* pasada 1: semana, ciclo y sesiones de gimnasio base (solo las semanas de la ventana) */
- for(let i=from;i<=end;i++){
+ for(let i=s0;i<=end;i++){
   const st=TL[i],mon=st.mon,cyc=st.cyc,meso=cyc.meso;
   const wk={i:i,mon:mon,exam:st.type==='exam',taper:false,eventWeek:i===evIdx,test:false,cw:st.cw,sem:st.cw!=null?st.cw+1:null,ciclo:cyc.no,cyc:cyc,
-   lvl:cyc.lvl,meso:meso,ea:cyc.ea,mods:cyc.mods,hbHigh:!!cyc.mods.hb,type:st.type,stop:st.stop,revision:false,notes:[],warns:[]};
+   lvl:cyc.lvl,meso:meso,ea:cyc.ea,testDue:!!st.testDue,testOff:false,mods:cyc.mods,hbHigh:!!cyc.mods.hb,type:st.type,stop:st.stop,revision:false,notes:[],warns:[]};
   wk.cicloTxt=st.type==='train'&&st.cw!=null?'Ciclo '+cyc.no+' · semana '+(st.cw+1):st.type==='train'?'Ciclo '+cyc.no+' · base de reinicio '+(st.pre+1)+'/3':'';
   const forbid=new Set();
   for(let d=0;d<7;d++)if(st.stop[d])forbid.add(d);
@@ -778,8 +1034,7 @@ function generatePlan(a,n,spike,opts){
     else{mw=mesoWeek(meso,st.cw,cyc.mods);wk.pk=mw.pk;wk.label=mw.label;}
     wk.deload=mw.deload;
     gym=mw.gym.map(e=>Object.assign({},e));
-    wk.test=(st.pre==null&&(st.cnt===0||mw.deload))||i===0;
-    wk.revision=st.pre==null&&(mw.deload||(cyc.no===1&&st.cw===0));
+    wk.revision=st.pre==null&&st.cw===0;
     if(st.restart&&!st.ann)wk.notes.push('Reinicio del ciclo en la semana 1 tras la pausa.');
     if(st.cw===0&&cyc.no>1&&cyc.why.length)cyc.why.forEach(w=>wk.notes.push('Ajuste del ciclo '+cyc.no+': '+w));
    }
@@ -844,13 +1099,145 @@ function generatePlan(a,n,spike,opts){
   wk.days=pl.days;wk.warns=wk.warns.concat(pl.warns);
   for(let d=0;d<7;d++)if(wk.stop[d]&&wk.days[d].k!=='roca')wk.days[d]={k:'parada'};
   if(dedosRestricted(inj))wk.days.forEach(e=>{if(e.k==='fuerza')e.sub=true;});
+  wk.days.forEach((e,d)=>{if(e.k!=='descanso'&&e.k!=='parada')e.o=d;});
+ }
+ /* pasada 3: días bloqueados, cambios manuales, alternancia, prevención y test */
+ let carry=false;
+ for(let j=0;j<weeks.length;j++){
+  const wk=weeks[j],spec=pend[j].spec,off=7*(wk.i-m0);
+  const carried=carry;carry=false;
+  /* el test del ciclo usa la fecha más reciente hasta esta semana para calcular cargas */
+  {const ser=dedoSeries(a,tests,fd(addDays(wk.mon,7))).filter(x=>!x.base);if(ser.length)wk.ea=Object.assign({},wk.ea,{test:ser[ser.length-1].kg});}
+  if(wk.type==='parada')continue;
+  const inj=wk.inj;
+  const ctx={a:a,forbid:spec.forbid,rd:spec.rd.slice(),blocked:[0,1,2,3,4,5,6].map(d=>isBlocked(a,fd(addDays(wk.mon,d))))};
+  ctx.at=d=>{
+   if(d>=0&&d<7)return wk.days[d];
+   const w=weeks[j+(d<0?-1:1)];
+   if(ctx.rd[d+1])return{k:'roca'};
+   return w&&w.days?w.days[d<0?6:0]:null;
+  };
+  const d0=testDay(wk.days,0);
+  if(ctx.blocked.some(x=>x))reschedule(wk,ctx);
+  applyMoves(wk,ctx);
+  if(ctx.blocked.some(x=>x))reschedule(wk,ctx);
+  wk.days.forEach((e,d)=>{if(e.k==='pesas'){const nx=ctx.at(d+1);e.light=!!(nx&&isHard(nx));}});
+  /* sección 13: intermedio y avanzado alternan «Dedos y tracción» / «Piernas y potencia» entre sesiones y semanas */
+  if(wk.lvl.lvl!=='principiante'){
+   const fs=wk.days.filter(e=>e.k==='fuerza'&&!e.m);
+   fs.forEach((e,q)=>{e.alt=(altCum[wk.i]+q)%2===0?'dedos':'piernas';});
+  }
   assignPrehab(wk,inj);
-  if(wk.test){
-   let t=wk.days.find(e=>e.k==='fuerza'&&!e.m)||wk.days.find(e=>e.k==='descarga')||wk.days.find(e=>GROUP[e.k]!=='descanso'&&GROUP[e.k]!=='parada'&&e.k!=='yoga'&&e.k!=='pesas'&&e.k!=='roca');
-   if(t)t.test=true;
+  if((wk.testDue||carried)&&wk.type==='train'&&!wk.taper&&!wk.eventWeek){
+   const t=testDay(wk.days,d0>=0&&ctx.blocked[d0]?d0+1:0);
+   if(t<0){
+    if(!carried){carry=true;wk.notes.push('Test: esta semana no hay sesión de escalada donde hacerlo; pasa a la semana siguiente.');}
+    else wk.notes.push('Test: no cupo en este ciclo; puedes hacerlo un día que estés descansado desde la pestaña Tests.');
+   }else if(dedosRestricted(inj)||wk.abra){wk.days[t].testOff=true;wk.testOff=true;}
+   else{wk.days[t].test=true;wk.test=true;}
+   if(t>=0&&d0>=0&&ctx.blocked[d0])wk.notes.push('El test pasa '+DAYTXT[t].replace(/^el /,'al ')+'.');
+   if(t>=0)wk.revision=true;
   }
  }
- return{lvl:weeks[0].lvl,meso:weeks[0].meso,weeks:weeks,start:start,from:from,inj:weeks[0].inj,warns:runsAviso?[runsAviso]:[]};
+ const out=weeks.slice(from-s0,from-s0+n);
+ return{lvl:out[0].lvl,meso:out[0].meso,weeks:out,start:start,from:from,inj:out[0].inj,warns:runsAviso?[runsAviso]:[]};
+}
+/* ---- novedades versionadas (14.5) ---- */
+const NOVEDADES=[
+ {v:1,t:'Potencia, dinámicos y piernas',items:[{x:'El plan incluye potencia, dinámicos, coordinación y piernas (programa ajustado del grupo, T4C + UNAL).'},{x:'Qué hacer: completa tu estilo de boulder, dinámicos y autoevaluación.',go:'perfil',b:'Ir al perfil'}]},
+ {v:2,t:'Tests guiados, días que no puedes entrenar y cronómetros',items:[
+  {x:'La prevención va primero en cada sesión: léela antes de calentar.'},
+  {x:'El test de dedos es una vez por ciclo, con protocolo paso a paso. Qué hacer: míralo en la pestaña Tests antes de tu próximo test.',go:'tests',b:'Ir a Tests'},
+  {x:'Puedes marcar los días en que no puedes entrenar y el plan se reorganiza. Qué hacer: márcalos en el perfil, o con «No puedo este día» en la semana.',go:'perfil',b:'Marcar días'},
+  {x:'Hay cronómetros para hasta 4 personas en un solo celular.',go:'crono',b:'Ir a Cronómetros'},
+  {x:'La pestaña Registro ahora es solo de sesiones; tus tests anteriores están en el historial de Tests.'}]}
+];
+function pendingNews(a){return NOVEDADES.filter(n=>n.v>(a.cambiosVistos||0));}
+function bloqueoLargo(x){const i=pd(x&&x.ini),f=pd(x&&x.fin);return!!(i&&f&&daysBetween(i,f)>=6);}   /* 7 días o más: sugerir Parada */
+/* quita un solo día de la lista de bloqueos (parte el rango si hace falta) */
+function unblockDate(list,date){
+ const out=[],d=pd(date);
+ list.forEach(b=>{
+  if(date<b.ini||date>b.fin){out.push(b);return;}
+  if(b.ini<date)out.push({ini:b.ini,fin:fd(addDays(d,-1)),motivo:b.motivo});
+  if(b.fin>date)out.push({ini:fd(addDays(d,1)),fin:b.fin,motivo:b.motivo});
+ });
+ return out;
+}
+/* ---- cronómetros (14.3): todo sale de marcas de tiempo, nunca de sumar ticks ---- */
+const PRESETS=[
+ ['up','Cronómetro (sube)',{mode:'up'}],
+ ['down','Cuenta regresiva',{mode:'down',work:60}],
+ ['test10','Test 10 s (con 3-2-1)',{mode:'int',pre:3,work:10,reps:1}],
+ ['p753','Suspensión 7 s / 53 s ×3',{mode:'int',pre:3,work:7,rest:53,reps:3}],
+ ['abr','Abrahangs 10 s / 20 s ×6',{mode:'int',pre:3,work:10,rest:20,reps:6}],
+ ['rep73','Repeaters 7 s / 3 s ×6',{mode:'int',pre:3,work:7,rest:3,reps:6}],
+ ['x44','4x4: 4 min / 4 min ×4',{mode:'int',work:240,rest:240,reps:4}],
+ ['comp4','Bloque de competencia 4 min',{mode:'down',work:240}],
+ ['rest3','Descanso 3 min',{mode:'down',work:180}],
+ ['hang60','Máximo colgado (tope 60 s)',{mode:'up',pre:3,cap:60}],
+ ['crunch30','Crunch 30 s',{mode:'down',pre:3,work:30}],
+ ['custom','Personalizado (intervalos)',{mode:'int',pre:3,work:30,rest:30,reps:5}]
+];
+function setPreset(t,p){
+ const f=PRESETS.find(x=>x[0]===p)||PRESETS[0];
+ Object.assign(t,{preset:f[0],mode:f[2].mode,pre:f[2].pre||0,work:f[2].work||0,rest:f[2].rest||0,reps:f[2].reps||1,cap:f[2].cap||0,running:false,t0:0,acc:0,key:''});
+ return t;
+}
+function newTimer(id,p){return setPreset({id:String(id),name:'',aid:''},p||'up');}
+function timerElapsed(t,now){return t.acc+(t.running?Math.max(0,now-t.t0):0);}
+/* fase en el instante now: pre | work | rest | done. ms = lo que se muestra (resta, o tiempo en «up») */
+function timerView(t,now){
+ const el=timerElapsed(t,now),pre=t.pre*1000;
+ if(el<pre&&(t.running||t.acc>0))return{phase:'pre',rep:1,ms:pre-el,value:0};
+ const e=Math.max(0,el-pre),w=t.work*1000,r=t.rest*1000;
+ if(t.mode==='up'){
+  if(t.cap&&e>=t.cap*1000)return{phase:'done',rep:1,ms:t.cap*1000,value:t.cap};
+  return{phase:'work',rep:1,ms:e,value:Math.floor(e/100)/10};
+ }
+ if(t.mode==='down'){
+  if(e>=w)return{phase:'done',rep:1,ms:0,value:t.work};
+  return{phase:'work',rep:1,ms:w-e,value:0};
+ }
+ const n=Math.max(1,t.reps),total=n*w+(n-1)*r;
+ if(e>=total)return{phase:'done',rep:n,ms:0,value:0};
+ const cyc=w+r,k=Math.floor(e/cyc),inn=e-k*cyc;
+ return inn<w?{phase:'work',rep:k+1,ms:w-inn,value:0}:{phase:'rest',rep:k+1,ms:cyc-inn,value:0};
+}
+function timerStart(t,now){if(t.running)return;if(timerView(t,now).phase==='done')t.acc=0;t.t0=now;t.running=true;}
+function timerStop(t,now){if(!t.running)return;t.acc=timerElapsed(t,now);t.running=false;}
+function timerReset(t){t.running=false;t.acc=0;t.t0=0;t.key='';}
+function clockText(t,v){
+ if(v.phase==='pre')return String(Math.ceil(v.ms/1000));
+ if(t.mode==='up'){const d=Math.floor(v.ms/100),m=Math.floor(d/600);return m+':'+pad2(Math.floor(d/10)%60)+','+(d%10);}
+ const sec=Math.ceil(v.ms/1000);
+ return Math.floor(sec/60)+':'+pad2(sec%60);
+}
+/* ---- historial de tests: registros, revisiones y el dato del cuestionario (no se migra nada) ---- */
+function testHistory(a,logsArr){
+ const out=[],used={};
+ logsArr.forEach((l,i)=>{
+  if(l.athleteId!==a.id||!isTestLog(l))return;
+  out.push({fecha:l.fecha,kg:l.kg,seg:l.seg,apoyo:l.apoyo,tests:l.tests,id:l.id,i:i});
+  if(l.kg!=null)used[l.fecha+':kg']=1;
+  if(l.tests||l.seg!=null)used[l.fecha+':tests']=1;
+ });
+ a.revisiones.forEach(r=>{
+  const kg=r.kg!=null&&!used[r.fecha+':kg']?r.kg:null,t=r.tests&&!used[r.fecha+':tests']?r.tests:null;
+  if(kg!=null||t)out.push({fecha:r.fecha,kg:kg,seg:t?t.hang20:null,apoyo:!!(t&&t.apoyo==='si'),tests:t,id:'',i:-1});
+ });
+ if(a.test!=null)out.push({fecha:a.inicio,kg:a.test,seg:null,apoyo:false,tests:null,id:'',i:-2,base:true});
+ return out.sort((x,y)=>x.fecha<y.fecha?1:x.fecha>y.fecha?-1:y.i-x.i);
+}
+/* al borrar un registro de test se quita también su dato de la revisión del mismo día */
+function revisionsWithout(revs,log){
+ return revs.map(r=>{
+  if(r.fecha!==log.fecha)return r;
+  const o=Object.assign({},r);
+  if(log.kg!=null&&o.kg===log.kg)o.kg=null;
+  if(o.tests&&log.tests){const t=Object.assign({},o.tests);testKeys().forEach(k=>{if(log.tests[k]!=null&&t[k]===log.tests[k])t[k]=null;});if(log.tests.sentadilla===t.sentadilla)t.sentadilla='';o.tests=normTests(t);}
+  return o;
+ }).filter(r=>r.kg!=null||r.tests||r.dominadas!=null||r.flex||r.recuperadas.length||r.boulder!=='No sé'||r.roca!=='No sé');
 }
 /*LOGIC-END*/
 
@@ -904,77 +1291,185 @@ function pesasScheme(pk){
  if(pk==='resistencia'||pk==='potres'||pk==='prio-vias'||pk==='descarga')return'Fase de resistencia/descarga: 2-3 series de 12-15 repeticiones.';
  return'Fase base: 3 series de 8-12 repeticiones.';
 }
+/* ---- sección 13: bloques de potencia, dinámicos, coordinación, piernas y movilidad ---- */
+const GRUPO='programa ajustado del grupo (T4C + UNAL)';
+const CLIMB=['tecnica','fuerza','resistencia','potres','aerobica','descarga'];   /* sesiones de escalada de gimnasio */
+function zr(wk,z){return !!(wk&&wk.inj&&wk.inj.zones[z]&&wk.inj.zones[z].restricted);}
+function dinLines(a,lvl,wk){
+ const big=zr(wk,'dedos')||zr(wk,'hombro'),noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),shoulder=zr(wk,'hombro');
+ const I=(t,f)=>Object.assign({t:t,small:0,jump:0,campus:0,over:0},f||{});
+ let it;
+ if(lvl==='principiante')it=[I('Dinámicos cortos a presas grandes.'),I('Saltos al primer agarre, controlados.',{jump:1}),I('Cambios de mano y de pie rápidos.'),I('Travesía con «toques»: 5-8 movimientos ×3-5.')];
+ else{
+  it=[I('Dynos y lanzamientos a una mano.',{small:1,jump:1}),I('Saltos «correr y saltar» (run and jump) sencillos.',{jump:1}),I('Paddle y dobles a presas grandes.'),I('Movimientos coordinados en volúmenes.'),I('Pies a la pared en desplome.',{over:1})];
+  if(lvl==='avanzado')it.push(I('Dinámicos dobles en campus con presas grandes.',{campus:1}),I('Saltos con cambio de dirección.',{jump:1}));
+ }
+ const L=['15-25 min tras el calentamiento, con el sistema nervioso fresco y antes del trabajo al límite.'];
+ it.forEach(x=>{
+  if(big&&x.campus)return;
+  if(noJump&&x.jump)return;
+  if(shoulder&&x.over)return;
+  L.push(big&&x.small?x.t.replace(/\.$/,'')+', solo a presas grandes.':x.t);
+ });
+ if(lvl==='principiante')L.push('Sin campus.');
+ else if(lvl==='avanzado')L.push('Bloques de competencia: 4 min por bloque, mínimo 5 bloques, como en un round (programa ajustado del grupo).');
+ else L.push('3-6 bloques de estilo competencia, máximo 4 pegues cada uno, 3 min de descanso.');
+ if(big)L.push('Dedos u hombro restringidos: dinámicos solo a presas grandes y volúmenes, sin presas pequeñas.');
+ if(noJump)L.push('Rodilla o tobillo restringidos: sin saltos ni caídas desde altura; baja destrepando.');
+ if(a.dinamicos==='baja')L.push('Autoevaluación de dinámicos baja: empieza por lo más simple y sube la dificultad poco a poco (criterio del plan).');
+ return L;
+}
+function piernasLines(a,wk){
+ const noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),noW=a.pesasAcceso==='no',L=[];
+ if(!noW){
+  L.push('Arrancada con mancuerna: 5-8 repeticiones ×2-3.');
+  if(zr(wk,'espalda'))L.push('Espalda baja restringida: cambia el peso muerto por puente de glúteo con carga, 3×10 (criterio del plan).');
+  else L.push('Peso muerto sumo 10-15 ×2-3, o convencional 3-6 ×2-4, con progresión de series al 70 %, 80 % y 85-90 % (calienta al 50-60 %).');
+  L.push(noJump?'Sentadilla hasta un rango sin dolor (rodilla o tobillo restringidos).':'Sentadilla profunda.');
+  L.push('Pantorrilla a una pierna: 15-20 ×3-4.');
+ }else{
+  L.push('Sin pesas: variante con peso corporal.');
+  if(noJump){L.push('Zancadas controladas y sentadilla búlgara lenta: 3×8-10 por pierna (criterio del plan).');}
+  else{L.push('Saltos a cajón y zancadas con salto: 3 series de 5-8 (criterio del plan).');L.push('Sentadilla búlgara: 3×8-10 por pierna (criterio del plan).');}
+  L.push('Pantorrilla a una pierna con peso corporal: 15-20 ×3-4.');
+ }
+ L.push('«Puntitas y sentadilla»: 15-20 ×3-4.');
+ L.push('Elevación de punta de pie: 1-2 min.');
+ L.push('Caminar en talones: 1 min.');
+ if(noJump)L.push('Rodilla o tobillo restringidos: sin saltos ni caídas desde altura.');
+ return L;
+}
+function dedosExtraLines(a,lvl,wk){
+ const big=zr(wk,'dedos')||zr(wk,'hombro'),noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),L=[];
+ if(!big)L.push('Lunges en campus con pies: 6-12 movimientos ×2-3.');
+ else L.push('Dedos u hombro restringidos: sin campus.');
+ if(zr(wk,'codo'))L.push('Codo restringido: sin dominadas lastradas ni potencia de tracción (criterio del plan).');
+ else{
+  L.push('Dominadas lastradas: 3-5 repeticiones ×3-5, con un peso con el que llegarías a 7-8 como máximo.');
+  if(lvl==='avanzado'&&!big)L.push('Campus ladder (solo avanzado).');
+  if(!zr(wk,'hombro')){
+   L.push('Potencia complementaria: dominadas de potencia (al pecho) 5-12 ×1-3.');
+   L.push('Dominadas con cambio de mano o «barra cruzada»: 5 por brazo ×3.');
+   if(!noJump)L.push('Dominadas con salto: 10 ×3.');
+  }else L.push('Hombro restringido: sin potencia de tracción (criterio del plan).');
+ }
+ return L;
+}
+function movLines(short){
+ const l=['Mariposa con contracción-relajación 5/10: 5-10 repeticiones ×2-3.','Posición 90/90: 10-15 ×2-3.','Sentadilla profunda abierta activa: 60 s ×2-3.','Rana con peso: 60-90 s ×2-3.','Tobillo: 60 s ×2-3.','«Wall quack rock»: 5 ×2-3.','Caminar de elefante: 5 ×2-3.','Pancake suave: 30-60 s ×2-3.','Sentadilla cosaca: 5 ×1-2.','Movimiento 90/90: 6 ×1-2.','Plié con agarre de dedos de pie: 15 ×1-2.','Butcher block: 60 s ×1-2.','Crab lift: 60 s ×1-2.'];
+ return short?l.slice(0,6):l;
+}
+function coreLines(){return['Elevaciones de rodillas colgado: 15-20 ×1-2.','Supermans: 16-20 ×1-2.','Plancha escaladora: 20-30 repeticiones.','Crunch con pies arriba: 25-50 ×2-3.'];}
+function asymText(t){
+ const as=gripAsym(t);
+ return as.map(x=>'Asimetría en '+x.name.toLowerCase()+': el lado '+x.weak+' rinde '+fmtN(x.pct,0)+' % menos. Prioriza el lado débil (empieza por él) en agarres específicos (criterio del plan).');
+}
+/* ---- sección 14: seguridad primero y test en su propia sesión ---- */
+const STOP_LINE='Para la sesión ante un chasquido, un dolor agudo localizado o un dolor que persiste más de 48 h; no escales con dolor mayor de 3/10 (criterio del plan).';
+/* qué test le toca a la persona: max (kg), tiempo (principiante) o pospuesto (dedos) */
+function testMode(lvl,wk){
+ if(wk&&(dedosRestricted(wk.inj)||wk.abra))return'pospuesto';
+ return lvl==='principiante'?'tiempo':'max';
+}
+const TXT_POSPUESTO='Test de dedos pospuesto hasta que la zona esté recuperada (marca la zona como recuperada en la revisión de ciclo o en el perfil).';
+function testSessionLines(lvl){
+ if(lvl==='principiante')return['Test de tiempo (no hagas test máximo): tiempo máximo colgado en regleta de 20 mm con tu peso corporal. 1 intento, tope 60 s.','Si no aguantas, apoya los pies en una silla y marca «con apoyo».','Abre la pestaña Tests: ahí está el paso a paso, el cronómetro y dónde guardar el resultado.'];
+ return['Test de dedos máximo: suspensión de 10 s en regleta de 20 mm con carga añadida (negativo = asistencia). Máximo 5 intentos, 3 min de descanso.','Abre la pestaña Tests: ahí está el paso a paso, el cronómetro y dónde guardar el resultado.'];
+}
 function content(e,wk,a,lvl){
  if(wk&&wk.ea&&wk.ea.peso===a.peso)a=Object.assign({},a,{test:wk.ea.test,dominadas:wk.ea.dominadas,flex:wk.ea.flex});   /* valores de la última revisión */
+ if(!a.estilo||!a.horst)a=normAthlete(a);
+ let dinUsed=false;
  const k=e.k,ind=!!(e.m||e.lite);
  const warm='Calentamiento 15-20 min: movilidad (hombros, muñecas, cadera) y 4-6 bloques progresivos.';
  const cool='Cierre de antagonistas 10 min: flexiones 3×10 y rotación externa con banda 3×15 (con el día de pesas suman 2 veces por semana).';
- const half=ind?' (la mitad del volumen)':'';
- const o={name:nameOf(e),min:60,secs:[],why:'',src:''};
+ const test=!!e.test;
+ const half=ind||test?' (la mitad del volumen)':'';
+ const TEST_HALF='Hoy solo la mitad del volumen: el test ya es un esfuerzo máximo.';
+ const o={name:nameOf(e)+(e.k==='fuerza'&&e.alt&&!e.test?' · '+(e.alt==='dedos'?'Dedos y tracción':'Piernas y potencia'):''),min:60,secs:[],why:'',src:''};
  const add=(h,l)=>o.secs.push({h:h,l:l});
- const testLine=e.test?['Test de dedos: suspensión de 10 s en regleta de 20 mm con carga añadida (kg; negativo = asistencia). Regístralo en la pestaña Registro.']:null;
+ const addTest=()=>{
+  if(test)add('Test',testSessionLines(lvl));
+  else if(e.testOff)add('Test',[TXT_POSPUESTO]);
+ };
+ const withDin=()=>{if(test||!dinOn(a))return;add('Dinámicos y coordinación',dinLines(a,lvl,wk));o.min+=20;dinUsed=true;};
  if(k==='tecnica'){
-  o.min=e.lite?45:90;
+  o.min=test?60:e.lite?45:90;
   add('Calentamiento',[warm]);
-  add('Parte principal'+half,['20-40 min de vías o bloques 1-2 grados por debajo del máximo: pies silenciosos y repetir con mejor técnica.','10-30 min cerca del límite.']);
+  addTest();
+  if(!e.lite&&!e.reen)withDin();
+  add('Parte principal'+half,test?[TEST_HALF,'10-20 min de vías o bloques 1-2 grados por debajo del máximo: pies silenciosos y repetir con mejor técnica.','5-15 min cerca del límite.']:['20-40 min de vías o bloques 1-2 grados por debajo del máximo: pies silenciosos y repetir con mejor técnica.','10-30 min cerca del límite.']);
   if(e.reen&&!e.lite&&a.hang){
    const w=a.peso,t=a.test,ld=w&&t!=null?' Carga calculada: '+fmtKg(.6*(w+t)-w)+' kg sobre tu peso corporal (60% de tu test).':'';
    add('Hangboard (reentrada)',[wk&&wk.abra?'Solo Abrahangs (~40%, pies apoyados), 4×10 s con 20 s de pausa.':'Suspensiones hasta el 60% (Abrahangs o semiarqueo), 4×10 s con 3 min de pausa; sin máximos ni campus.'+ld]);
   }
+  {const hl=horstLow(a);if(hl&&(hl.areas.indexOf('mental')>=0||hl.areas.indexOf('tecnica')>=0))add('Práctica deliberada · criterio del plan',['Lectura de bloque: antes de cada intento, repasa agarre por agarre y pies y decide la secuencia.','Visualización: ensaya el bloque con los ojos cerrados antes de pegar.','Rutina pre-pegue: respiración, revisión de pies y un gesto fijo antes de cada intento.']);}
   add('Cierre',[cool]);
   o.why=e.reen?'Tras una parada de 7 días o más baja la tolerancia a la carga: se vuelve con técnica y volumen, hangboard hasta el 60% y sin Fuerza máxima (Hörst; Devise 2022).':'La técnica va primero y el volumen submáximo se recupera rápido.';o.src=e.reen?'fuente 6, Hörst y criterio del plan':'fuentes 3, 7, 8, 12 y T4C Beginners';
  }else if(k==='fuerza'){
-  o.min=e.m?50:90;
-  add('Calentamiento',[warm,'Añade 2 suspensiones de 10 s al 60%.']);
-  add('Hangboard',hbLines(a,lvl,wk,e));
-  add('Boulder'+half,[boulderLine(lvl,e.sub)]);
-  if(testLine)add('Test',testLine);
+  o.min=test?60:e.m?50:90;
+  add('Calentamiento',test?[warm,'Antes del test haz además el calentamiento específico en la regleta (paso a paso en la pestaña Tests).']:[warm,'Añade 2 suspensiones de 10 s al 60%.']);
+  addTest();
+  if(!e.m)withDin();
+  if(test){}
+  else if(e.alt==='piernas')add('Piernas y potencia',piernasLines(a,wk));
+  else{
+   const hb=hbLines(a,lvl,wk,e),dz=wk&&wk.inj&&wk.inj.zones.dedos;
+   if(e.alt==='dedos'&&a.hang&&!(wk&&wk.abra)&&!(dz&&(dz.restricted||dz.vulnerable)))hb.push('Opción del '+GRUPO+': 7 s colgado y 53 s de pausa ×3, 2-3 series.');
+   add('Hangboard',hb);
+   if(e.alt==='dedos')add('Dedos y tracción',dedosExtraLines(a,lvl,wk));
+  }
+  add('Boulder'+half,test?[TEST_HALF,boulderLine(lvl,e.sub),'Haz la mitad de los bloques indicados. Hoy sin hangboard ni complementos (dinámicos, tracción o piernas).']:[boulderLine(lvl,e.sub)]);
   add('Cierre',[cool]);
-  o.why='La fuerza de dedos es la variable que más predice el rendimiento; el trabajo específico 2 veces por semana mejora más que solo escalar.'+(e.sub?' Con los dedos restringidos se pasa a fuerza submáxima (criterio del plan).':'');o.src='fuentes 1, 2, 6, 7';
+  o.why='La fuerza de dedos es la variable que más predice el rendimiento; el trabajo específico 2 veces por semana mejora más que solo escalar.'+(e.sub?' Con los dedos restringidos se pasa a fuerza submáxima (criterio del plan).':'')+(e.alt&&!test?' Las sesiones de fuerza alternan dedos y tracción con piernas y potencia, como en el '+GRUPO+'.':'');o.src='fuentes 1, 2, 6, 7'+(e.alt&&!test?', '+GRUPO:'');
  }else if(k==='resistencia'){
-  o.min=e.lite?45:75;
+  o.min=test?55:e.lite?45:75;
   add('Calentamiento',[warm]);
-  add('Resistencia de fuerza'+half,lvl==='avanzado'?['3-5 vías casi máximas con 10 min de pausa.','Repeaters 30 s/30 s ×2-4.']:['4×4 de unos 30 min, o intervalos en vía.','Repeaters 30 s/30 s ×2-4.']);
-  if(a.hang&&!(wk.inj&&wk.inj.zones.dedos.restricted)&&lvl!=='principiante'&&!ind)add('Hangboard opcional',['Repeaters 7 s/3 s ×6, 3 series al 60%.'+(a.peso&&a.test!=null?' Carga calculada: '+fmtKg(.6*(a.peso+a.test)-a.peso)+' kg.':'')]);
+  addTest();
+  {const rl=lvl==='avanzado'?['3-5 vías casi máximas con 10 min de pausa.','Repeaters 30 s/30 s ×2-4.']:['4×4 de unos 30 min, o intervalos en vía.','Repeaters 30 s/30 s ×2-4.'];
+   if(a.estilo!=='clasica')rl.push('El 4×4 de boulder puede hacerse con bloques de estilo competencia (dinámicos y coordinación), según el '+GRUPO+'.');
+   if(test)rl.unshift(TEST_HALF,'Haz la mitad de las series.');
+   add('Resistencia de fuerza'+half,rl);}
+  if(!test&&a.hang&&!(wk.inj&&wk.inj.zones.dedos.restricted)&&lvl!=='principiante'&&!ind)add('Hangboard opcional',['Repeaters 7 s/3 s ×6, 3 series al 60%.'+(a.peso&&a.test!=null?' Carga calculada: '+fmtKg(.6*(a.peso+a.test)-a.peso)+' kg.':'')]);
   add('Cierre',[cool]);
   o.why='Al 80% el hangboard sube fuerza y resistencia; la resistencia local se entrena por bloques.';o.src='fuentes 4, 5, 6 y T4C';
  }else if(k==='potres'){
-  o.min=75;
+  o.min=test?55:75;
   add('Calentamiento',[warm]);
-  add('Potencia-resistencia',['Circuitos de 6-10 movimientos o 4×4 de bloques, 3-5 series con 4 min de pausa.']);
+  addTest();
+  withDin();
+  add('Potencia-resistencia'+half,test?[TEST_HALF,'Circuitos de 6-10 movimientos o 4×4 de bloques, 2-3 series con 4 min de pausa.']:['Circuitos de 6-10 movimientos o 4×4 de bloques, 3-5 series con 4 min de pausa.']);
   add('Cierre',[cool]);
   o.why='En boulder dominan los esfuerzos máximos cortos con recuperación repetida.';o.src='fuente 4 y T4C';
  }else if(k==='aerobica'){
-  o.min=60;
+  o.min=test?50:60;
   add('Calentamiento',[warm]);
-  add('ARC',['2-3 bloques de 15-20 min de escalada continua fácil, bombeo moderado, nunca al fallo.']);
+  addTest();
+  add('ARC'+half,test?[TEST_HALF,'1-2 bloques de 15 min de escalada continua fácil, nunca al fallo.']:['2-3 bloques de 15-20 min de escalada continua fácil, bombeo moderado, nunca al fallo.']);
   o.why='La base aeróbica se construye con volumen fácil, lejos del fallo.';o.src='fuente 12 y T4C';
  }else if(k==='descarga'){
   o.min=50;
   add('Calentamiento',[warm]);
   add('Descarga',['50% del volumen, sin llegar al fallo.']);
-  if(testLine)add('Test',testLine);
   o.why='Una semana de descarga al cerrar cada ciclo permite asimilar el trabajo.';o.src='fuente 12 y regla 10';
  }else if(k==='roca'){
   const tot=e.total||1,dn=e.n||1,vol=e.obj==='volumen';
   o.min=tot>1&&dn>=3?180:240;
+  add('Calentamiento',['Calienta en 2 vías.']);
   if(e.lugar)add('Lugar',[e.lugar+(tot>1?' · día '+dn+' de '+tot:'')+'.']);
   if(tot===1){
-   add('Calentamiento',['Calienta en 2 vías.']);
    if(vol)add('Volumen',['Vías de volumen 1-2 grados por debajo de tu máximo, muchas y con buena técnica.']);
    else add(e.tranq?'Roca tranquila':'Proyecto',e.tranq?['Semana de descarga: vías cómodas, sin forzar el límite.']:['3-4 pegues al proyecto con 20-30 min de descanso.','Termina con 1-2 vías de volumen.']);
   }else{
-   add('Calentamiento',['Calienta en 2 vías.']);
    if(e.tranq)add('Semana suave',['Ve con objetivo suave: vías cómodas, sin forzar el límite.']);
    if(vol)add('Volumen',['Día '+dn+' de '+tot+': vías de volumen o a vista 1-2 grados por debajo de tu máximo, con buena técnica.']);
    else if(dn===1)add('Proyecto',['Día 1: 3-4 pegues al proyecto con 20-30 min de descanso.','Deja reserva: quedan '+(tot-1)+' día'+(tot>2?'s':'')+' por delante.']);
    else if(dn===2)add('Volumen o a vista',['Día 2: vías de volumen o a vista 1-2 grados por debajo de tu máximo.','Proyecto solo si te sientes fresco y sin dolor de dedos (máximo 2 pegues).']);
    else add('Volumen suave y técnica',['Día '+dn+': volumen suave y técnica, sin forzar el límite.','Para ante dolor de dedos o codo.']);
   }
-  if(wk&&wk.inj&&dedosRestricted(wk.inj))add('Dedos restringidos',['Evita regletas pequeñas y arqueo cerrado.']);
   o.why=tot>1?'Cada día de roca cuenta como sesión intensa: se reparte el esfuerzo entre los días, con el día anterior en descanso y el siguiente en recuperación.':'Un día de roca cuenta como sesión intensa; se deja el día anterior en descanso.';o.src=tot>1?'criterio del plan y regla 4 (fuente 12)':'regla 4 (fuente 12)';
  }else if(k==='evento'){
-  o.min=0;add('Evento',['Día de la competencia o salida objetivo.']);o.why='La semana anterior se hizo la puesta a punto.';o.src='fuente 12 y T4C';
+  o.min=0;add('Calentamiento',[warm]);add('Evento',['Día de la competencia o salida objetivo.']);o.why='La semana anterior se hizo la puesta a punto.';o.src='fuente 12 y T4C';
  }else if(k==='puesta'){
   o.min=60;
   add('Calentamiento',[warm]);
@@ -982,40 +1477,55 @@ function content(e,wk,a,lvl){
   o.why='Reducir volumen manteniendo intensidad llega con frescura al evento.';o.src='fuente 12 y T4C';
  }else if(k==='corta_fuerza'){
   o.min=45;
-  add('Sesión',['15 min de calentamiento.',a.hang?hbLines(a,lvl,wk,null)[0]:'Sin tabla: regletas en el muro.','20 min de boulder al límite.','Se puede hacer en casa con tabla.']);
+  add('Calentamiento',['15 min: movilidad y bloques o suspensiones suaves progresivas.']);
+  add('Sesión',[a.hang?hbLines(a,lvl,wk,null)[0]:'Sin tabla: regletas en el muro.','20 min de boulder al límite.','Se puede hacer en casa con tabla.']);
   o.why='En semanas de poco tiempo basta una dosis mínima de fuerza para no perder nivel.';o.src='fuentes 5 y 12';
  }else if(k==='corta_libre'){
-  o.min=50;add('Sesión',['45-60 min de escalada libre: disfrutar y cuidar la técnica.']);
+  o.min=50;add('Calentamiento',['10 min de movilidad y bloques fáciles progresivos.']);add('Sesión',['45-60 min de escalada libre: disfrutar y cuidar la técnica.']);
   o.why='Mantener el hábito sin fatiga durante exámenes.';o.src='fuente 12';
  }else if(k==='pesas'){
   o.min=50;
   const l=[pesasScheme(wk.pk),'Autorregula con 2 repeticiones en reserva.','Sentadilla o peso muerto rumano.','Press (banca o flexiones).',(wk.inj&&wk.inj.zones.codo&&(wk.inj.zones.codo.restricted||wk.inj.zones.codo.vulnerable))?'Remo ligero y pocas dominadas: codo vulnerable (criterio del plan).':(e.light?'Remo o dominadas en versión ligera: mañana hay sesión dura.':'Remo o dominadas.'),'Rotación externa y core (hollow, elevaciones de piernas).'];
+  if(lvl==='principiante'&&!a.piePlano)l.push('Pantorrillas (elevaciones de talón 15-20 ×3) y pie corto 3×30 s ('+GRUPO+').');
   if(a.piePlano)l.push('Pie plano: pie corto 3×30 s y elevaciones de talón.');
+  add('Calentamiento',['5-10 min de movilidad y 1-2 series de aproximación con poco peso antes de cada ejercicio (criterio del plan).']);
   add('Pesas',l);
   o.why='Autorregular por repeticiones en reserva gana más fuerza que un % fijo.';o.src='fuente 9 y fuente 3';
  }else if(k==='yoga'){
   const baja=a.flex==='baja';
-  o.min=e.short?20:(baja?35:25);
-  add(e.soft?'Yoga suave (descanso activo)':'Movilidad',baja?['Cadera e isquios: rana, paloma, pancake y pinza, 2×45-60 s cada una.',e.short?'Versión corta de 20 min.':'Duración total 30-40 min.']:['Mantenimiento de movilidad 20-30 min.']);
+  o.min=e.short?20:(e.soft?30:(baja?60:40));
+  add('Calentamiento',['3-5 min caminando o con movimientos suaves antes de estirar (criterio del plan).']);
+  add(e.soft?'Movilidad suave (descanso activo)':'Movilidad y flexibilidad',movLines(e.short||e.soft).concat(e.short?['Versión corta de 20 min.']:[e.soft?'Sin forzar los rangos.':'Duración total 40-60 min.']));
   if(baja)add('A diario',['10 min de movilidad de cadera.']);
-  o.why='Criterio del plan para tu flexibilidad; las fuentes no lo cubren de forma directa.';o.src='criterio del plan';
+  const dz=wk&&wk.inj&&wk.inj.zones.dedos;
+  if((lvl==='intermedio'||lvl==='avanzado')&&!(dz&&dz.restricted)&&!e.short&&!e.soft){
+   const l=['Pinza, regleta de 20 mm y roma: 30 s, 3 por mano, 3-4 series.'].concat(asymText(latestTests(a)&&latestTests(a).tests));
+   add('Agarres específicos (opcional, al final)',l);
+  }
+  o.why='Sesión de movilidad del grupo en lugar de yoga genérico; con flexibilidad baja se hacen 2 por semana si hay días y con media o alta 1.';o.src=GRUPO+' y criterio del plan';
  }else if(k==='parada'){
   o.min=0;add('Parada',['Sin sesiones. Movilidad suave opcional si te sientes bien.']);o.why='Descansar por completo mientras dura la parada; al volver hay semanas de reentrada.';o.src='criterio del plan';
  }
+ if(lvl==='principiante'&&CLIMB.indexOf(k)>=0){
+  const ci=o.secs.findIndex(x=>x.h==='Cierre'),cs={h:'Core · '+GRUPO,l:coreLines()};
+  if(ci>=0)o.secs.splice(ci,0,cs);else o.secs.push(cs);
+  o.src+=(o.src?', ':'')+GRUPO;
+ }
+ if(dinUsed){o.why+=' Dinámicos y coordinación: en el boulder de competencia dominan los esfuerzos máximos cortos y repetidos, y se entrenan con el sistema nervioso fresco.';o.src+=(o.src?', ':'')+'fuente 4, '+GRUPO+' y criterio del plan';}
  injSections(o,e,wk);
  return o;
 }
+/* primera sección de toda sesión: reglas de parada, restricciones y prehab de esa persona */
 function injSections(o,e,wk){
- const inj=wk&&wk.inj;if(!inj)return;
- if(e.prehab&&inj.prehab.length){
-  const l=[];inj.prehab.forEach(z=>PREHAB[z].forEach(t=>l.push(ZN[z]+': '+t)));
-  o.secs.push({h:'Prevención (prehab) · criterio del plan',l:l});
+ const inj=wk&&wk.inj,l=[STOP_LINE];
+ if(inj){
+  if(e.k==='roca'&&dedosRestricted(inj))l.push('Dedos restringidos: evita regletas pequeñas y arqueo cerrado.');
+  inj.restricted.forEach(z=>l.push('Restricción · '+RESTR[z]));
+  inj.vulnerable.forEach(z=>{if(RESTR[z]&&z!=='otra')l.push('Restricción suave · '+RESTR[z]);});
+  if(e.prehab&&inj.prehab.length)inj.prehab.forEach(z=>PREHAB[z].forEach(t=>l.push('Prevención (prehab, activación de 5-10 min) · '+ZN[z]+': '+t)));
+  if(l.length>1)l.push('Restricciones y prevención: criterio del plan.');
  }
- if(['yoga','evento','descanso'].indexOf(e.k)>=0)return;
- const r=[];
- inj.restricted.forEach(z=>r.push('Restricción · '+RESTR[z]));
- inj.vulnerable.forEach(z=>{if(RESTR[z]&&z!=='otra')r.push('Restricción suave · '+RESTR[z]);});
- if(r.length)o.secs.push({h:'Restricciones por lesión · criterio del plan',l:r});
+ o.secs.unshift({h:'Seguridad y prevención',l:l,seg:true});
 }
 
 function diagnose(a,plan,wk){
@@ -1034,8 +1544,32 @@ function diagnose(a,plan,wk){
    const weak=ratio<exp-0.05;
    items.push({t:'Fuerza de dedos: '+fmtN(ratio,2),x:weak?'Eslabón débil: dedos. La referencia aproximada para tu grado es '+fmtN(exp,2)+'.':'En línea con la referencia aproximada ('+fmtN(exp,2)+').',why:'Ratio = (peso + añadido) / peso en regleta de 20 mm, 10 s. Referencia aproximada: 1,0 + 0,05 × V.',src:'fuentes 1, 2, 6'});
   }else items.push({t:'Fuerza de dedos: '+fmtN(ratio,2),x:'Indica tu grado de boulder para compararlo con la referencia aproximada.',why:'La fuerza de dedos es la variable número 1.',src:'fuentes 1, 2, 3, 4'});
- }else items.push({t:'Test de dedos pendiente',x:'Haz el test esta semana: suspensión de 10 s en regleta de 20 mm con kg añadidos (negativo = asistencia).',why:'Medirlo al inicio y cada 4-6 semanas permite ajustar cargas.',src:'fuentes 1 y 6, regla 1'});
- if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: yoga hasta 2 veces por semana si hay días y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
+ }else{
+  const tm=testMode(L.lvl,wk);
+  items.push(tm==='pospuesto'?{t:'Test de dedos pospuesto',x:TXT_POSPUESTO,why:'No se hace un esfuerzo máximo con una zona sin recuperar.',src:'criterio del plan'}:tm==='tiempo'?{t:'Test de tiempo colgado',x:'No necesitas test máximo: mide cuánto aguantas en 20 mm con tu peso (tope 60 s). Está en la pestaña Tests.',why:'Da una línea base sin cargar los dedos al máximo.',src:'criterio del plan'}:{t:'Test de dedos pendiente',x:'Se hace una vez por ciclo, en la primera sesión de escalada de la semana 1. El paso a paso está en la pestaña Tests.',why:'Medirlo una vez por ciclo permite ajustar cargas.',src:'fuentes 1 y 6, regla 1'});
+ }
+ if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: hasta 2 sesiones de movilidad por semana si hay días y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
+ const hl=horstLow(a);
+ if(hl){
+  const nm=hl.areas.map(x=>HORST_AREAS.find(y=>y[0]===x)[1]);
+  const tot=HORST_AREAS.map(y=>y[1]+' '+a.horst[y[0]]+'/50').join(' · ');
+  items.push({t:'Área a priorizar: '+nm.join(' y '),x:'Totales de la autoevaluación: '+tot+'. '+(hl.areas.some(x=>x!=='fisica')?'Las sesiones de Técnica incluyen práctica deliberada (lectura de bloque, visualización y rutina pre-pegue).':'Prioriza el trabajo físico del plan.'),why:'El área con menor total de la autoevaluación del libro (30 ítems) es la que más margen tiene.',src:'criterio del plan y '+GRUPO});
+ }
+ if(dinOn(a))items.push({t:'Dinámicos y coordinación incluidos',x:'Estilo de boulder: '+ESTILOS.find(y=>y[0]===a.estilo)[1]+'; autoevaluación de dinámicos: '+a.dinamicos+'. Se añade un bloque de 15-25 min tras el calentamiento en las sesiones de escalada.',why:'En boulder de competencia dominan los esfuerzos máximos cortos, dinámicos y coordinados.',src:'fuente 4, '+GRUPO});
+ else items.push({t:'Dinámicos y coordinación: no incluidos',x:'Estilo roca clásica y dinámicos '+a.dinamicos+': el plan no añade el bloque. Cámbialo en el perfil si quieres entrenarlos.',why:'Solo se añade con estilo de competencia o ambos, o con dinámicos bajos.',src:'criterio del plan'});
+ {
+  const lt=latestTests(a),pt=latestTests(a,1);
+  if(lt){
+   const t=lt.tests,u=t.unidad;
+   const asy=gripAsym(t);
+   const rows=[];
+   TEST_GRIP.forEach(g=>['I','D'].forEach(sd=>{const k=g[0]+sd,v=t[k];if(v==null)return;const pv=pt&&pt.tests?pt.tests[k]:null;rows.push(g[1]+(sd==='I'?' izq.':' der.')+': '+fmtN(unitFromKg(v,u),1)+' '+u+(pv!=null?' (antes '+fmtN(unitFromKg(pv,u),1)+', '+(v-pv>=0?'+':'')+fmtN(unitFromKg(v-pv,u),1)+')':''));}));
+   TEST_OTHER.forEach(o=>{const v=t[o[0]];if(v==null)return;const pv=pt&&pt.tests?pt.tests[o[0]]:null;rows.push(o[1].replace(/ \(.*\)$/,'')+': '+fmtN(v,0)+(pv!=null?' (antes '+fmtN(pv,0)+', '+(v-pv>=0?'+':'')+fmtN(v-pv,0)+')':''));});
+   if(t.sentadilla)rows.push('Sentadilla profunda: '+(t.sentadilla==='si'?'sí':'no'));
+   items.push({t:'Tests completos del '+lt.fecha,x:(pt?'Último frente al anterior ('+pt.fecha+'): ':'Primera medición; en la próxima revisión verás la evolución. ')+rows.join(' · ')+'.',why:'Batería de tests del grupo: fuerza específica, resistencia, flexibilidad y core.',src:GRUPO});
+   if(asy.length)items.push({t:'Asimetría',x:asy.map(x=>x.name+': lado '+x.weak+' '+fmtN(x.pct,0)+' % más débil').join('; ')+'. Prioriza el lado débil en agarres específicos.',why:'Una diferencia izquierda/derecha mayor del 10 % en una prueba de agarre es asimetría.',src:'criterio del plan'});
+  }
+ }
  if(a.dominadas!=null&&a.dominadas<5)items.push({t:'Eslabón: tracción general',x:'Menos de 5 dominadas: suma remo y dominadas asistidas en el día de pesas.',why:'La fuerza general y específica deben estar en el programa.',src:'fuente 3'});
  const inj=(wk&&wk.inj)||plan.inj;
  if(wk&&wk.unrec&&wk.unrec.length)items.push({t:'Parada por lesión sin recuperar',x:'Zona: '+wk.unrec.map(z=>ZN[z]).join(', ')+'. Se mantienen sus restricciones y el hangboard es solo Abrahangs hasta marcarla como recuperada en una revisión de ciclo o en el perfil.',why:'Volver a cargar una zona sin recuperar es la causa más habitual de recaída.',src:'criterio del plan'});
@@ -1111,13 +1645,17 @@ function csvAthletes(list){
   ['detalle_lesion',a=>a.lesDetalle,1],['dolor_dedos',a=>a.dolorDedos],['chasquido',a=>a.chasquido],['hangboard',a=>a.hang],['acceso_pesas',a=>a.pesasAcceso],
   ['quiere_pesas',a=>a.quierePesas],['quiere_yoga',a=>a.quiereYoga],['pie_plano',a=>a.piePlano],['sube_peso',a=>a.subePeso],['notas',a=>a.notas,1],
   ['paradas',a=>a.paradas.map(x=>x.ini+'/'+x.fin+'/'+x.motivo+'/'+x.zona+'/'+(x.recuperada?'recuperada':'')).join(';'),1],
-  ['revisiones',a=>a.revisiones.map(r=>r.fecha+'/'+(r.kg==null?'':r.kg)+'/'+r.boulder+'/'+r.roca+'/'+(r.dominadas==null?'':r.dominadas)+'/'+r.flex+'/'+r.recuperadas.join('+')).join(';'),1]];
+  ['revisiones',a=>a.revisiones.map(r=>r.fecha+'/'+(r.kg==null?'':r.kg)+'/'+r.boulder+'/'+r.roca+'/'+(r.dominadas==null?'':r.dominadas)+'/'+r.flex+'/'+r.recuperadas.join('+')).join(';'),1],
+  ['estilo_boulder',a=>a.estilo],['dinamicos',a=>a.dinamicos],['horst_mental',a=>a.horst.mental],['horst_tecnica',a=>a.horst.tecnica],['horst_fisica',a=>a.horst.fisica],
+  ['tests_completos',a=>a.revisiones.filter(r=>r.tests).map(r=>r.fecha+':'+testKeys().filter(k=>r.tests[k]!=null).map(k=>k+'='+r.tests[k]).concat(r.tests.sentadilla?['sentadilla='+r.tests.sentadilla]:[]).join('|')).join(';'),1],
+  ['dias_bloqueados',a=>a.bloqueos.map(x=>x.ini+'/'+x.fin+'/'+x.motivo).join(';'),1],['movimientos',a=>a.movimientos.map(x=>x.sem+'/'+x.o+'/'+x.k+'/'+x.a).join(';'),1],['cambios_vistos',a=>a.cambiosVistos]];
  return toCsv(cols,list);
 }
 function csvLogs(list,aths){
  const nm={};(aths||[]).forEach(a=>{nm[a.id]=a.nombre;});
  const cols=[['id',l=>l.id],['athlete_id',l=>l.athleteId],['nombre',l=>nm[l.athleteId]||'',1],['fecha',l=>l.fecha],['tipo',l=>l.tipo],['minutos',l=>l.minutos],['rpe',l=>l.rpe],
-  ['srpe',l=>l.minutos*l.rpe],['dolor',l=>l.dolor],['zona',l=>l.zona],['test_kg',l=>l.kg],['nota',l=>l.nota,1]];
+  ['srpe',l=>l.minutos*l.rpe],['dolor',l=>l.dolor],['zona',l=>l.zona],['test_kg',l=>l.kg],['nota',l=>l.nota,1],
+  ['tiempo_s',l=>l.seg],['con_apoyo',l=>l.seg==null?'':l.apoyo],['tests_completos',l=>l.tests?testKeys().filter(k=>l.tests[k]!=null).map(k=>k+'='+l.tests[k]).concat(l.tests.sentadilla?['sentadilla='+l.tests.sentadilla]:[]).join('|'):'',1]];
  return toCsv(cols,list);
 }
 
@@ -1209,7 +1747,8 @@ async function chooseBackend(o){
 /*STORE-END*/
 
 /* ================= estado ================= */
-const S={view:'plan',sel:null,week:null,cal:null,draft:{perfil:null,registro:null,rev:null,creating:false},confirm:null,auth:{email:'',msg:'',err:'',busy:false,recovery:false}};
+const S={view:'plan',sel:null,week:null,cal:null,draft:{perfil:null,registro:null,rev:null,creating:false},confirm:null,auth:{email:'',msg:'',err:'',busy:false,recovery:false},undo:null,crono:null,noWake:false};
+S.crono={list:[newTimer(1),newTimer(2)],test:newTimer('t','test10')};
 /* mode: pending | db (Claude) | sb (Supabase con sesión) | auth (Supabase sin sesión) | sberror | local */
 let athletes=[],logs=[],mode='pending',backend=null,sbClient=null,sbUser=null,netErr=null,authPw='',authPw2='',migMsg='',migHide=false,migBusy=false;
 let timer=null,unsubs=[],gotA=false,gotL=false,chain=Promise.resolve();
@@ -1368,7 +1907,7 @@ function modeBadge(){
 function header(){
  if(mode==='auth'||mode==='sberror'||mode==='pending')return '<header class="band"><div class="wrap"><h1>Plan de escalada</h1>'+modeBadge()+'</div></header>';
  const chips=sortedAthletes().map(a=>'<button type="button" class="chip" data-act="pick" data-id="'+esc(a.id)+'" aria-pressed="'+(!S.draft.creating&&a.id===S.sel)+'">'+esc(a.nombre||'Sin nombre')+'</button>').join('');
- const tabs=[['plan','Plan'],['perfil','Perfil'],['registro','Registro']].map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('');
+ const tabs=[['plan','Plan'],['perfil','Perfil'],['registro','Registro'],['tests','Tests'],['crono','Cronómetros']].map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('');
  return '<header class="band"><div class="wrap"><h1>Plan de escalada</h1>'+
   '<nav class="nav" aria-label="Secciones">'+tabs+'</nav>'+
   '<div class="row" role="group" aria-label="Deportista">'+chips+'<button type="button" class="btn" data-act="new">Nuevo perfil</button></div>'+
@@ -1378,30 +1917,84 @@ function blockHtml(e,d,interactive){
  const g=GROUP[e.k]||'descanso';
  const inner='<b>'+esc(nameOf(e.k==='roca'?Object.assign({},e,{total:1}):e))+'</b><small>'+esc(blkSub(e))+'</small>';
  if(g==='parada')return'<div class="blk g-parada"><b>Parada</b><small>Solo movilidad opcional</small></div>';
+ if(e.bloq)return'<div class="blk g-descanso bloq"><b>No disponible</b><small>Marcaste que no puedes</small></div>';
  if(g==='descanso')return'<div class="blk g-descanso"><b>Descanso</b><small>'+(e.eve?'Víspera de roca':e.post?'Recuperación tras la roca':'Recuperación')+'</small></div>';
  return'<button type="button" class="blk g-'+g+(e.m?' maint':'')+(e.reen?' reen':'')+'" data-act="goto" data-day="'+d+'">'+inner+'</button>';
 }
 function blkSub(e){
  if(e.k==='roca')return(e.total>1?'Día '+e.n+'/'+e.total:'Jornada de roca')+(e.lugar?' · '+e.lugar:'');
+ if(e.k==='fuerza'&&e.alt&&!e.test)return(e.alt==='dedos'?'Dedos y tracción':'Piernas y potencia')+(e.test?' · test':'');
  const L={fuerza:'Dedos y boulder',resistencia:'Resistencia',potres:'Potencia',tecnica:'Técnica',aerobica:'ARC',descarga:'Medio volumen',roca:'Jornada de roca',evento:'Día objetivo',pesas:'Fuerza general',yoga:'Movilidad',puesta:'Medio volumen',corta_fuerza:'45 min',corta_libre:'45-60 min'};
  return(L[e.k]||'')+(e.test?' · test':'');
 }
+function dayCell(a,wk,e,d){
+ const date=fd(addDays(wk.mon,d));
+ let h=blockHtml(e,d);
+ if(isBlocked(a,date))h+='<button type="button" class="btn sm" data-act="unblock" data-date="'+date+'">Quitar bloqueo</button>';
+ else if(e.k!=='descanso'&&e.k!=='parada')h+='<button type="button" class="btn sm" data-act="block" data-date="'+date+'">No puedo este día</button>';
+ return h;
+}
+function moveHtml(wk,e,d){
+ if(['roca','evento'].indexOf(e.k)>=0||wk.type==='parada')return'';
+ const opts=[0,1,2,3,4,5,6].filter(x=>x!==d&&['roca','parada','evento'].indexOf(wk.days[x].k)<0).map(x=>[fd(addDays(wk.mon,x)),DAYS_LONG[x]+' '+dlabel(addDays(wk.mon,x))]);
+ if(!opts.length)return'';
+ return'<details class="mv"><summary>Mover a…</summary><div class="actions"><label for="mv-'+d+'">Día</label><select id="mv-'+d+'">'+opt(opts,opts[0][0])+'</select><button type="button" class="btn" data-act="move" data-d="'+d+'" data-o="'+e.o+'" data-k="'+esc(e.k)+'" data-sem="'+fd(wk.mon)+'">Mover</button></div><p class="why">Se puede mover a cualquier día; si rompe una regla de carga verás un aviso.</p></details>';
+}
+/* preset de cronómetro que corresponde a una sección de la sesión */
+function cronoFor(sec,a){
+ if(sec.seg)return[];
+ const t=sec.l.join(' '),out=[];
+ if(sec.h==='Test'){if(!/pospuesto/.test(t))out.push(/tiempo máximo/.test(t)?'hang60':'test10','rest3');return out;}
+ if(/Abrahangs/.test(t))out.push('abr');
+ if(/7 s colgado y 53 s/.test(t))out.push('p753');
+ if(/7 s\/3 s/.test(t))out.push('rep73');
+ if(/4×4/.test(t))out.push('x44');
+ if(/4 min por bloque/.test(t))out.push('comp4');
+ if(/×10 s al/.test(t)&&!/Abrahangs/.test(t))out.push('test10','rest3');
+ return out;
+}
+function cronoBtns(list){
+ return list.length?'<div class="actions crb">'+list.map(p=>'<button type="button" class="btn" data-act="crono" data-p="'+p+'">Cronómetro: '+esc(PRESETS.find(x=>x[0]===p)[1])+'</button>').join('')+'</div>':'';
+}
+function newsHtml(a){
+ const l=pendingNews(a);
+ if(!l.length)return'';
+ return'<div class="card news" id="novedades" role="region" aria-label="Novedades"><h2>Novedades</h2>'+l.map(n=>'<h3>'+esc(n.t)+'</h3><ul>'+n.items.map(i=>'<li>'+esc(i.x)+(i.go?' <button type="button" class="btn" data-act="go" data-to="'+i.go+'">'+esc(i.b)+'</button>':'')+'</li>').join('')+'</ul>').join('')+'<div class="actions"><button type="button" class="btn primary" data-act="entendido">Entendido</button></div></div>';
+}
+function undoHtml(a){
+ const u=S.undo;
+ return u&&u.aid===a.id?'<div class="warn" role="status" id="undo"><p>'+esc(u.msg)+'</p><div class="actions"><button type="button" class="btn primary" data-act="undo">Deshacer</button></div></div>':'';
+}
 function defaultWeek(a){return weekIndex(a,today());}
 function legendHtml(){
- const it=[['fuerza','Fuerza'],['resistencia','Resistencia'],['tecnica','Técnica/aeróbica'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga'],['descanso','Descanso'],['descarga','Descarga'],['exam','Poco tiempo'],['puesta','Puesta a punto'],['parada','Parada']];
+ const it=[['fuerza','Fuerza'],['resistencia','Resistencia'],['tecnica','Técnica/aeróbica'],['roca','Roca'],['pesas','Pesas'],['yoga','Movilidad'],['descanso','Descanso'],['descarga','Descarga'],['exam','Poco tiempo'],['puesta','Puesta a punto'],['parada','Parada']];
  return '<div class="legend">'+it.map(x=>'<span><i class="sw g-'+x[0]+'"></i>'+x[1]+'</span>').join('')+'<span><i class="sw maint g-fuerza"></i>Mantenimiento</span><span><i class="sw reen g-tecnica"></i>Reentrada</span></div>';
 }
 function testsOf(a){return logs.filter(l=>l.athleteId===a.id&&l.tipo==='test'&&l.kg!=null).map(l=>({fecha:l.fecha,kg:l.kg}));}
 function ratioTxt(a,kg){return a.peso?fmtN(ratioDedos(a,kg),2):'—';}
+function testsFormHtml(r){
+ const tv=k=>r.t[k]==null?'':r.t[k];
+ let h='<details class="tdet" id="rv-tests"'+(r.open?' open':'')+'><summary>Tests completos (opcional)</summary>';
+ h+='<p class="sub">Batería de tests del grupo ('+GRUPO+'). Elige la unidad de las cargas; se guardan en kg.</p>';
+ h+=fld('rv-t-unit','Unidad de las cargas','<select id="rv-t-unit" name="rv-t-unit" data-u="'+r.u+'">'+opt([['kg','kg'],['lb','lb']],r.u)+'</select>');
+ h+='<h4>Fuerza específica: carga por mano ('+r.u+')</h4><div class="tgrid">'+TEST_GRIP.map(g=>'<div class="fld"><b>'+g[1]+'</b><div class="pair"><div class="fld"><label for="rv-t-'+g[0]+'I">Izq.</label>'+inp('rv-t-'+g[0]+'I','number',tv(g[0]+'I'),'inputmode="decimal" step="0.1" min="0"')+'</div><div class="fld"><label for="rv-t-'+g[0]+'D">Der.</label>'+inp('rv-t-'+g[0]+'D','number',tv(g[0]+'D'),'inputmode="decimal" step="0.1" min="0"')+'</div></div></div>').join('')+'</div>';
+ h+='<h4>Resistencia, flexibilidad y core</h4><div class="tgrid">'+TEST_OTHER.map(o=>'<div class="fld"><label for="rv-t-'+o[0]+'">'+o[1]+'</label>'+inp('rv-t-'+o[0],'number',tv(o[0]),'inputmode="decimal" step="0.5" min="0"')+'</div>').join('');
+ h+=fld('rv-t-sent','Sentadilla profunda','<select id="rv-t-sent" name="rv-t-sent"><option value=""'+(r.sent?'':' selected')+'>Sin dato</option>'+opt(SINO,r.sent)+'</select>')+'</div></details>';
+ return h;
+}
 function revisionHtml(a,wk,tests){
  if(!S.draft.rev){
   const e=effAthlete(a,tests,'9999-12-31');
-  S.draft.rev={fecha:fd(today()),kg:'',boulder:e.boulder,roca:e.roca,dominadas:e.dominadas==null?'':String(e.dominadas),flex:e.flex,rec:[],nota:''};
+  /* se rellena con el resultado del test de esa semana */
+  const d0=fd(wk.mon),d1=fd(addDays(wk.mon,7)),tw=testHistory(a,logs).find(x=>!x.base&&x.kg!=null&&x.fecha>=d0&&x.fecha<d1);
+  S.draft.rev={fecha:tw?tw.fecha:fd(today()),kg:tw?String(tw.kg):'',boulder:e.boulder,roca:e.roca,dominadas:e.dominadas==null?'':String(e.dominadas),flex:e.flex,rec:[],nota:'',u:'kg',t:{},sent:'',open:false};
  }
  const r=S.draft.rev;
+ if(!r.t||typeof r.t!=='object')r.t={};
+ if(r.u!=='lb')r.u='kg';
  const zs=ZONAS.filter(z=>(wk.inj&&wk.inj.zones[z].act!=='ninguna')||(wk.unrec&&wk.unrec.indexOf(z)>=0));
  const ser=dedoSeries(a,tests,'9999-12-31');
- let h='<section><div class="card" id="revision"><h3>Revisión de ciclo</h3><p class="sub">'+(wk.cyc.no===1&&wk.cw===0?'Primera semana: deja una línea base. ':'')+'Se hace en cada semana de descarga. El plan usa los valores de la revisión más reciente al iniciar el ciclo siguiente.</p>';
+ let h='<section><div class="card" id="revision"><h3>Revisión de ciclo</h3><p class="sub">'+(wk.cyc.no===1&&wk.cw===0?'Primera semana: deja una línea base. ':'')+'Se hace en la semana 1 de cada ciclo, junto con el test (pestaña Tests). El plan usa los valores de la revisión más reciente al iniciar el ciclo siguiente.</p>';
  if(ser.length){const u=ser[ser.length-1];h+='<p class="why">Último test de dedos: '+esc(u.fecha)+' · '+esc(fmtKg(u.kg))+' kg · ratio '+esc(ratioTxt(a,u.kg))+'.</p>';}
  h+='<form id="frev" class="form" style="margin-top:12px" novalidate>';
  h+=fld('rv-fecha','Fecha',inp('rv-fecha','date',r.fecha));
@@ -1412,7 +2005,9 @@ function revisionHtml(a,wk,tests){
  h+=fld('rv-flex','Flexibilidad','<select id="rv-flex" name="rv-flex">'+opt([['baja','Baja'],['media','Media'],['alta','Alta']],r.flex||'media')+'</select>');
  h+='<fieldset class="fld wide"><legend>Lesiones: marca la zona si ya está recuperada</legend>';
  h+=zs.length?'<div class="checks">'+zs.map(z=>'<label><input type="checkbox" id="rv-rec-'+z+'" name="rv-rec-'+z+'"'+(r.rec.indexOf(z)>=0?' checked':'')+'>'+esc(ZN[z])+' recuperada</label>').join('')+'</div>':'<p class="sub">No hay lesiones activas.</p>';
- h+='</fieldset></form><p id="rverr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="frev" class="btn primary">Guardar revisión</button></div></div></section>';
+ h+='</fieldset>';
+ h+=testsFormHtml(r);
+ h+='</form><p id="rverr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="frev" class="btn primary">Guardar revisión</button></div></div></section>';
  return h;
 }
 function viewPlan(){
@@ -1423,16 +2018,17 @@ function viewPlan(){
  if(S.cal==null||S.cal<0||S.week<S.cal||S.week>S.cal+15)S.cal=S.week;
  const plan=generatePlan(a,16,loadSpike(logs,a.id,today()).spike,{from:S.cal,tests:tests});
  const wk=plan.weeks[S.week-S.cal];
+ if(S.revWeek!==wk.i){S.revWeek=wk.i;S.draft.rev=null;}
  const diag=diagnose(a,plan,wk);
  const inj=wk.inj;
- let h=injBanner(inj);
+ let h=newsHtml(a)+injBanner(inj)+undoHtml(a);
  const sug=paradaSugerida(a,logs,today());
  if(sug)h+='<div class="warn" role="status"><p><b>¿Paraste?</b> Llevas '+sug.dias+' días sin registros. Si estuviste parado, registra la parada para que el plan se adapte a la vuelta.</p><div class="actions"><button type="button" class="btn primary" data-act="parsug">Registrar la parada</button></div></div>';
  if(a.paradas.some(p=>!p.fin&&p.ini<=fd(today())))h+='<div class="warn" role="status"><p>Tienes una parada abierta (sigues parado). Al volver, marca su fin para planificar la reentrada.</p><div class="actions"><button type="button" class="btn" data-act="parfin">Terminó la parada (hoy)</button></div></div>';
- h+='<section><div class="bar-nav"><button type="button" class="btn" data-act="prev"'+(S.week===0?' disabled':'')+'>Semana anterior</button><button type="button" class="btn" data-act="next">Semana siguiente</button><button type="button" class="btn" data-act="hoy">Ir a hoy</button></div>';
- h+='<h2>Semana '+(S.week+1)+' · '+esc(wk.label)+'</h2><p class="sub">'+dlabel(wk.mon)+' al '+dlabel(addDays(wk.mon,6))+(wk.cicloTxt?' · '+esc(wk.cicloTxt):'')+(wk.test?' · test de dedos':'')+'</p>';
+ h+='<section><div class="bar-nav"><button type="button" class="btn" data-act="prev"'+(S.week===0?' disabled':'')+'>Semana anterior</button><button type="button" class="btn" data-act="next">Semana siguiente</button><button type="button" class="btn" data-act="hoy">Ir a hoy</button><button type="button" class="btn" data-act="blocktoday">Hoy no puedo entrenar</button></div>';
+ h+='<h2>Semana '+(S.week+1)+' · '+esc(wk.label)+'</h2><p class="sub">'+dlabel(wk.mon)+' al '+dlabel(addDays(wk.mon,6))+(wk.cicloTxt?' · '+esc(wk.cicloTxt):'')+(wk.test?' · test':wk.testOff?' · test pospuesto':'')+'</p>';
  if(wk.cyc.why.length&&wk.cw!=null)h+='<div class="card" style="margin-top:8px"><h3>Ajustes del ciclo '+wk.cyc.no+'</h3><ul class="rs">'+wk.cyc.why.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
- h+='<div class="week" role="list">'+wk.days.map((e,d)=>{const dt=addDays(wk.mon,d);const isT=fd(dt)===fd(today());return'<div class="day" role="listitem"><div class="dh"><span class="dn">'+DAYS[d]+'</span><span class="dd">'+dlabel(dt)+(isT?' · hoy':'')+'</span></div>'+blockHtml(e,d)+'</div>';}).join('')+'</div>';
+ h+='<div class="week" role="list">'+wk.days.map((e,d)=>{const dt=addDays(wk.mon,d);const isT=fd(dt)===fd(today());return'<div class="day" role="listitem"><div class="dh"><span class="dn">'+DAYS[d]+'</span><span class="dd">'+dlabel(dt)+(isT?' · hoy':'')+'</span></div><div class="dc">'+dayCell(a,wk,e,d)+'</div></div>';}).join('')+'</div>';
  h+=legendHtml();
  h+=stopRules();
  wk.warns.concat(wk.notes).forEach(w=>{h+='<div class="warn"><p>'+esc(w)+'</p></div>';});
@@ -1444,8 +2040,11 @@ function viewPlan(){
   if(e.k==='descanso'||e.k==='parada')return;any=true;
   const c=content(e,wk,a,wk.lvl.lvl),g=GROUP[e.k];
   h+='<article class="card ses g-'+g+'" id="ses-'+d+'"><h3>'+DAYS_LONG[d]+' '+dlabel(addDays(wk.mon,d))+'</h3><p><span class="tag'+(e.m?' maint':'')+'">'+esc(c.name)+'</span> <span class="sub">'+(c.min?'~'+c.min+' min':'')+'</span></p>';
-  c.secs.forEach(s=>{h+='<h4>'+esc(s.h)+'</h4><ul>'+s.l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';});
-  h+='<p class="why">Por qué: '+esc(c.why)+' ('+esc(c.src)+')</p></article>';
+  c.secs.forEach(s=>{h+=(s.seg?'<div class="seg">':'')+'<h4>'+esc(s.h)+'</h4><ul>'+s.l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(s.seg?'</div>':'')+(s.h==='Test'&&e.test?'<div class="actions"><button type="button" class="btn primary" data-act="go" data-to="tests">Hacer el test paso a paso</button></div>':'')+cronoBtns(cronoFor(s,a));});
+  h+='<p class="why">Por qué: '+esc(c.why)+' ('+esc(c.src)+')</p>';
+  const date=fd(addDays(wk.mon,d));
+  if(!isBlocked(a,date))h+='<div class="actions"><button type="button" class="btn" data-act="block" data-date="'+date+'">No puedo este día</button></div>';
+  h+=moveHtml(wk,e,d)+'</article>';
  });
  if(!any)h+='<p class="sub">'+(wk.type==='parada'?'Parada: sin sesiones.':'No hay sesiones esta semana.')+'</p>';
  h+='</section>';
@@ -1453,7 +2052,7 @@ function viewPlan(){
  h+='<section><h2>Calendario de 16 semanas</h2><p class="sub">Desde la semana '+(S.cal+1)+'. Mesociclo: '+esc(MESO[wk.meso].name)+'. El plan continúa: al terminar un ciclo empieza otro. Toca una fila para ver esa semana.</p><div class="cal">';
  plan.weeks.forEach(w=>{
   const pg=PHG[w.pk]||'descanso';
-  h+='<button type="button" class="cal-row" data-act="week" data-i="'+w.i+'"'+(w.i===S.week?' aria-current="true"':'')+'><span class="lb"><b>S'+(w.i+1)+'</b> '+dlabel(w.mon)+'</span><span class="pbar g-'+pg+(w.type==='reentrada'?' reen':'')+'">'+esc(w.label)+(w.sem?' · C'+w.ciclo+'.'+w.sem:'')+'</span><span class="cells">'+w.days.map(e=>'<i class="cell g-'+(GROUP[e.k]||'descanso')+(e.m?' maint':'')+(e.reen?' reen':'')+'"'+(e.k==='roca'&&e.total>1?' title="Roca día '+e.n+'/'+e.total+'"':'')+'>'+(e.k==='roca'&&e.total>1?e.n:'')+'</i>').join('')+'</span></button>';
+  h+='<button type="button" class="cal-row" data-act="week" data-i="'+w.i+'"'+(w.i===S.week?' aria-current="true"':'')+'><span class="lb"><b>S'+(w.i+1)+'</b> '+dlabel(w.mon)+'</span><span class="pbar g-'+pg+(w.type==='reentrada'?' reen':'')+'">'+esc(w.label)+(w.sem?' · C'+w.ciclo+'.'+w.sem:'')+'</span><span class="cells">'+w.days.map(e=>'<i class="cell g-'+(GROUP[e.k]||'descanso')+(e.m?' maint':'')+(e.reen?' reen':'')+(e.bloq?' bloq':'')+'"'+(e.k==='roca'&&e.total>1?' title="Roca día '+e.n+'/'+e.total+'"':'')+'>'+(e.k==='roca'&&e.total>1?e.n:'')+'</i>').join('')+'</span></button>';
  });
  h+='</div></section>';
  const nt=notesFor(a,inj);
@@ -1539,6 +2138,8 @@ function viewPerfil(){
  h+=fld('f-boulder','Boulder: máximo encadenado',  '<select id="f-boulder" name="f-boulder">'+opt(BOULD,v.boulder)+'</select>');
  h+=fld('f-roca','Roca: redpoint','<select id="f-roca" name="f-roca">'+opt(ROCAG,v.roca)+'</select>');
  h+=fld('f-foco','Foco','<select id="f-foco" name="f-foco">'+opt([['boulder','Boulder'],['roca','Roca (vías)'],['ambos','Ambos']],v.foco)+'</select>');
+ h+=fld('f-estilo','Estilo de boulder objetivo','<select id="f-estilo" name="f-estilo">'+opt(ESTILOS,v.estilo)+'</select>','Competencia moderna añade dinámicos y coordinación al plan.');
+ h+=fld('f-dinamicos','Autoevaluación de dinámicos y coordinación','<select id="f-dinamicos" name="f-dinamicos">'+opt(DINAMICOS,v.dinamicos)+'</select>','Si es baja, el bloque de dinámicos se añade aunque tu estilo sea roca clásica.');
  h+='<fieldset class="fld wide"><legend>Días disponibles para escalar en el gimnasio</legend><div class="checks">'+DAYS.map((n,d)=>'<label><input type="checkbox" id="f-dia-'+d+'" name="f-dia-'+d+'"'+(v.dias.indexOf(d)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div></fieldset>';
  h+=fld('f-freq','Frecuencia de roca','<select id="f-freq" name="f-freq">'+opt([['nunca','Casi nunca (cada 3-4 semanas o más)'],['15','Cada 15 días'],['8','Cada 8 días']],v.freq)+'</select>');
  h+='<fieldset class="fld wide"><legend>Días de cada salida a roca</legend><div class="checks">'+DAYS.map((n,d)=>'<label><input type="checkbox" id="f-rd-'+d+'" name="f-rd-'+d+'"'+(v.rocaDias.indexOf(d)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div><small>Marca 1, 2, 3 o más días seguidos (p. ej. Sáb+Dom, Vie-Dom o Sáb-Lun). Dom→Lun cuenta como seguido.</small><p id="f-rd-warn" class="warn" role="status"'+(rocaAviso(v.rocaDias)?'':' hidden')+'>'+esc(rocaAviso(v.rocaDias))+'</p></fieldset>';
@@ -1548,12 +2149,16 @@ function viewPerfil(){
  h+='<fieldset class="fld wide"><legend>Paradas</legend><p class="sub">Lesión, enfermedad, viaje o trabajo. Deja el fin vacío si sigues parado. Al volver, el plan añade semanas de reentrada según la duración. Para una lesión, las restricciones de la zona siguen hasta marcarla como recuperada.</p>';
  h+=(v.paradas||[]).map((x,i)=>'<div class="salrow" role="group" aria-label="Parada '+(i+1)+'"><div class="fld"><label for="f-par-ini-'+i+'">Inicio</label>'+inp('f-par-ini-'+i,'date',x.ini)+'</div><div class="fld"><label for="f-par-fin-'+i+'">Fin (vacío = sigue parado)</label>'+inp('f-par-fin-'+i,'date',x.fin)+'</div><div class="fld"><label for="f-par-mot-'+i+'">Motivo</label><select id="f-par-mot-'+i+'" name="f-par-mot-'+i+'">'+opt(MOTIVOS,x.motivo)+'</select></div><div class="fld"><label for="f-par-zona-'+i+'">Zona (si es lesión)</label><select id="f-par-zona-'+i+'" name="f-par-zona-'+i+'"><option value=""'+(x.zona?'':' selected')+'>Sin zona</option>'+opt(ZONAS.map(z=>[z,ZN[z]]),x.zona)+'</select></div><div class="checks"><label><input type="checkbox" id="f-par-rec-'+i+'" name="f-par-rec-'+i+'"'+(x.recuperada?' checked':'')+'>Zona recuperada</label></div><button type="button" class="btn danger" data-act="pardel" data-i="'+i+'" aria-label="Quitar parada '+(i+1)+'">Quitar</button></div>').join('');
  h+='<div class="actions"><button type="button" class="btn" data-act="paradd">Añadir parada</button></div></fieldset>';
+ h+='<fieldset class="fld wide" id="f-bloqueos"><legend>Días que no puedo entrenar</legend><p class="sub">Una fecha o un rango corto de hasta 6 días. El plan mueve las sesiones sin amontonar carga. Con 7 días o más, regístralo como Parada.</p>';
+ h+=(v.bloqueos||[]).map((x,i)=>'<div class="salrow" role="group" aria-label="Días bloqueados '+(i+1)+'"><div class="fld"><label for="f-blq-ini-'+i+'">Desde</label>'+inp('f-blq-ini-'+i,'date',x.ini)+'</div><div class="fld"><label for="f-blq-fin-'+i+'">Hasta (vacío = un día)</label>'+inp('f-blq-fin-'+i,'date',x.fin===x.ini?'':x.fin)+'</div><div class="fld"><label for="f-blq-mot-'+i+'">Motivo (opcional)</label>'+inp('f-blq-mot-'+i,'text',x.motivo,'maxlength="80" autocomplete="off"')+'</div><button type="button" class="btn danger" data-act="blqdel" data-i="'+i+'" aria-label="Quitar días bloqueados '+(i+1)+'">Quitar</button>'+(bloqueoLargo(x)?'<div class="warn" role="status" style="grid-column:1/-1"><p>Son 7 días o más: eso es una Parada (el plan añade reentrada al volver).</p><div class="actions"><button type="button" class="btn" data-act="blqpar" data-i="'+i+'">Pasar a Paradas</button></div></div>':'')+'</div>').join('');
+ h+='<div class="actions"><button type="button" class="btn" data-act="blqadd">Añadir días</button></div></fieldset>';
  const sa=a&&!isNew?a:null;
  if(sa&&sa.revisiones.length)h+='<fieldset class="fld wide"><legend>Revisiones de ciclo</legend><ul class="logs">'+sa.revisiones.slice().reverse().map((r,k)=>'<li><span class="grow"><b>'+esc(r.fecha)+'</b>'+(r.kg!=null?' · dedos '+esc(fmtKg(r.kg))+' kg':'')+(r.boulder!=='No sé'?' · boulder '+esc(r.boulder):'')+(r.roca!=='No sé'?' · roca '+esc(r.roca):'')+(r.dominadas!=null?' · dominadas '+r.dominadas:'')+(r.recuperadas.length?' · recuperada: '+esc(r.recuperadas.map(z=>ZN[z]).join(', ')):'')+'</span><button type="button" class="btn" data-act="revdel" data-i="'+(sa.revisiones.length-1-k)+'" aria-label="Quitar la revisión del '+esc(r.fecha)+'">Quitar</button></li>').join('')+'</ul><p class="sub">Se añaden desde la tarjeta «Revisión de ciclo» del plan.</p></fieldset>';
  h+=fld('f-inicio','Fecha de inicio',inp('f-inicio','date',v.inicio));
  h+=fld('f-evento','Competencia o salida objetivo (opcional)',inp('f-evento','date',v.evento));
  h+='<fieldset class="fld wide"><legend>Meses de exámenes o poco tiempo</legend><div class="checks">'+MONTHS_LONG.map((n,i)=>'<label><input type="checkbox" id="f-mes-'+(i+1)+'" name="f-mes-'+(i+1)+'"'+(v.meses.indexOf(i+1)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div></fieldset>';
  h+=fld('f-flex','Flexibilidad','<select id="f-flex" name="f-flex">'+opt([['baja','Baja'],['media','Media'],['alta','Alta']],v.flex)+'</select>');
+ h+='<fieldset class="fld wide"><legend>Autoevaluación del libro Training for Climbing (opcional)</legend><p class="sub">Tres totales de 0 a 50 del cuestionario de 30 ítems. El área con menor total se muestra como «área a priorizar» en el diagnóstico.</p><div class="tgrid">'+HORST_AREAS.map(x=>'<div class="fld"><label for="f-h-'+x[0]+'">'+x[1]+' (0-50)</label>'+inp('f-h-'+x[0],'number',(v.horst||{})[x[0]]==null?'':v.horst[x[0]],'inputmode="numeric" step="1" min="0" max="50"')+'</div>').join('')+'</div></fieldset>';
  h+=fld('f-test','Test de dedos: kg añadidos (regleta 20 mm, 10 s)',inp('f-test','number',v.test,'inputmode="decimal" step="0.5"'),'Opcional. Negativo = asistencia.');
  h+=fld('f-dominadas','Dominadas máximas',inp('f-dominadas','number',v.dominadas,'inputmode="numeric" step="1" min="0" max="100"'));
  h+='<fieldset class="fld wide"><legend>Lesiones por zona</legend><p class="sub">Lesión actual (si es «en rehabilitación», con diagnóstico) y lesiones anteriores.</p>'+ZONAS.map(z=>'<div class="lesrow"><b>'+esc(ZN[z])+'</b><div class="fld"><label for="f-les-'+z+'">Lesión actual</label><select id="f-les-'+z+'" name="f-les-'+z+'">'+opt(LES_ACT,(v.lesAct||{})[z])+'</select></div><div class="fld"><label for="f-prev-'+z+'">Lesión anterior</label><select id="f-prev-'+z+'" name="f-prev-'+z+'">'+opt(LES_PREV,(v.lesPrev||{})[z])+'</select></div></div>').join('')+'</fieldset>';
@@ -1563,7 +2168,7 @@ function viewPerfil(){
  h+=fld('f-hang','¿Tienes hangboard?','<select id="f-hang" name="f-hang">'+opt(SINO,v.hang)+'</select>');
  h+=fld('f-pesasacceso','Acceso a pesas','<select id="f-pesasacceso" name="f-pesasacceso">'+opt([['gimnasio','Gimnasio'],['casa','Casa'],['no','No']],v.pesasAcceso)+'</select>');
  h+=fld('f-quierepesas','¿Quieres día de pesas?','<select id="f-quierepesas" name="f-quierepesas">'+opt(SINO,v.quierePesas)+'</select>');
- h+=fld('f-quiereyoga','¿Quieres yoga?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>');
+ h+=fld('f-quiereyoga','¿Quieres sesiones de movilidad y flexibilidad?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>');
  h+=fld('f-pieplano','¿Pie plano?','<select id="f-pieplano" name="f-pieplano">'+opt(SINO,v.piePlano)+'</select>');
  h+=fld('f-subepeso','¿Te cuesta subir de peso?','<select id="f-subepeso" name="f-subepeso">'+opt(SINO,v.subePeso)+'</select>');
  h+=fld('f-notas','Notas','<textarea id="f-notas" name="f-notas" maxlength="1000">'+esc(v.notas)+'</textarea>','',true);
@@ -1586,21 +2191,29 @@ function collectParadas(){
  for(let i=0;$('f-par-ini-'+i);i++)out.push({ini:g('f-par-ini-'+i),fin:g('f-par-fin-'+i),motivo:g('f-par-mot-'+i)||'otro',zona:g('f-par-zona-'+i),recuperada:!!($('f-par-rec-'+i)&&$('f-par-rec-'+i).checked)});
  return out;
 }
+function collectBloqueos(){
+ const g=id=>{const el=$(id);return el?el.value:'';},out=[];
+ for(let i=0;$('f-blq-ini-'+i);i++)out.push({ini:g('f-blq-ini-'+i),fin:g('f-blq-fin-'+i)||g('f-blq-ini-'+i),motivo:g('f-blq-mot-'+i)});
+ return out;
+}
 function collectRev(){
  const g=id=>{const el=$(id);return el?el.value:'';};
- return{fecha:g('rv-fecha'),kg:g('rv-kg'),boulder:g('rv-boulder'),roca:g('rv-roca'),dominadas:g('rv-dom'),flex:g('rv-flex'),rec:ZONAS.filter(z=>$('rv-rec-'+z)&&$('rv-rec-'+z).checked),nota:''};
+ const t={};testKeys().forEach(k=>{t[k]=g('rv-t-'+k);});
+ const det=$('rv-tests');
+ return{fecha:g('rv-fecha'),kg:g('rv-kg'),boulder:g('rv-boulder'),roca:g('rv-roca'),dominadas:g('rv-dom'),flex:g('rv-flex'),rec:ZONAS.filter(z=>$('rv-rec-'+z)&&$('rv-rec-'+z).checked),nota:'',u:g('rv-t-unit')==='lb'?'lb':'kg',t:t,sent:g('rv-t-sent'),open:!!(det&&det.open)};
 }
 function collectProfile(){
  const g=id=>{const el=$(id);return el?el.value:'';};
  const zsel=pre=>{const o={};ZONAS.forEach(z=>{o[z]=g(pre+z);});return o;};
  return{nombre:g('f-nombre').trim(),peso:g('f-peso'),anios:g('f-anios'),boulder:g('f-boulder'),roca:g('f-roca'),foco:g('f-foco'),
-  dias:[0,1,2,3,4,5,6].filter(d=>$('f-dia-'+d)&&$('f-dia-'+d).checked),freq:g('f-freq'),rocaDias:[0,1,2,3,4,5,6].filter(d=>$('f-rd-'+d)&&$('f-rd-'+d).checked),salidas:collectSalidas(),paradas:collectParadas(),inicio:g('f-inicio'),evento:g('f-evento'),
+  dias:[0,1,2,3,4,5,6].filter(d=>$('f-dia-'+d)&&$('f-dia-'+d).checked),freq:g('f-freq'),rocaDias:[0,1,2,3,4,5,6].filter(d=>$('f-rd-'+d)&&$('f-rd-'+d).checked),salidas:collectSalidas(),paradas:collectParadas(),bloqueos:collectBloqueos(),inicio:g('f-inicio'),evento:g('f-evento'),
   meses:[1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>$('f-mes-'+m)&&$('f-mes-'+m).checked),flex:g('f-flex'),test:g('f-test'),dominadas:g('f-dominadas'),
   lesAct:zsel('f-les-'),lesPrev:zsel('f-prev-'),lesDetalle:g('f-lesdetalle'),dolorDedos:g('f-dolordedos'),chasquido:g('f-chasquido'),hang:g('f-hang'),pesasAcceso:g('f-pesasacceso'),quierePesas:g('f-quierepesas'),quiereYoga:g('f-quiereyoga'),
-  piePlano:g('f-pieplano'),subePeso:g('f-subepeso'),notas:g('f-notas')};
+  piePlano:g('f-pieplano'),subePeso:g('f-subepeso'),notas:g('f-notas'),
+  estilo:g('f-estilo'),dinamicos:g('f-dinamicos'),horst:{mental:g('f-h-mental'),tecnica:g('f-h-tecnica'),fisica:g('f-h-fisica')}};
 }
-const LOGTYPES=[['tecnica','Técnica y volumen'],['fuerza','Fuerza máxima'],['resistencia','Resistencia de fuerza'],['potres','Potencia-resistencia'],['aerobica','Aeróbica (ARC)'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga y movilidad'],['test','Test de dedos'],['otro','Otro']];
-function tipoName(t){const f=LOGTYPES.find(x=>x[0]===t);return f?f[1]:t;}
+const LOGTYPES=[['tecnica','Técnica y volumen'],['fuerza','Fuerza máxima'],['resistencia','Resistencia de fuerza'],['potres','Potencia-resistencia'],['aerobica','Aeróbica (ARC)'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga y movilidad'],['otro','Otro']];   /* los tests van en la pestaña Tests */
+function tipoName(t){if(t==='test')return'Test de dedos';if(t==='test_completo')return'Test completo';const f=LOGTYPES.find(x=>x[0]===t);return f?f[1]:t;}
 function weekLoads(a){
  const cur=mondayOf(today()),res=[];
  for(let k=7;k>=0;k--){
@@ -1624,15 +2237,15 @@ function downloadCsv(t){
 function viewRegistro(){
  const a=curAthlete();
  if(!a)return emptyState();
- if(!S.draft.registro)S.draft.registro={fecha:fd(today()),tipo:'tecnica',minutos:'',rpe:'6',kg:'',nota:'',dolor:'0',zona:''};
+ if(!S.draft.registro)S.draft.registro={fecha:fd(today()),tipo:'tecnica',minutos:'',rpe:'6',nota:'',dolor:'0',zona:''};
  const r=S.draft.registro;
+ if(!LOGTYPES.some(x=>x[0]===r.tipo))r.tipo='tecnica';
  if(r.dolor==null)r.dolor='0';if(r.zona==null)r.zona='';
- let h='<section><h2>Registrar sesión de '+esc(a.nombre)+'</h2><form id="fregistro" class="form" style="margin-top:12px" novalidate>';
+ let h='<section><h2>Registrar sesión de '+esc(a.nombre)+'</h2><p class="sub">Aquí solo van las sesiones. Los tests se hacen y se guardan en la <a href="#tests">pestaña Tests</a>.</p><form id="fregistro" class="form" style="margin-top:12px" novalidate>';
  h+=fld('r-fecha','Fecha',inp('r-fecha','date',r.fecha));
  h+=fld('r-tipo','Tipo','<select id="r-tipo" name="r-tipo">'+opt(LOGTYPES,r.tipo)+'</select>');
  h+=fld('r-minutos','Minutos',inp('r-minutos','number',r.minutos,'inputmode="numeric" min="1" max="600" step="1"'));
  h+=fld('r-rpe','Esfuerzo percibido (RPE 1-10)',inp('r-rpe','number',r.rpe,'inputmode="numeric" min="1" max="10" step="1"'));
- h+='<div class="fld" id="r-kgwrap"'+(r.tipo==='test'?'':' hidden')+'><label for="r-kg">Kg añadidos en 20 mm, 10 s</label>'+inp('r-kg','number',r.kg,'inputmode="decimal" step="0.5"')+'<small>Negativo = asistencia.</small></div>';
  h+=fld('r-dolor','Dolor (0-10)',inp('r-dolor','number',r.dolor,'inputmode="numeric" min="0" max="10" step="1"'),'0 = sin dolor. No escales con dolor mayor de 3/10.');
  h+=fld('r-zona','Zona del dolor','<select id="r-zona" name="r-zona"><option value=""'+(r.zona?'':' selected')+'>Ninguna</option>'+opt(ZONAS.map(z=>[z,ZN[z]]),r.zona)+'</select>');
  h+=fld('r-nota','Nota',inp('r-nota','text',r.nota,'maxlength="500" autocomplete="off"'),'',true);
@@ -1645,22 +2258,17 @@ function viewRegistro(){
  if(mean>0&&cur>1.3*mean)h+='<div class="warn"><p>La carga de esta semana ('+Math.round(cur)+') supera 1,3 veces la media de las 3 anteriores ('+Math.round(mean)+'). Regla práctica: considera bajar el volumen (fuente 10).</p></div>';
  h+='<div class="lbars">'+L.map((x,i)=>'<div class="lrow'+(i===7?' cur':'')+'"><span>'+dlabel(x.m)+'</span><span class="t"><i style="width:'+Math.round(100*x.v/max)+'%"></i></span><span>'+Math.round(x.v)+'</span></div>').join('')+'</div></section>';
  const mine=logs.filter(l=>l.athleteId===a.id);
- const tests=mine.filter(l=>l.tipo==='test'&&l.kg!=null).sort((x,y)=>y.fecha<x.fecha?1:-1);
- h+='<section><h2>Test de dedos</h2>';
- if(!tests.length)h+='<p class="sub">Aún no hay tests. Regístralos con el tipo «Test de dedos».</p>';
- else h+='<ul class="logs">'+tests.map(t=>'<li><span class="grow">'+esc(t.fecha)+' · '+esc(fmtKg(t.kg))+' kg</span><b>Ratio '+(a.peso?fmtN((a.peso+t.kg)/a.peso,2):'—')+'</b></li>').join('')+'</ul>'+(a.peso?'':'<p class="sub">Indica tu peso en el perfil para ver el ratio.</p>');
- h+='</section>';
- const ls=mine.slice().sort((x,y)=>x.fecha<y.fecha?1:(x.fecha>y.fecha?-1:0));
+ const ls=mine.filter(l=>!isTestLog(l)).sort((x,y)=>x.fecha<y.fecha?1:(x.fecha>y.fecha?-1:0));
  h+='<section><h2>Registros</h2>';
  if(!ls.length)h+='<p class="sub">Aún no hay registros.</p>';
- else h+='<ul class="logs">'+ls.map(l=>'<li><span class="grow"><b>'+esc(l.fecha)+'</b> · '+esc(tipoName(l.tipo))+' · '+l.minutos+' min · RPE '+l.rpe+' · carga '+Math.round(l.rpe*l.minutos)+(l.kg!=null?' · '+esc(fmtKg(l.kg))+' kg':'')+(l.dolor!=null&&(l.dolor>0||l.zona)?' · dolor '+l.dolor+'/10'+(l.zona?' ('+esc(ZN[l.zona])+')':''):'')+(l.nota?'<br><small>'+esc(l.nota)+'</small>':'')+'</span>'+
+ else h+='<ul class="logs">'+ls.map(l=>'<li><span class="grow"><b>'+esc(l.fecha)+'</b> · '+esc(tipoName(l.tipo))+' · '+l.minutos+' min · RPE '+l.rpe+' · carga '+Math.round(l.rpe*l.minutos)+(l.dolor!=null&&(l.dolor>0||l.zona)?' · dolor '+l.dolor+'/10'+(l.zona?' ('+esc(ZN[l.zona])+')':''):'')+(l.nota?'<br><small>'+esc(l.nota)+'</small>':'')+'</span>'+
   (S.confirm==='log:'+l.id?'<button type="button" class="btn danger" data-act="logyes" data-id="'+esc(l.id)+'">Sí, borrar</button><button type="button" class="btn" data-act="delno">Cancelar</button>':'<button type="button" class="btn" data-act="logask" data-id="'+esc(l.id)+'">Borrar</button>')+'</li>').join('')+'</ul>';
  h+='</section>';
  return h;
 }
 function collectLog(){
  const g=id=>{const el=$(id);return el?el.value:'';};
- return{fecha:g('r-fecha'),tipo:g('r-tipo'),minutos:g('r-minutos'),rpe:g('r-rpe'),kg:g('r-kg'),nota:g('r-nota'),dolor:g('r-dolor'),zona:g('r-zona')};
+ return{fecha:g('r-fecha'),tipo:g('r-tipo'),minutos:g('r-minutos'),rpe:g('r-rpe'),nota:g('r-nota'),dolor:g('r-dolor'),zona:g('r-zona')};
 }
 function render(){
  const app=$('app');if(!app)return;
@@ -1670,6 +2278,8 @@ function render(){
  else if(mode==='sberror')body=viewSbError();
  else if(S.view==='perfil')body=viewPerfil();
  else if(S.view==='registro')body=viewRegistro();
+ else if(S.view==='tests')body=viewTests();
+ else if(S.view==='crono')body=viewCrono();
  else body=viewPlan();
  if(mode!=='pending'&&!athletes.length&&!S.draft.creating&&S.view==='perfil'){S.draft.creating=true;body=viewPerfil();}
  const ae=document.activeElement,keep=ae&&ae.id&&app.contains(ae)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
@@ -1677,11 +2287,311 @@ function render(){
  if(keep){const el=$(keep.id);if(el){el.focus();try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.e);}catch(x){}}}
 }
 
+/* ---- días no disponibles y movimientos (14.4) ---- */
+function changeDays(a,bloqueos,movimientos,msg){
+ const prev={aid:a.id,bloqueos:a.bloqueos,movimientos:a.movimientos,msg:msg};
+ S.draft.perfil=null;
+ return putAthlete(normAthlete(Object.assign({},a,{bloqueos:bloqueos,movimientos:movimientos})),{onOk:()=>{S.undo=prev;toast(msg);}});
+}
+function blockDate(date){
+ const a=curAthlete();if(!a)return;
+ if(isBlocked(a,date)){toast('Ese día ya está marcado como no disponible');render();return;}
+ /* los cambios manuales que apuntaban a ese día dejan de aplicar */
+ changeDays(a,a.bloqueos.concat([{ini:date,fin:date,motivo:''}]),a.movimientos.filter(m=>m.a!==date),'Marcaste que no puedes entrenar el '+dlabel(pd(date))+'. La semana se reorganizó.');
+}
+function moveSession(b){
+ const a=curAthlete(),sel=$('mv-'+b.getAttribute('data-d'));if(!a||!sel)return;
+ const m={sem:b.getAttribute('data-sem'),o:Number(b.getAttribute('data-o')),k:b.getAttribute('data-k'),a:sel.value,f:isBlocked(a,sel.value)};
+ const rest=a.movimientos.filter(x=>!(x.sem===m.sem&&x.o===m.o&&x.k===m.k));
+ changeDays(a,a.bloqueos,rest.concat([m]),'Sesión movida al '+dlabel(pd(m.a))+'. Revisa los avisos de la semana.');
+}
+/* ---- cronómetros (14.3) ---- */
+let AC=null,crInt=null,wake=null,wakeBusy=false;
+function crAll(){return S.crono.list.concat([S.crono.test]);}
+function crById(id){return crAll().find(t=>t.id===String(id));}
+function audioUnlock(){
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!AC)AC=new C();if(AC.state==='suspended')AC.resume();}catch(e){}
+}
+function beep(freq,dur,times){
+ try{
+  if(!AC)return;
+  for(let i=0;i<(times||1);i++){
+   const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+i*(dur+.08);
+   o.frequency.value=freq;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.4,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.start(t0);o.stop(t0+dur);
+  }
+ }catch(e){}
+}
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function wakeSync(){
+ const need=crAll().some(t=>t.running);
+ if(!need){if(wake){const w=wake;wake=null;try{Promise.resolve(w.release()).catch(()=>{});}catch(e){}}return;}
+ if(wake||wakeBusy)return;
+ const fail=()=>{wakeBusy=false;if(!S.noWake){S.noWake=true;const el=$('nowake');if(el)el.hidden=false;}};
+ try{
+  if(!navigator.wakeLock){fail();return;}
+  wakeBusy=true;
+  navigator.wakeLock.request('screen').then(w=>{wakeBusy=false;wake=w;S.noWake=false;try{w.addEventListener('release',()=>{if(wake===w)wake=null;});}catch(e){}wakeSync();},fail);
+ }catch(e){fail();}
+}
+const PHN={pre:'Prepárate',work:'Trabajo',rest:'Descanso',done:'¡Tiempo!'};
+function phaseText(t,v){
+ if(!t.running&&t.acc===0)return'Listo';
+ if(!t.running&&v.phase!=='done')return'Detenido';
+ if(v.phase==='work'&&t.mode!=='int')return t.mode==='up'?'En marcha':'Cuenta regresiva';
+ return PHN[v.phase]+(t.mode==='int'&&t.reps>1&&v.phase!=='pre'&&v.phase!=='done'?' '+v.rep+' de '+t.reps:'');
+}
+function crClass(t,v){return'cr'+(t.running||v.phase==='done'&&t.acc>0?' ph-'+v.phase:'');}
+function crBtnText(t){return t.running?'Parar':t.acc>0&&timerView(t,Date.now()).phase!=='done'?'Seguir':'Iniciar';}
+function crPaint(t,now){
+ const v=timerView(t,now),card=$('cr-'+t.id);
+ if(!card)return;
+ card.className=crClass(t,v);
+ $('cr-'+t.id+'-num').textContent=clockText(t,v);
+ $('cr-'+t.id+'-ph').textContent=phaseText(t,v);
+ $('cr-'+t.id+'-btn').textContent=crBtnText(t);
+}
+function crTick(){
+ const now=Date.now();
+ crAll().forEach(t=>{
+  if(!t.running)return;
+  const v=timerView(t,now),key=v.phase==='pre'?'pre'+Math.ceil(v.ms/1000):v.phase+v.rep;
+  if(key!==t.key){
+   t.key=key;
+   if(v.phase==='pre')beep(660,.12);
+   else if(v.phase==='work'){if(!(t.mode==='up'&&!t.pre)){beep(1000,.35);buzz(300);}}
+   else if(v.phase==='rest'){beep(440,.35);buzz([150,80,150]);}
+   else{beep(880,.3,3);buzz([300,100,300,100,300]);}
+  }
+  if(v.phase==='done'){timerStop(t,now);crPaint(t,now);render();return;}
+  crPaint(t,now);
+ });
+ crSync();
+}
+function crSync(){
+ const need=crAll().some(t=>t.running);
+ if(need&&!crInt)crInt=setInterval(crTick,100);
+ if(!need&&crInt){clearInterval(crInt);crInt=null;}
+ wakeSync();
+}
+function crToggle(id){
+ const t=crById(id);if(!t)return;
+ audioUnlock();
+ const now=Date.now();
+ if(t.running){timerStop(t,now);buzz(80);render();}
+ else{timerStart(t,now);t.key='';render();crTick();}
+ crSync();
+}
+function gotoCrono(p){
+ audioUnlock();
+ const l=S.crono.list;
+ let t=l.find(x=>!x.running&&x.acc===0);
+ if(!t&&l.length<4){let n=1;while(l.some(x=>x.id===String(n)))n++;t=newTimer(n);l.push(t);}
+ if(!t){toast('Los 4 cronómetros están en uso');}
+ else{setPreset(t,p);const a=curAthlete();if(a&&!t.name){t.aid=a.id;t.name=a.nombre;}}
+ if(location.hash==='#crono'){S.view='crono';render();}else location.hash='#crono';
+ window.scrollTo(0,0);
+}
+const TIME_TESTS=[['hang20','Colgado en 20 mm (peso corporal)'],['susEst','Suspensión estática'],['susDin','Suspensión dinámica'],['puente','Core: puente'],['plancLat','Core: plancha lateral'],['plancha','Core: plancha']];
+function cronoCard(t,solo){
+ const v=timerView(t,Date.now()),id=t.id;
+ let h='<div class="'+crClass(t,v)+'" id="cr-'+id+'">';
+ if(!solo){
+  h+='<div class="pair"><div class="fld"><label for="cr-'+id+'-who">Persona</label><select id="cr-'+id+'-who" data-cr="'+id+'" data-f="aid">'+opt([['','Otra (escribir)']].concat(sortedAthletes().map(a=>[a.id,a.nombre])),t.aid)+'</select></div><div class="fld"><label for="cr-'+id+'-name">Nombre</label><input id="cr-'+id+'-name" data-cr="'+id+'" data-f="name" maxlength="40" autocomplete="off" value="'+esc(t.name)+'"></div></div>';
+  h+='<div class="fld"><label for="cr-'+id+'-preset">Modo</label><select id="cr-'+id+'-preset" data-cr="'+id+'" data-f="preset">'+opt(PRESETS.map(p=>[p[0],p[1]]),t.preset)+'</select></div>';
+  const num=(f,l)=>'<div class="fld"><label for="cr-'+id+'-'+f+'">'+l+'</label><input id="cr-'+id+'-'+f+'" type="number" inputmode="numeric" min="'+(f==='rest'?0:1)+'" max="3600" data-cr="'+id+'" data-f="'+f+'" value="'+t[f]+'"></div>';
+  if(t.preset==='custom')h+='<div class="tgrid">'+num('work','Trabajo (s)')+num('rest','Descanso (s)')+num('reps','Repeticiones')+'</div>';
+  if(t.preset==='down')h+=num('work','Segundos');
+ }
+ h+='<div class="ph" id="cr-'+id+'-ph" aria-live="polite">'+esc(phaseText(t,v))+'</div><div class="num" id="cr-'+id+'-num">'+esc(clockText(t,v))+'</div>';
+ h+='<button type="button" class="btn primary big" id="cr-'+id+'-btn" data-act="crstart" data-id="'+id+'">'+crBtnText(t)+'</button>';
+ h+='<div class="actions"><button type="button" class="btn" data-act="crreset" data-id="'+id+'">Reiniciar</button>'+(!solo&&S.crono.list.length>1?'<button type="button" class="btn" data-act="crdel" data-id="'+id+'">Quitar</button>':'')+'</div>';
+ if(t.mode==='up'&&!t.running&&v.value>0){
+  if(solo)h+='<div class="actions"><button type="button" class="btn primary" data-act="crfill">Usar este tiempo ('+fmtN(v.value,1)+' s)</button></div>';
+  else if(athletes.some(a=>a.id===t.aid))h+='<div class="fld"><label for="cr-'+id+'-test">Guardar '+fmtN(v.value,1)+' s en el test</label><select id="cr-'+id+'-test">'+opt(TIME_TESTS,t.preset==='hang60'?'hang20':'susEst')+'</select></div><div class="actions"><button type="button" class="btn primary" data-act="crsave" data-id="'+id+'">Guardar en test</button></div>';
+  else h+='<p>Elige un perfil en «Persona» para guardar este tiempo en su test.</p>';
+ }
+ return h+'</div>';
+}
+function viewCrono(){
+ let h='<section><h2>Cronómetros</h2><p class="sub">Hasta 4 a la vez, para 2 a 4 personas con un solo celular. Sube el volumen: suenan y vibran (si tu celular lo permite) al cambiar de fase.</p>';
+ h+='<p id="nowake" class="warn" role="status"'+(S.noWake?'':' hidden')+'>No se pudo mantener la pantalla encendida: ajusta el apagado automático del celular. El tiempo sigue contando bien aunque se apague.</p>';
+ h+='<div class="crgrid">'+S.crono.list.map(t=>cronoCard(t,false)).join('')+'</div>';
+ if(S.crono.list.length<4)h+='<div class="actions"><button type="button" class="btn" data-act="cradd">Añadir cronómetro</button></div>';
+ return h+'</section>';
+}
+function crSave(id){
+ const t=crById(id),sel=$('cr-'+id+'-test');if(!t||!sel)return;
+ const a=athletes.find(x=>x.id===t.aid),v=timerView(t,Date.now());if(!a||v.value<=0)return;
+ const tests={unidad:'kg'};tests[sel.value]=v.value;
+ saveTest(a,{fecha:fd(today()),tests:tests,seg:sel.value==='hang20'?v.value:null},()=>{timerReset(t);toast('Guardado en el test de '+a.nombre);});
+}
+/* ---- pestaña Tests (14.2) ---- */
+/* guarda el registro (colección/tabla de siempre) y lo une a la revisión de esa fecha */
+function saveTest(a,d,done){
+ const l=normLog({id:uuid(),athleteId:a.id,fecha:d.fecha,tipo:d.kg!=null?'test':'test_completo',minutos:0,rpe:1,kg:d.kg==null?null:d.kg,seg:d.seg,apoyo:d.apoyo,tests:d.tests,nota:''});
+ putLog(l,{onOk:()=>{
+  const cur=athletes.find(x=>x.id===a.id)||a;
+  const rev={fecha:d.fecha,kg:l.kg,boulder:'No sé',roca:'No sé',dominadas:null,flex:'',recuperadas:[],nota:'',tests:l.tests};
+  putAthlete(normAthlete(Object.assign({},cur,{revisiones:mergeRevision(cur.revisiones,rev)})),{onOk:()=>{S.draft.rev=null;S.draft.perfil=null;if(done)done();}});
+ }});
+}
+function deleteTest(id){
+ const l=logs.find(x=>x.id===id),a=l&&athletes.find(x=>x.id===l.athleteId);
+ if(!l)return;
+ delLog(id).then(ok=>{
+  if(ok===false||!a)return;
+  const cur=athletes.find(x=>x.id===a.id)||a;
+  S.draft.rev=null;S.draft.perfil=null;
+  putAthlete(normAthlete(Object.assign({},cur,{revisiones:revisionsWithout(cur.revisiones,l)})));
+ });
+}
+function testDraft(a){
+ let d=S.draft.test;
+ if(!d||d.aid!==a.id)d=S.draft.test={aid:a.id,fecha:fd(today()),kg:'',seg:'',apoyo:false,steps:{},u:'kg',t:{},sent:'',open:false,bfecha:fd(today())};
+ return d;
+}
+function collectTest(){
+ const g=id=>{const el=$(id);return el?el.value:'';};
+ const o={fecha:g('ts-fecha')};
+ if($('ts-kg'))o.kg=g('ts-kg');
+ if($('ts-seg'))o.seg=g('ts-seg');
+ if($('ts-apoyo'))o.apoyo=$('ts-apoyo').checked;
+ return o;
+}
+function collectBat(){
+ const g=id=>{const el=$(id);return el?el.value:'';};
+ const t={};testKeys().forEach(k=>{t[k]=g('tb-'+k);});
+ return{t:t,u:g('tb-unit')==='lb'?'lb':'kg',sent:g('tb-sent'),bfecha:g('tb-fecha'),open:!!($('tb-det')&&$('tb-det').open)};
+}
+function submitTest(){
+ const a=curAthlete();if(!a)return;
+ const d=testDraft(a);Object.assign(d,collectTest());
+ if(!pd(d.fecha)){showErr('tserr','Indica una fecha válida.');return;}
+ const time=$('ts-seg')!=null,n=numOrNull(time?d.seg:d.kg);
+ if(n==null||(time&&(n<0||n>60))){showErr('tserr',time?'Indica los segundos (de 0 a 60).':'Indica los kg añadidos (negativo = asistencia; 0 = solo tu peso).');return;}
+ if(!time&&(n<-200||n>200)){showErr('tserr','Revisa los kg: el valor está fuera de rango.');return;}
+ showErr('tserr','');
+ const rec={fecha:d.fecha};
+ if(time){rec.seg=n;rec.apoyo=!!d.apoyo;rec.tests={unidad:'kg',hang20:n,apoyo:d.apoyo?'si':''};}else rec.kg=n;
+ saveTest(a,rec,()=>{S.draft.test=null;toast('Test guardado');});
+}
+function submitBat(){
+ const a=curAthlete();if(!a)return;
+ const d=testDraft(a);Object.assign(d,collectBat());
+ if(!pd(d.bfecha)){showErr('tberr','Indica una fecha válida.');return;}
+ for(const k of testKeys())if(d.t[k]!==''&&(numOrNull(d.t[k])==null||numOrNull(d.t[k])<0)){showErr('tberr','Los valores deben ser números positivos.');return;}
+ const tt={unidad:d.u,sentadilla:d.sent};
+ testKeys().forEach(k=>{const isG=TEST_GRIP.some(g=>k===g[0]+'I'||k===g[0]+'D');tt[k]=isG?kgFromUnit(d.t[k],d.u):numOrNull(d.t[k]);});
+ const n=normTests(tt);
+ if(!n){showErr('tberr','Escribe al menos un resultado.');return;}
+ showErr('tberr','');
+ saveTest(a,{fecha:d.bfecha,tests:n,seg:n.hang20},()=>{S.draft.test=null;toast('Test completo guardado');});
+}
+function stepsFor(mode,a){
+ const w=a.peso,t=a.test,load=p=>w&&t!=null?' (para ti: '+fmtKg(Math.round((p*(w+t)-w)*2)/2)+' kg)':'';
+ if(mode==='tiempo')return[
+  ['Material','Regleta de 20 mm, una silla o banco estable y un cronómetro (está aquí abajo).'],
+  ['Hazlo descansado','Sin escalada intensa en las 48 h anteriores.'],
+  ['Calentamiento general','10-15 min de movilidad de hombros, muñecas y dedos, y 10 min de escalada fácil.'],
+  ['Calentamiento en la regleta','2 o 3 suspensiones cortas de 5 s con los pies apoyados, con 1-2 min de descanso.'],
+  ['Posición','Agarre de semiarqueo con 4 dedos (dedos doblados en ángulo recto, pulgar sin apretar encima), brazos extendidos y hombros activos: tira un poco de los hombros hacia abajo, sin dejarte colgar de las articulaciones. Sin balanceo.'],
+  ['Intento','Pulsa «Iniciar»: suena 3-2-1. Cuélgate con tu peso corporal y aguanta todo lo que puedas con buena forma. Es 1 solo intento, tope 60 s. Pulsa «Parar» al soltarte.'],
+  ['Si no aguantas','Apoya los pies en la silla, repite con apoyo y marca «con apoyo» al guardar.'],
+  ['Para','Ante dolor agudo, chasquido o si pierdes la forma, baja de inmediato.']];
+ return[
+  ['Material','Regleta de 20 mm, cinturón de lastre o arnés para colgar discos (o una polea con contrapeso si no aguantas tu peso), báscula y cronómetro (está aquí abajo).'],
+  ['Hazlo descansado','Sin escalada intensa en las 48 h anteriores.'],
+  ['Calentamiento general','10-15 min de movilidad de hombros, muñecas y dedos, y 10 min de escalada fácil.'],
+  ['Calentamiento en la regleta','3 suspensiones de 10 s con 2-3 min de descanso entre cada una: primero con ~50 %'+load(.5)+', luego ~70 %'+load(.7)+' y luego ~85 %'+load(.85)+' de tu esfuerzo máximo estimado. Carga negativa = ayuda (polea, banda o un pie apoyado).'],
+  ['Posición','Agarre de semiarqueo con 4 dedos (dedos doblados en ángulo recto, pulgar sin apretar encima), brazos extendidos y hombros activos: tira un poco de los hombros hacia abajo, no te cuelgues de los ligamentos. Sin balanceo.'],
+  ['Intentos','Empieza con la carga estimada'+(w&&t!=null?load(.92):' (si no tienes un test anterior, empieza solo con tu peso, 0 kg; si no aguantas 10 s, usa ayuda)')+'. Pulsa «Iniciar» y aguanta 10 s. Si los completas con buena forma, sube 2-5 kg. Descansa 3 min entre intentos. Máximo 5 intentos.'],
+  ['Resultado','Es la mayor carga añadida que sostuviste 10 s completos. Si necesitaste ayuda, escribe el número negativo (p. ej. -10 = 10 kg de ayuda).'],
+  ['Para','Ante dolor agudo, chasquido o si la forma se pierde, termina el test.']];
+}
+const BAT_PROT={grip:'Polea o dinamómetro de mano, una mano cada vez: tira 7-10 s al máximo y anota la carga.',
+ susEst:'Tiempo máximo colgado, con ambos brazos, en la presa de referencia del muro.',susDin:'Tiempo máximo alternando las manos en la presa de referencia del muro.',
+ alcD:'De pie junto a la pared, estira el brazo arriba y mide la altura que alcanzas (cm).',alcI:'Igual, con el brazo izquierdo.',
+ puente:'Tiempo máximo en puente con buena forma.',plancLat:'Tiempo máximo en plancha lateral con buena forma.',crunch:'Repeticiones de crunch en 30 s (usa el cronómetro «Crunch 30 s»).',plancha:'Tiempo máximo en plancha con buena forma.',hang20:'Regleta de 20 mm con tu peso: 1 intento, tope 60 s.'};
+function historyHtml(a){
+ const l=testHistory(a,logs),b=bval(a.boulder),ref=b!=null?1+0.05*b:null;
+ if(!l.length)return'<p class="sub">Aún no hay tests guardados.</p>';
+ return'<ul class="logs">'+l.map((x,i)=>{
+  const older=l.slice(i+1),pk=older.find(y=>y.kg!=null),ps=older.find(y=>y.seg!=null);
+  const parts=[];
+  if(x.kg!=null)parts.push(fmtKg(x.kg)+' kg'+(a.peso?' · ratio '+ratioTxt(a,x.kg):'')+(pk?' · '+(x.kg-pk.kg>=0?'+':'')+fmtN(x.kg-pk.kg,1)+' kg vs. anterior':'')+(ref&&a.peso?' · referencia aprox. '+fmtN(ref,2):''));
+  if(x.seg!=null)parts.push('colgado '+fmtN(x.seg,1)+' s'+(x.apoyo?' con apoyo':'')+(ps?' · '+(x.seg-ps.seg>=0?'+':'')+fmtN(x.seg-ps.seg,1)+' s vs. anterior':''));
+  if(x.tests){
+   const t=x.tests,u=t.unidad,r=[];
+   TEST_GRIP.forEach(g=>['I','D'].forEach(sd=>{const v=t[g[0]+sd];if(v!=null)r.push(g[1]+(sd==='I'?' izq.':' der.')+' '+fmtN(unitFromKg(v,u),1)+' '+u);}));
+   TEST_OTHER.forEach(o=>{const v=t[o[0]];if(v!=null&&o[0]!=='hang20')r.push(o[1].replace(/ \(.*\)$/,'')+' '+fmtN(v,0));});
+   if(t.sentadilla)r.push('Sentadilla profunda: '+(t.sentadilla==='si'?'sí':'no'));
+   if(r.length)parts.push(r.join(' · '));
+  }
+  return'<li><span class="grow"><b>'+esc(x.fecha)+'</b>'+(x.base?' · dato del perfil':'')+' · '+esc(parts.join(' · '))+'</span>'+(x.id?(S.confirm==='test:'+x.id?'<button type="button" class="btn danger" data-act="testyes" data-id="'+esc(x.id)+'">Sí, borrar</button><button type="button" class="btn" data-act="delno">Cancelar</button>':'<button type="button" class="btn" data-act="testask" data-id="'+esc(x.id)+'">Borrar</button>'):'')+'</li>';
+ }).join('')+'</ul>'+(a.peso?'':'<p class="sub">Indica tu peso en el perfil para ver el ratio.</p>');
+}
+function viewTests(){
+ const a0=curAthlete();
+ if(!a0)return emptyState();
+ const tests=testsOf(a0);
+ const plan=generatePlan(a0,16,loadSpike(logs,a0.id,today()).spike,{from:defaultWeek(a0),tests:tests});
+ const wk=plan.weeks[0],a=effAthlete(a0,tests,'9999-12-31'),mode=testMode(wk.lvl.lvl,wk),d=testDraft(a0);
+ let next=null;
+ plan.weeks.some(w=>{const i=w.days.findIndex((e,x)=>(e.test||e.testOff)&&fd(addDays(w.mon,x))>=fd(today()));if(i>=0)next=addDays(w.mon,i);return i>=0;});
+ let h='<section><h2>Tests de '+esc(a.nombre)+'</h2>';
+ h+='<div class="card"><h3>Cuándo</h3><p>Una vez por ciclo, en la primera sesión de escalada de la semana 1 (mínimo 4 semanas entre tests). No lo repitas antes: no hace falta.</p><p><b>'+(next?'Próximo test en tu plan: '+DAYS_LONG[(next.getDay()+6)%7].toLowerCase()+' '+dlabel(next)+'.':'No hay un test programado en las próximas 16 semanas.')+'</b></p></div>';
+ const c={secs:[]};injSections(c,{k:'fuerza'},wk);
+ h+='<div class="seg"><h4>Seguridad y prevención</h4><ul>'+c.secs[0].l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+ if(mode==='pospuesto')h+='<div class="warn red" role="alert" id="pospuesto"><p><b>'+esc(TXT_POSPUESTO)+'</b></p></div></section>';
+ else{
+  const time=mode==='tiempo';
+  h+='<h3 style="margin-top:18px">'+(time?'Paso a paso: tiempo máximo colgado en 20 mm':'Paso a paso: test de dedos (20 mm, 10 s)')+'</h3><p class="sub">'+(time?'Para principiantes no hay test máximo (criterio del plan).':'Busca la mayor carga que sostienes 10 s.')+' Marca cada paso al hacerlo.</p>';
+  h+='<ol class="steps">'+stepsFor(mode,a).map((s,i)=>'<li class="card"><label><input type="checkbox" id="st-'+i+'" data-act="teststep" data-k="'+i+'"'+(d.steps[i]?' checked':'')+'><span><b>'+(i+1)+'. '+esc(s[0])+'.</b> '+esc(s[1])+'</span></label></li>').join('')+'</ol>';
+  h+='<h3 style="margin-top:18px">Cronómetro del test</h3><div class="actions">'+(time?[['hang60','Colgado (tope 60 s)']]:[['test10','Intento de 10 s'],['rest3','Descanso 3 min']]).map(p=>'<button type="button" class="btn'+(S.crono.test.preset===p[0]?' primary':'')+'" data-act="crpreset" data-p="'+p[0]+'">'+p[1]+'</button>').join('')+'</div>';
+  const ok=time?['hang60']:['test10','rest3'];
+  if(ok.indexOf(S.crono.test.preset)<0&&!S.crono.test.running)setPreset(S.crono.test,ok[0]);
+  h+=cronoCard(S.crono.test,true);
+  h+='<h3 style="margin-top:18px">Guardar el resultado</h3><form id="ftest" class="form" style="margin-top:8px" novalidate>';
+  h+=fld('ts-fecha','Fecha',inp('ts-fecha','date',d.fecha));
+  if(time)h+=fld('ts-seg','Segundos colgado (0-60)',inp('ts-seg','number',d.seg,'inputmode="decimal" step="0.1" min="0" max="60"'))+'<div class="checks"><label><input type="checkbox" id="ts-apoyo"'+(d.apoyo?' checked':'')+'>Con apoyo (pies en la silla)</label></div>';
+  else h+=fld('ts-kg','Kg añadidos en 20 mm, 10 s',inp('ts-kg','number',d.kg,'step="0.5"'),'Negativo = asistencia. 0 = solo tu peso.');
+  h+='</form><p id="tserr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="ftest" class="btn primary">Guardar resultado</button></div></section>';
+ }
+ h+='<section><h2>Historial y evolución</h2>'+historyHtml(a0)+'</section>';
+ /* batería completa del grupo */
+ h+='<section><details class="det" id="tb-det"'+(d.open?' open':'')+'><summary>Batería completa del grupo (opcional)</summary>';
+ h+='<p class="sub">Protocolo del grupo; ajustable. Mismo calentamiento del test, 3 min de descanso entre pruebas y el mejor de 2 intentos. Puedes llenar solo las que hagas.'+(mode==='pospuesto'?' Con los dedos sin recuperar, omite las pruebas de agarre y de suspensión.':'')+'</p>';
+ h+='<form id="fbat" class="form" novalidate>';
+ h+=fld('tb-fecha','Fecha',inp('tb-fecha','date',d.bfecha));
+ h+=fld('tb-unit','Unidad de las cargas','<select id="tb-unit" data-u="'+d.u+'">'+opt([['kg','kg'],['lb','lb']],d.u)+'</select>');
+ if(mode!=='pospuesto')h+='<div class="fld wide"><h3>Cargas por mano ('+d.u+')</h3><small>'+BAT_PROT.grip+'</small><div class="tgrid">'+TEST_GRIP.map(g=>'<div class="fld"><b>'+g[1]+'</b><div class="pair">'+['I','D'].map(sd=>'<div class="fld"><label for="tb-'+g[0]+sd+'">'+(sd==='I'?'Izq.':'Der.')+'</label>'+inp('tb-'+g[0]+sd,'number',d.t[g[0]+sd]||'','inputmode="decimal" step="0.1" min="0"')+'</div>').join('')+'</div></div>').join('')+'</div></div>';
+ h+=TEST_OTHER.filter(o=>mode!=='pospuesto'||['susEst','susDin','hang20'].indexOf(o[0])<0).map(o=>fld('tb-'+o[0],o[1],inp('tb-'+o[0],'number',d.t[o[0]]||'','inputmode="decimal" step="0.1" min="0"')+(o[2]==='s'||o[0]==='crunch'?'<button type="button" class="btn" data-act="crono" data-p="'+(o[0]==='crunch'?'crunch30':o[0]==='hang20'?'hang60':'up')+'">Cronómetro</button>':''),BAT_PROT[o[0]])).join('');
+ h+=fld('tb-sent','Sentadilla profunda','<select id="tb-sent"><option value=""'+(d.sent?'':' selected')+'>Sin dato</option>'+opt(SINO,d.sent)+'</select>','¿Bajas con los talones en el suelo y los muslos bajo la horizontal durante 5 s?');
+ h+='</form><p id="tberr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="fbat" class="btn primary">Guardar test completo</button></div></details>';
+ h+='<div class="actions"><button type="button" class="btn" data-act="go" data-to="crono">Abrir cronómetros (varias personas)</button></div></section>';
+ return h;
+}
+document.addEventListener('input',ev=>{
+ const el=ev.target,id=el.getAttribute&&el.getAttribute('data-cr');
+ if(!id||el.getAttribute('data-f')!=='name')return;
+ const t=crById(id);if(t)t.name=el.value;
+});
+document.addEventListener('change',ev=>{
+ const el=ev.target,id=el.getAttribute&&el.getAttribute('data-cr');
+ if(!id)return;
+ const t=crById(id),f=el.getAttribute('data-f');if(!t)return;
+ if(f==='preset')setPreset(t,el.value);
+ else if(f==='aid'){t.aid=el.value;const a=athletes.find(x=>x.id===el.value);if(a)t.name=a.nombre;}
+ else if(f==='name'){t.name=el.value;return;}
+ else{const n=numOrNull(el.value);if(n!=null)t[f]=Math.max(f==='rest'?0:1,Math.min(3600,Math.round(n)));timerReset(t);}
+ render();crSync();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake=null;crTick();}});
 /* ================= eventos ================= */
 function route(){
  const h=(location.hash||'').replace('#','');
- S.view=['plan','perfil','registro'].indexOf(h)>=0?h:(S.view||'plan');
- S.confirm=null;render();
+ S.view=['plan','perfil','registro','tests','crono'].indexOf(h)>=0?h:(S.view||'plan');
+ S.confirm=null;S.undo=null;render();
 }
 function showErr(id,t){const el=$(id);if(!el)return;if(t){el.textContent=t;el.hidden=false;}else{el.textContent='';el.hidden=true;}}
 document.addEventListener('input',ev=>{
@@ -1689,6 +2599,8 @@ document.addEventListener('input',ev=>{
  if(!f)return;
  if(f.id==='fperfil'&&S.draft.perfil)S.draft.perfil.v=collectProfile();
  if(f.id==='fregistro')S.draft.registro=collectLog();
+ if(f.id==='ftest'&&S.draft.test)Object.assign(S.draft.test,collectTest());
+ if(f.id==='fbat'&&S.draft.test)Object.assign(S.draft.test,collectBat());
  if(f.id==='frev')S.draft.rev=collectRev();
  if(f.id==='fauth'||f.id==='fauthnew'){const e=$('a-email'),p=$('a-pw'),q=$('a-pw2');if(e)S.auth.email=e.value;if(p)authPw=p.value;if(q)authPw2=q.value;}
 });
@@ -1696,8 +2608,26 @@ document.addEventListener('change',ev=>{
  const f=ev.target.closest&&ev.target.closest('form');
  if(!f)return;
  if(f.id==='fperfil'&&S.draft.perfil){S.draft.perfil.v=collectProfile();const w=$('f-rd-warn');if(w){const t=rocaAviso(S.draft.perfil.v.rocaDias);w.textContent=t;w.hidden=!t;}}
- if(f.id==='frev')S.draft.rev=collectRev();
- if(f.id==='fregistro'){S.draft.registro=collectLog();const w=$('r-kgwrap');if(w)w.hidden=S.draft.registro.tipo!=='test';}
+ if(f.id==='frev'){
+  const prev=ev.target.getAttribute&&ev.target.getAttribute('data-u');
+  if(ev.target.id==='rv-t-unit'&&prev&&prev!==ev.target.value){
+   const to=ev.target.value;ev.target.setAttribute('data-u',to);
+   TEST_GRIP.forEach(g=>['I','D'].forEach(sd=>{const el=$('rv-t-'+g[0]+sd),n=el?numOrNull(el.value):null;if(n!=null)el.value=String(Math.round(n*(to==='lb'?1/LB:LB)*10)/10);}));
+   const h=document.querySelector('#rv-tests h4');if(h)h.textContent='Fuerza específica: carga por mano ('+to+')';
+  }
+  S.draft.rev=collectRev();
+ }
+ if(f.id==='fregistro')S.draft.registro=collectLog();
+ if(f.id==='ftest')S.draft.test=Object.assign(S.draft.test,collectTest());
+ if(f.id==='fbat'){
+  const prev=ev.target.getAttribute&&ev.target.getAttribute('data-u');
+  if(ev.target.id==='tb-unit'&&prev&&prev!==ev.target.value){
+   const to=ev.target.value;ev.target.setAttribute('data-u',to);
+   TEST_GRIP.forEach(g=>['I','D'].forEach(sd=>{const el=$('tb-'+g[0]+sd),n=el?numOrNull(el.value):null;if(n!=null)el.value=String(Math.round(n*(to==='lb'?1/LB:LB)*10)/10);}));
+   S.draft.test=Object.assign(S.draft.test,collectBat());render();return;
+  }
+  S.draft.test=Object.assign(S.draft.test,collectBat());
+ }
 });
 document.addEventListener('submit',ev=>{
  ev.preventDefault();
@@ -1724,15 +2654,26 @@ document.addEventListener('submit',ev=>{
    if(x.fin&&x.fin<x.ini){showErr('perr','Parada '+(i+1)+': el fin no puede ser anterior al inicio.');return;}
    if(x.motivo==='lesion'&&!x.zona){showErr('perr','Parada '+(i+1)+': indica la zona de la lesión.');return;}
   }
+  for(let i=0;i<v.bloqueos.length;i++){
+   const x=v.bloqueos[i];
+   if(!x.ini&&!x.fin)continue;
+   if(!pd(x.ini)||!pd(x.fin)){showErr('perr','Días bloqueados '+(i+1)+': indica fechas válidas.');return;}
+   if(x.fin<x.ini){showErr('perr','Días bloqueados '+(i+1)+': la fecha final no puede ser anterior al inicio.');return;}
+   if(bloqueoLargo(x)){showErr('perr','Días bloqueados '+(i+1)+': con 7 días o más regístralo como Parada (botón «Pasar a Paradas»).');return;}
+  }
+  for(let i=0;i<HORST_AREAS.length;i++){
+   const x=HORST_AREAS[i],n=numOrNull(v.horst[x[0]]);
+   if(v.horst[x[0]]!==''&&(n==null||n<0||n>50)){showErr('perr','Autoevaluación '+x[1].toLowerCase()+': el total va de 0 a 50.');return;}
+  }
   showErr('perr','');
   const id=S.draft.perfil.forId==='new'?uuid():S.draft.perfil.forId;
   const prevA=athletes.find(x=>x.id===id);
-  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[]}));
+  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
   /* el formulario solo se cierra cuando el guardado salió bien; si falla, lo escrito queda y se puede reintentar */
   const form=S.draft.perfil;
   putAthlete(a,{onOk:()=>{
    if(S.draft.perfil!==form)return;   /* el usuario ya cambió de pantalla o de borrador */
-   S.sel=id;S.draft.creating=false;S.draft.perfil=null;S.draft.rev=null;S.week=null;S.cal=null;
+   S.sel=id;S.draft.creating=false;S.draft.perfil=null;S.draft.rev=null;S.draft.test=null;S.week=null;S.cal=null;S.undo=null;
    toast('Perfil guardado');location.hash='#plan';if(S.view!=='plan')route();
   }});
   return;
@@ -1744,12 +2685,11 @@ document.addEventListener('submit',ev=>{
   const mi=numOrNull(v.minutos),rp=numOrNull(v.rpe);
   if(mi==null||mi<=0){showErr('rerr','Indica los minutos.');return;}
   if(rp==null||rp<1||rp>10){showErr('rerr','El RPE va de 1 a 10.');return;}
-  if(v.tipo==='test'&&numOrNull(v.kg)==null){showErr('rerr','Indica los kg añadidos del test.');return;}
   const dl=numOrNull(v.dolor);
   if(dl!=null&&(dl<0||dl>10)){showErr('rerr','El dolor va de 0 a 10.');return;}
   if(dl!=null&&dl>0&&!v.zona){showErr('rerr','Indica la zona del dolor.');return;}
   showErr('rerr','');
-  const l=normLog({id:uuid(),athleteId:a.id,fecha:v.fecha,tipo:v.tipo,minutos:mi,rpe:rp,nota:v.nota,kg:v.tipo==='test'?numOrNull(v.kg):null,dolor:dl==null?0:dl,zona:v.zona});
+  const l=normLog({id:uuid(),athleteId:a.id,fecha:v.fecha,tipo:v.tipo,minutos:mi,rpe:rp,nota:v.nota,kg:null,dolor:dl==null?0:dl,zona:v.zona});
   putLog(l,{onOk:()=>{
    if(S.draft.registro===v)S.draft.registro=null;
    toast(dl>3?'Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Registro añadido');
@@ -1763,11 +2703,16 @@ document.addEventListener('submit',ev=>{
   if(v.kg!==''&&numOrNull(v.kg)==null){showErr('rverr','El test de dedos debe ser un número.');return;}
   if(v.dominadas!==''&&numOrNull(v.dominadas)==null){showErr('rverr','Las dominadas deben ser un número.');return;}
   showErr('rverr','');
-  const rev={fecha:v.fecha,kg:numOrNull(v.kg),boulder:v.boulder,roca:v.roca,dominadas:numOrNull(v.dominadas),flex:v.flex,recuperadas:v.rec,nota:''};
-  const a2=normAthlete(Object.assign({},a,{revisiones:a.revisiones.concat([rev])}));
+  for(const k of testKeys()){if(v.t[k]!==''&&(numOrNull(v.t[k])==null||numOrNull(v.t[k])<0)){showErr('rverr','Los tests completos deben ser números positivos.');return;}}
+  const tt={unidad:v.u,sentadilla:v.sent};
+  testKeys().forEach(k=>{const isG=/[ID]$/.test(k)&&TEST_GRIP.some(g=>k===g[0]+'I'||k===g[0]+'D');tt[k]=isG?kgFromUnit(v.t[k],v.u):numOrNull(v.t[k]);});
+  const rev={fecha:v.fecha,kg:numOrNull(v.kg),boulder:v.boulder,roca:v.roca,dominadas:numOrNull(v.dominadas),flex:v.flex,recuperadas:v.rec,nota:'',tests:tt};
+  const a2=normAthlete(Object.assign({},a,{revisiones:mergeRevision(a.revisiones,rev)}));
   putAthlete(a2,{onOk:()=>{S.draft.rev=null;S.draft.perfil=null;toast('Revisión guardada');}});
   return;
  }
+ if(f.id==='ftest'){submitTest();return;}
+ if(f.id==='fbat'){submitBat();return;}
  if(f.id==='fauth'){authDo('signin');return;}
  if(f.id==='fauthnew'){authDo('newpw');}
 });
@@ -1775,7 +2720,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest&&ev.target.closest('[data-act]');
  if(!b)return;
  const act=b.getAttribute('data-act');
- if(act==='pick'){S.sel=b.getAttribute('data-id');S.draft.creating=false;S.draft.perfil=null;S.draft.registro=null;S.draft.rev=null;S.week=null;S.cal=null;S.confirm=null;render();}
+ if(act==='pick'){S.sel=b.getAttribute('data-id');S.draft.creating=false;S.draft.perfil=null;S.draft.registro=null;S.draft.rev=null;S.draft.test=null;S.undo=null;S.week=null;S.cal=null;S.confirm=null;render();}
  else if(act==='new'){S.draft.creating=true;S.draft.perfil=null;S.confirm=null;if(location.hash==='#perfil'){S.view='perfil';render();}else location.hash='#perfil';}
  else if(act==='saladd'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile();v.salidas.push({ini:'',fin:'',lugar:'',obj:'proyecto'});render();}}
  else if(act==='saldel'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile();v.salidas.splice(Number(b.getAttribute('data-i')),1);render();}}
@@ -1784,6 +2729,27 @@ document.addEventListener('click',ev=>{
  else if(act==='parsug'){const a=curAthlete(),g=a&&paradaSugerida(a,logs,today());if(g){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{paradas:a.paradas.concat([{ini:g.ini,fin:g.fin,motivo:'otro',zona:'',recuperada:false}])})),{onOk:()=>{toast('Parada registrada; puedes editar el motivo en el perfil');render();}});}}
  else if(act==='parfin'){const a=curAthlete();if(a){const t=fd(today());S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{paradas:a.paradas.map(p=>p.fin?p:Object.assign({},p,{fin:p.ini>t?p.ini:t}))})),{onOk:()=>{toast('Fin de parada registrado');render();}});}}
  else if(act==='revdel'){const a=curAthlete();if(a){const i=Number(b.getAttribute('data-i'));putAthlete(normAthlete(Object.assign({},a,{revisiones:a.revisiones.filter((x,k)=>k!==i)})),{onOk:()=>{toast('Revisión quitada');render();}});}}
+ else if(act==='go'){const to=b.getAttribute('data-to');S.draft.creating=false;S.draft.perfil=null;if(location.hash==='#'+to){S.view=to;render();}else location.hash='#'+to;window.scrollTo(0,0);}
+ else if(act==='entendido'){const a=curAthlete();if(a)putAthlete(normAthlete(Object.assign({},a,{cambiosVistos:VERSION_CAMBIOS,nuevoVisto:true})),{onOk:()=>{toast('Listo');}});}
+ else if(act==='block'){blockDate(b.getAttribute('data-date'));}
+ else if(act==='blocktoday'){S.week=null;S.cal=null;blockDate(fd(today()));}
+ else if(act==='unblock'){const a=curAthlete(),date=b.getAttribute('data-date');if(a)changeDays(a,unblockDate(a.bloqueos,date),a.movimientos,'Quitaste el bloqueo del '+dlabel(pd(date))+'.');}
+ else if(act==='move'){moveSession(b);}
+ else if(act==='undo'){const a=curAthlete(),u=S.undo;if(a&&u&&u.aid===a.id){S.undo=null;S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{bloqueos:u.bloqueos,movimientos:u.movimientos})),{onOk:()=>{toast('Cambio deshecho');}});}}
+ else if(act==='blqadd'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile();v.bloqueos.push({ini:fd(today()),fin:fd(today()),motivo:''});render();}}
+ else if(act==='blqdel'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile();v.bloqueos.splice(Number(b.getAttribute('data-i')),1);render();}}
+ else if(act==='blqpar'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile(),i=Number(b.getAttribute('data-i')),x=v.bloqueos[i];if(x){v.paradas.push({ini:x.ini,fin:x.fin,motivo:'otro',zona:'',recuperada:false});v.bloqueos.splice(i,1);render();toast('Pasado a Paradas: revisa el motivo y guarda');}}}
+ else if(act==='crono'){gotoCrono(b.getAttribute('data-p'));}
+ else if(act==='crstart'){crToggle(b.getAttribute('data-id'));}
+ else if(act==='crreset'){const t=crById(b.getAttribute('data-id'));if(t){timerReset(t);render();crSync();}}
+ else if(act==='cradd'){const l=S.crono.list;if(l.length<4){let n=1;while(l.some(t=>t.id===String(n)))n++;l.push(newTimer(n));render();}}
+ else if(act==='crdel'){S.crono.list=S.crono.list.filter(t=>t.id!==b.getAttribute('data-id'));render();crSync();}
+ else if(act==='crpreset'){const t=S.crono.test;setPreset(t,b.getAttribute('data-p'));render();crSync();}
+ else if(act==='crsave'){crSave(b.getAttribute('data-id'));}
+ else if(act==='crfill'){const t=S.crono.test,v=timerView(t,Date.now());if(S.draft.test){S.draft.test.seg=String(v.value);render();toast('Tiempo copiado al resultado');}}
+ else if(act==='testask'){S.confirm='test:'+b.getAttribute('data-id');render();}
+ else if(act==='testyes'){S.confirm=null;deleteTest(b.getAttribute('data-id'));render();}
+ else if(act==='teststep'){if(S.draft.test){const k=b.getAttribute('data-k');S.draft.test.steps[k]=b.checked;}}
  else if(act==='cancelnew'){S.draft.creating=false;S.draft.perfil=null;render();}
  else if(act==='prev'){S.week=Math.max(0,S.week-1);S.cal=S.week;render();}
  else if(act==='next'){S.week=S.week+1;S.cal=S.week;render();}
@@ -1860,12 +2826,17 @@ function start(data){
  if(data.sel)S.sel=data.sel;
  if(data.week!=null)S.week=data.week;
  if(data.cal!=null)S.cal=data.cal;
- if(data.draft&&typeof data.draft==='object')S.draft=Object.assign({perfil:null,registro:null,rev:null,creating:false},data.draft);
+ if(data.draft&&typeof data.draft==='object')S.draft=Object.assign({perfil:null,registro:null,rev:null,test:null,creating:false},data.draft);
+ if(data.undo)S.undo=data.undo;
+ if(data.revWeek!=null)S.revWeek=data.revWeek;
+ if(data.crono&&Array.isArray(data.crono.list)&&data.crono.test)S.crono=data.crono;   /* los cronómetros en marcha siguen: se calculan con su hora de inicio */
  try{if(/type=recovery/.test(location.hash))S.auth.recovery=true;}catch(e){}
  route();
+ if(data.undo){S.undo=data.undo;render();}
+ crSync();
  initStorage();
 }
-try{window.claude?.hot?.snapshot(()=>({view:S.view,sel:S.sel,week:S.week,cal:S.cal,draft:S.draft}));}catch(e){}
+try{window.claude?.hot?.snapshot(()=>({view:S.view,sel:S.sel,week:S.week,cal:S.cal,draft:S.draft,undo:S.undo,revWeek:S.revWeek,crono:S.crono}));}catch(e){}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
