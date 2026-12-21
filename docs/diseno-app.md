@@ -1,0 +1,103 @@
+# Fase 2 — Diseño de la app "Plan de escalada" (especificación para construir)
+
+Fuente de evidencia: /mnt/project-files/fase1/evidencia.md (citar como "fuente N").
+Idioma de la app: español (Colombia). Usuarios: Angel y sus amigos (perfiles múltiples).
+
+## 1. Pantallas (rutas por hash: #plan, #perfil, #registro)
+- Cabecera: título "Plan de escalada", selector de deportista (chips) + botón "Nuevo perfil".
+- **Perfil**: cuestionario (abajo). Botones Guardar / Eliminar (con confirmación propia en la página, no confirm()).
+- **Plan**: diagnóstico + semana visible (grid de 7 días, navegable semana anterior/siguiente) + detalle de cada sesión de esa semana + calendario de 16 semanas + notas específicas + referencias.
+- **Registro**: formulario de sesión (fecha, tipo, minutos, RPE 1-10, nota; si tipo = "Test de dedos", campo kg añadido en 20 mm 10 s, negativo = asistencia). Lista de registros (borrar). Barras de carga semanal sRPE (RPE×min) de las últimas 8 semanas; aviso si la semana actual > 1,3× la media de las 3 anteriores (regla práctica, fuente 10). Historial de tests de dedos con ratio (peso+añadido)/peso.
+
+## 2. Cuestionario (ids estables)
+nombre; peso kg; años escalando; grado boulder máx encadenado (V0–V12 o "No sé"); grado roca redpoint (5.9, 5.10a…5.14a o "No sé"); foco (boulder / roca-vías / ambos);
+días disponibles para escalar en gimnasio (checkbox Lun–Dom); frecuencia de roca (casi nunca ≥3-4 sem / cada 15 días / cada 8 días); día de roca (sáb/dom); fecha de inicio; fecha de competencia o salida objetivo (opcional);
+meses de exámenes / poco tiempo (12 checkbox); flexibilidad (baja/media/alta); test de dedos: kg añadidos en regleta 20 mm 10 s (opcional, negativo = asistencia); dominadas máximas; lesión actual (ninguna/dedos/hombro/codo/otra);
+tiene hangboard (sí/no); acceso a pesas (gimnasio/casa/no); quiere día de pesas (sí/no); quiere yoga (sí/no); pie plano (sí/no); le cuesta subir de peso (sí/no); notas.
+
+## 3. Diagnóstico
+- Nivel (umbrales T4C Hörst): principiante si boulder ≤V3 y roca <5.11a, o <1 año escalando. Avanzado si boulder ≥V9 o roca ≥5.13b. Resto intermedio. Si un grado es "No sé" usar el otro; si ambos, intermedio con aviso "completa tus grados".
+- Fuerza de dedos: ratio = (peso+añadido)/peso. Referencia aproximada esperada = 1,0 + 0,05×V (marcar "referencia aproximada"). Si ratio < esperado − 0,05 → eslabón débil "dedos". Sin test → recomendar hacer test esta semana.
+- Otros eslabones: flexibilidad baja → "movilidad de cadera" (yoga 2/sem si hay días); dominadas <5 → "tracción general"; lesión → aviso y limitar hangboard.
+- Mostrar para cada decisión el "por qué" con su fuente.
+
+## 4. Selector de mesociclo (precedencia, primera que aplique)
+1. Principiante → **Base técnica** (microciclo semanal T4C Beginners, sin mesociclo; descarga cada 6ª semana).
+2. Roca cada 8 días → **DUP semanal**: [Fuerza, Resistencia] + Roca; descarga cada 6ª semana (roca tranquila).
+3. Roca cada 15 días → **Bloques de 2 semanas**: semana A [Fuerza, Resistencia, Técnica]; semana B [Fuerza, Resistencia ligera] + Roca. Descarga cada 6ª semana.
+4. Foco boulder → **3-2-1** (6 sem): s1-3 [Fuerza, Fuerza, Técnica]; s4-5 [Potencia-resistencia, Fuerza, Técnica]; s6 Descarga.
+5. Foco roca → **4-3-2-1** (10 sem): s1-4 Base [Técnica, Aeróbica ARC, Fuerza]; s5-7 Fuerza [Fuerza, Fuerza, Técnica]; s8-9 Resistencia [Resistencia, Resistencia, Mant. fuerza]; s10 Descarga.
+6. Foco ambos → **Bloques 5+1** (Stien 2021): s1-5 prioridad boulder [Fuerza, Fuerza, Mant. resistencia]; s6 Descarga; s7-11 prioridad vías [Resistencia, Resistencia, Mant. fuerza]; s12 Descarga.
+- Roca en modelos 1/4/5/6 según frecuencia: cada 8 días → cada semana; cada 15 → semanas alternas; casi nunca → sin roca. La roca reemplaza la última sesión de gimnasio de esa semana (cuenta como sesión intensa).
+- **Exámenes**: semanas cuyo lunes cae en un mes marcado → bloque "Poco tiempo": [Corta fuerza 45 min, Corta escalada libre 45-60 min], sin roca, sin pesas, yoga corto opcional. El ciclo se pausa y **reinicia en semana 1** al terminar (Hörst: tras parón ≥4 sem, volver a empezar).
+- Competencia/objetivo: la semana anterior = "Puesta a punto" (mitad de volumen, intensidad alta, 2 días de descanso antes); la semana del evento se marca.
+- Test de dedos en la semana 1 y en cada descarga (cada 4-6 sem, fuente 1/regla 1).
+
+## 5. Colocación en la semana
+- Días de escalada: escoger k días de los disponibles maximizando el hueco mínimo circular (7 días) entre sesiones duras, contando la roca como fija. Excluir el día anterior a la roca (descanso). Asignar sesiones en orden (Fuerza primero, lo más lejos de la roca). Si faltan días, avisar qué sesión se cae. Máximo 3 sesiones de gimnasio + roca; nunca más de 2 de carga máxima de dedos (regla 3).
+- Pesas (si quiere y tiene acceso): un día libre que NO sea víspera de Fuerza/Roca; preferir el día siguiente a una sesión dura. Nunca tracción pesada la víspera de escalar duro.
+- Yoga (si quiere): día libre, preferir víspera de roca o día tras sesión dura; 2 si flexibilidad baja y queda al menos 1 día de descanso completo.
+- Siempre ≥1 descanso completo; con roca, el día anterior es descanso.
+
+## 6. Catálogo de sesiones (contenido por nivel)
+Todas: calentamiento 15-20 min (movilidad + 4-6 bloques progresivos; en Fuerza añadir 2 suspensiones 10 s al 60%). Cierre de antagonistas 10 min en sesiones de escalada (flexiones 3×10, rotación externa con banda 3×15) → con el día de pesas suma 2/sem (T4C).
+- **Técnica y volumen**: 20-40 min vías/bloques 1-2 grados bajo el máximo, foco en pies silenciosos y repetir con mejor técnica; 10-30 min cerca del límite (T4C Beginners).
+- **Fuerza máxima**: hangboard (ver abajo) + boulder: intermedio 3-6 bloques casi máximos + 1-3 al límite, 3 min pausa; avanzado 4-8 + 2-4; principiante 4-6 bloques a 1 grado del máximo, máx 5 pegues.
+- **Resistencia de fuerza**: 4×4 ~30 min o intervalos en vía; repeaters 30 s/30 s ×2-4 (T4C); avanzado 3-5 vías casi máximas, 10 min pausa.
+- **Potencia-resistencia (boulder)**: circuitos de 6-10 movimientos o 4×4 de bloques, 3-5 series, 4 min pausa.
+- **Aeróbica (ARC)**: 2-3 bloques de 15-20 min escalada continua fácil, bombeo moderado, nunca al fallo.
+- **Mantenimiento** (fuerza o resistencia): la mitad del volumen de la sesión completa (fuente 5).
+- **Descarga**: 50% volumen, sin fallo; test de dedos.
+- **Roca**: calentar en 2 vías, 3-4 pegues al proyecto con 20-30 min de descanso, terminar con 1-2 vías de volumen.
+- **Corta fuerza (exámenes)**: 15 min calentamiento, hangboard, 20 min boulder al límite. Se puede en casa con tabla.
+- **Corta escalada libre (exámenes)**: 45-60 min disfrutar, técnica.
+- **Puesta a punto**: 2 sesiones cortas intensas, mitad de volumen.
+
+Hangboard (regleta 20 mm, autorregular por RIR, fuentes 6, 7, 9):
+- Sin tabla → sustituir por 4-6 bloques de regletas en el muro.
+- Lesión de dedos → solo Abrahangs (~40%, pies apoyados, 6×10 s / 20 s); dolor = parar y consultar fisio.
+- Principiante → Abrahangs; desde la semana 8, opción 60%.
+- Intermedio: fase fuerza 6×10 s al ~80% (≈3 s en reserva), 3 min pausa; fase resistencia repeaters 7 s/3 s ×6, 3 series al 60%; fase base Abrahangs.
+- Avanzado: fase fuerza 5×10 s al 90-100%, 3 min.
+- Si hay test: mostrar carga calculada = %×(peso+añadido) − peso, en kg (negativo = asistencia).
+
+Pesas (autorregulado RIR 2, fuente 9): base 3×8-12; fase fuerza 3-4×3-5; fase resistencia/descarga 2-3×12-15. Contenido: sentadilla o peso muerto rumano, press (banca/flexiones), remo/dominadas (ligero si mañana escala duro), rotación externa, core (hollow, elevaciones de piernas). Si pie plano: pie corto 3×30 s + elevaciones de talón.
+Yoga/movilidad: flexibilidad baja → cadera e isquios (rana, paloma, pancake, pinza) 2×45-60 s, 30-40 min; media/alta → 20-30 min mantenimiento. Siempre: 10 min diarios de cadera si flexibilidad baja.
+
+## 7. Notas específicas por perfil
+- Le cuesta subir de peso → no entrenar en déficit; proteína 1,2-1,5 g/kg/día (Hörst), comer tras sesión. Mostrar gramos calculados con su peso.
+- Lesión → aviso de consultar fisioterapeuta, no suspensiones máximas.
+- Grados "No sé" → pedir completarlos.
+
+## 8. Datos
+- Persistencia compartida (capacidad db del artifact): colección `athletes` (un doc por perfil) y colección `logs` (un doc por registro con athleteId). Si db no responde en 10 s o es null → modo local (localStorage) con aviso visible.
+- Referencias al pie: lista de fuentes 1-12 de evidencia.md en una línea cada una.
+
+## 9. Módulo de lesiones (añadido 21-dic a pedido de Angel)
+Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra.
+
+### Cuestionario
+- **Lesión actual** por zona: ninguna / molestia leve / limita entrenar / en rehabilitación (con diagnóstico). Campo texto "detalle".
+- **Lesiones anteriores** por zona: no / hace >1 año / hace 6-12 meses / hace <6 meses.
+- **Señales recientes**: ¿dolor en dedos o codo al día siguiente de entrenar? (nunca / a veces / frecuente); ¿chasquido o dolor agudo localizado en un dedo alguna vez? (sí/no).
+
+### Reglas
+- Zona con lesión actual "limita" o "rehabilitación" → banner rojo "Consulta fisioterapeuta; el plan se adapta pero no sustituye la rehabilitación". Esa zona queda **restringida** (abajo).
+- Zona con "molestia leve" o lesión anterior <12 meses → **zona vulnerable**: se añade bloque de prevención (prehab) 2×/sem en calentamiento o día de pesas, y restricciones suaves.
+- Restricciones por zona (aplican a las descripciones de sesión y al hangboard):
+  - Dedos/poleas: sin suspensiones máximas ni campus; solo Abrahangs/≤60% (fuentes 6, 7); evitar regleta pequeña y arqueo cerrado; preferir agarre semiarqueo y romos. Restringido: Fuerza máxima pasa a "Fuerza submáxima" (boulder a 1-2 grados del máximo).
+  - Muñeca: evitar romos extremos y cantos laterales prolongados; prehab: extensores/flexores de muñeca con mancuerna ligera 2×15.
+  - Codo: reducir volumen de tracción (dominadas y campus); prehab excéntricos de flexores/extensores de antebrazo 3×15 lentos.
+  - Hombro: evitar dinámicos largos, gastones extremos y desplomes marcados; prehab rotación externa con banda, Y-T-W y retracción escapular 2×12 (fuente 3: hombro es de las lesiones más frecuentes).
+  - Espalda baja: evitar caídas de boulder altas sin control; core antiextensión (plancha, dead bug).
+  - Rodilla: evitar talones fuertes con rotación y drop-knees forzados.
+  - Tobillo: bajar destrepando en boulder en vez de saltar; prehab equilibrio unipodal y elevaciones de talón.
+- **Riesgo (posibles lesiones)**: mostrar en el diagnóstico un semáforo por zona (bajo/medio/alto) con el motivo:
+  - +1 lesión anterior en la zona (+2 si <6 meses)
+  - Dedos: +1 si dolor al día siguiente "a veces", +2 "frecuente"; +2 si chasquido; +1 si <2 años escalando y foco boulder.
+  - Codo: +1 dolor al día siguiente; +1 si dominadas <5 y foco boulder.
+  - Todas las zonas de tracción (dedos, codo, hombro): +1 si la carga sRPE de la semana supera 1,3× la media de las 3 anteriores (fuente 10).
+  - 0-1 bajo, 2 medio, ≥3 alto. Medio → prehab de esa zona. Alto → además restricciones de la zona.
+- **Registro**: añadir a cada sesión "dolor 0-10" y "zona". Aviso si la misma zona tiene dolor ≥3 en 2 registros seguidos: "baja intensidad en esa zona y consulta si persiste".
+- **Reglas de parada** (siempre visibles en el plan, criterio del plan): parar la sesión ante chasquido, dolor agudo localizado o dolor que persiste >48 h; no escalar con dolor >3/10.
+- Etiquetar como "criterio del plan" lo que no tenga fuente en evidencia.md (la evidencia del proyecto solo respalda: dedos y hombros son las lesiones más frecuentes y la prevención es tolerancia progresiva a la carga (fuente 3); cargas bajas en hangboard son seguras (6, 7); sRPE para evitar picos (10)).

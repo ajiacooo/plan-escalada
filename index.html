@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de escalada</title>
+<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal, mesociclos de 16 semanas, sesiones detalladas y un registro de carga por esfuerzo percibido. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor.">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121417);--fg:light-dark(#14161a,#eef0f3);--muted:light-dark(#4f5560,#a6adb8);
+ --card:light-dark(#f2f4f8,#1b1f25);--line:light-dark(#d3d8e0,#2e343d);--rest:light-dark(#e4e7ec,#2a2f37);
+ --focus:light-dark(#1f3fd1,#ffd23f);--link:light-dark(#1f3fd1,#9fb2ff);--yellow:#ffd23f;--band:#1f3fd1;
+ --bad:light-dark(#8a1218,#ffb4b8);--badbg:light-dark(#fde8e9,#3a1517);--okbg:light-dark(#d7f3e8,#0f3a2b);--ok:light-dark(#0b7a5a,#4cd4a6);--warn:light-dark(#8a4b00,#ffc266);--warnbg:light-dark(#fff3dc,#33270f);}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.5 "Archivo",system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(32px,7vw,44px);font-weight:800;line-height:1.05}
+h2{font-size:24px;font-weight:800}
+h3{font-size:18px;font-weight:800}
+p{margin:0 0 8px}
+a{color:var(--link)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.band{background:var(--band);color:#fff;padding:20px 0 14px}
+.band .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.nav a{color:#fff;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-bottom:3px solid transparent}
+.nav a[aria-current=page]{border-bottom-color:var(--yellow);font-weight:800}
+.chip{font:600 16px "Archivo",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--yellow);color:#14161a;border-color:var(--yellow);font-weight:800}
+.btn{font:600 16px "Archivo",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--yellow);border-color:var(--yellow);color:#14161a;font-weight:800}
+.btn.danger{border-color:#e5484d;color:var(--fg)}
+.band .btn{background:transparent;color:#fff;border-color:#fff}
+.band .btn.primary{background:var(--yellow);color:#14161a;border-color:var(--yellow)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.band :focus-visible{outline-color:var(--yellow)}
+main{padding:20px 0 40px}
+section{margin-top:28px}
+.sub{color:var(--muted)}
+.notice{font-size:14px;color:#fff;opacity:.9;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.why{font-size:14px;color:var(--muted);margin-top:6px}
+.warn{background:var(--warnbg);color:var(--warn);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;margin-top:10px}
+.warn p{margin:0}
+.ok{color:var(--ok)}
+.warn.red{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.stop{border:2px solid var(--bad)}
+.stop ul{margin:6px 0 0;padding-left:20px}
+.badge{display:inline-block;padding:2px 10px;border-radius:6px;font-weight:800;font-size:14px;border:2px solid var(--line);color:var(--fg)}
+.badge.r-bajo{background:var(--okbg);border-color:var(--ok)}
+.badge.r-medio{background:var(--warnbg);border-color:var(--warn)}
+.badge.r-alto{background:var(--badbg);border-color:var(--bad)}
+.card ul.rs{margin:6px 0 0;padding-left:20px;font-size:14px}
+.lesrow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+@media(min-width:560px){.lesrow{grid-template-columns:9rem minmax(0,1fr) minmax(0,1fr);align-items:end}}
+.lesrow>b{align-self:center}
+.bar-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.bar-nav .sp{flex:1 1 auto}
+.week{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.day{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:8px;align-items:center}
+.dh{display:flex;flex-direction:column;font-size:14px;line-height:1.2}
+.dn{font-weight:800;font-size:16px}
+.dd{color:var(--muted)}
+@media(min-width:820px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}.day{display:block}.dh{flex-direction:row;justify-content:space-between;margin-bottom:6px}}
+.blk{display:block;width:100%;text-align:left;min-height:64px;border-radius:8px;padding:10px;font:inherit;border:2px solid transparent;background:var(--c,var(--rest));color:var(--on,var(--fg))}
+button.blk{cursor:pointer}
+.blk b{display:block;font-weight:800;line-height:1.15}
+.blk small{display:block;font-size:13px;color:inherit;opacity:.9}
+.maint{background:color-mix(in srgb,var(--c) 26%,var(--bg));color:var(--fg);border:2px dashed var(--c)}
+.g-fuerza{--c:#e5484d;--on:#14161a}.g-resistencia{--c:#0e8fc2;--on:#0b0d10}.g-tecnica{--c:#7c5cf0;--on:#fff}
+.g-roca{--c:#e07a1f;--on:#14161a}.g-pesas{--c:#4a4e69;--on:#fff}.g-yoga{--c:#0f9d76;--on:#0b0d10}
+.g-descanso{--c:var(--rest);--on:var(--fg)}.g-descarga{--c:#8d939b;--on:#14161a}.g-exam{--c:#b5838d;--on:#14161a}.g-puesta{--c:#c9a227;--on:#14161a}
+.g-descanso.blk{border:2px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;background:var(--c);display:inline-block}
+.sw.maint{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 26%,var(--bg))}
+.ses{margin-top:12px}
+.ses .tag{display:inline-block;padding:2px 10px;border-radius:6px;background:var(--c);color:var(--on);font-weight:800;font-size:14px}
+.ses .tag.maint{background:color-mix(in srgb,var(--c) 26%,var(--bg));color:var(--fg)}
+.ses h4{margin:12px 0 4px;font-size:16px}
+.ses ul{margin:0;padding-left:20px}
+.cal{display:grid;gap:6px;margin-top:10px}
+.cal-row{display:grid;grid-template-columns:4.4rem minmax(0,1fr) 7.6rem;gap:8px;align-items:center;min-height:44px;width:100%;text-align:left;font:inherit;color:var(--fg);background:transparent;border:2px solid transparent;border-radius:8px;padding:2px 4px;cursor:pointer}
+.cal-row[aria-current=true]{border-color:var(--focus)}
+.cal-row .lb{font-size:13px;line-height:1.2}
+.pbar{background:var(--c);color:var(--on);border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cell{height:18px;border-radius:3px;background:var(--c)}
+.cell.maint{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 26%,var(--bg))}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld.wide{grid-column:1/-1}
+label,legend{font-weight:600}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+input,select,textarea{font:400 16px "Archivo",system-ui,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+textarea{min-height:88px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.checks label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:400}
+.checks input{width:22px;height:22px;min-height:0;padding:0}
+small{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.lbars{display:grid;gap:6px;margin-top:10px}
+.lrow{display:grid;grid-template-columns:4.4rem minmax(0,1fr) 4.4rem;gap:8px;align-items:center;font-size:14px}
+.lrow .t{background:var(--rest);border-radius:6px;height:22px;overflow:hidden}
+.lrow .t i{display:block;height:100%;background:#1f3fd1;border-radius:6px}
+.lrow.cur .t i{background:#e07a1f}
+.logs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.logs li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.logs .grow{flex:1 1 200px}
+.empty{text-align:center;padding:40px 16px}
+.empty h2{font-size:28px;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw;font-weight:600;z-index:9}
+#toast:empty{display:none}
+.refs{font-size:14px;padding-left:22px;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/*LOGIC-START*/
+const DAYS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DAYS_LONG=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const MONTHS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MONTHS_LONG=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const BOULD=['No sé','V0','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12'];
+const ROCAG=['No sé','5.8','5.9','5.10a','5.10b','5.10c','5.10d','5.11a','5.11b','5.11c','5.11d','5.12a','5.12b','5.12c','5.12d','5.13a','5.13b','5.13c','5.13d','5.14a'];
+const IDX_511A=ROCAG.indexOf('5.11a'),IDX_513B=ROCAG.indexOf('5.13b');
+
+const ZONAS=['dedos','muneca','codo','hombro','espalda','rodilla','tobillo','otra'];
+const ZN={dedos:'Dedos/poleas',muneca:'Muñeca',codo:'Codo',hombro:'Hombro',espalda:'Espalda baja',rodilla:'Rodilla',tobillo:'Tobillo',otra:'Otra'};
+const LES_ACT=[['ninguna','Ninguna'],['leve','Molestia leve'],['limita','Limita entrenar'],['rehab','En rehabilitación (con diagnóstico)']];
+const LES_PREV=[['no','No'],['mas1','Hace más de 1 año'],['6-12','Hace 6-12 meses'],['menos6','Hace menos de 6 meses']];
+const DOLOR_OPTS=[['nunca','Nunca'],['aveces','A veces'],['frecuente','Frecuente']];
+const LEGACY_ZONA={dedos:'dedos',hombro:'hombro',codo:'codo',otra:'otra'};
+function zmap(src,list,def){const o={};const ok=list.map(x=>x[0]);ZONAS.forEach(z=>{o[z]=oneOf(src&&typeof src==='object'?src[z]:undefined,ok,def);});return o;}
+
+function pad2(n){return String(n).padStart(2,'0');}
+function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?null:d;}
+function fd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function mondayOf(d){return addDays(d,-((d.getDay()+6)%7));}
+function daysBetween(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);}
+function today(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());}
+function dlabel(d){return d.getDate()+' '+MONTHS[d.getMonth()];}
+function fmtN(x,dec){return Number(x).toFixed(dec==null?1:dec).replace('.',',');}
+function fmtKg(x){return (x>0?'+':'')+fmtN(x,1);}
+function numOrNull(v){if(v===''||v==null)return null;const n=Number(String(v).replace(',','.'));return isFinite(n)?n:null;}
+function tb(v){return v===true||v==='si'||v==='sí';}
+function oneOf(v,list,def){return list.indexOf(v)>=0?v:def;}
+
+function normAthlete(r){
+ r=r&&typeof r==='object'?r:{};
+ const dias=Array.isArray(r.dias)?r.dias.map(Number).filter(n=>n>=0&&n<=6):[];
+ const meses=Array.isArray(r.meses)?r.meses.map(Number).filter(n=>n>=1&&n<=12):[];
+ const lesAct=zmap(r.lesAct,LES_ACT,'ninguna');
+ /* formato antiguo: una sola zona en r.lesion -> "limita entrenar" (sin perder datos) */
+ const lz=LEGACY_ZONA[r.lesion];
+ if(lz&&lesAct[lz]==='ninguna')lesAct[lz]='limita';
+ return{
+  id:typeof r.id==='string'?r.id:'',
+  nombre:String(r.nombre||'').slice(0,60),
+  peso:numOrNull(r.peso),anios:numOrNull(r.anios),
+  boulder:oneOf(r.boulder,BOULD,'No sé'),roca:oneOf(r.roca,ROCAG,'No sé'),
+  foco:oneOf(r.foco,['boulder','roca','ambos'],'ambos'),
+  dias:Array.from(new Set(dias)).sort((a,b)=>a-b),
+  freq:oneOf(String(r.freq),['nunca','15','8'],'nunca'),
+  diaRoca:Number(r.diaRoca)===6?6:5,
+  inicio:pd(r.inicio)?r.inicio:fd(today()),
+  evento:pd(r.evento)?r.evento:'',
+  meses:Array.from(new Set(meses)),
+  flex:oneOf(r.flex,['baja','media','alta'],'media'),
+  test:numOrNull(r.test),dominadas:numOrNull(r.dominadas),
+  lesAct:lesAct,lesPrev:zmap(r.lesPrev,LES_PREV,'no'),lesDetalle:String(r.lesDetalle||'').slice(0,300),
+  dolorDedos:oneOf(r.dolorDedos,['nunca','aveces','frecuente'],'nunca'),chasquido:tb(r.chasquido),
+  hang:tb(r.hang),
+  pesasAcceso:oneOf(r.pesasAcceso,['gimnasio','casa','no'],'no'),
+  quierePesas:tb(r.quierePesas),quiereYoga:tb(r.quiereYoga),
+  piePlano:tb(r.piePlano),subePeso:tb(r.subePeso),
+  notas:String(r.notas||'').slice(0,1000)
+ };
+}
+function athleteToForm(a){
+ return{nombre:a.nombre,peso:a.peso==null?'':String(a.peso),anios:a.anios==null?'':String(a.anios),boulder:a.boulder,roca:a.roca,foco:a.foco,
+  dias:a.dias.slice(),freq:a.freq,diaRoca:String(a.diaRoca),inicio:a.inicio,evento:a.evento,meses:a.meses.slice(),flex:a.flex,
+  test:a.test==null?'':String(a.test),dominadas:a.dominadas==null?'':String(a.dominadas),lesAct:Object.assign({},a.lesAct),lesPrev:Object.assign({},a.lesPrev),lesDetalle:a.lesDetalle,dolorDedos:a.dolorDedos,chasquido:a.chasquido?'si':'no',
+  hang:a.hang?'si':'no',pesasAcceso:a.pesasAcceso,quierePesas:a.quierePesas?'si':'no',quiereYoga:a.quiereYoga?'si':'no',
+  piePlano:a.piePlano?'si':'no',subePeso:a.subePeso?'si':'no',notas:a.notas};
+}
+function normLog(r){
+ r=r&&typeof r==='object'?r:{};
+ return{id:typeof r.id==='string'?r.id:'',athleteId:String(r.athleteId||''),fecha:pd(r.fecha)?r.fecha:fd(today()),
+  tipo:String(r.tipo||'otro').slice(0,30),minutos:Math.max(0,numOrNull(r.minutos)||0),rpe:Math.min(10,Math.max(1,numOrNull(r.rpe)||1)),
+  nota:String(r.nota||'').slice(0,500),kg:numOrNull(r.kg),
+  dolor:(function(){const d=numOrNull(r.dolor);return d==null?null:Math.min(10,Math.max(0,Math.round(d)));})(),zona:oneOf(r.zona,ZONAS,'')};
+}
+
+/* ---- diagnóstico ---- */
+function bval(g){const i=BOULD.indexOf(g);return i>0?i-1:null;}
+function ridx(g){const i=ROCAG.indexOf(g);return i>0?i:null;}
+function level(a){
+ const b=bval(a.boulder),r=ridx(a.roca);
+ if(a.anios!=null&&a.anios<1)return{lvl:'principiante',missing:false,why:'Menos de 1 año escalando.'};
+ if((b!=null&&b>=9)||(r!=null&&r>=IDX_513B))return{lvl:'avanzado',missing:false,why:'Boulder ≥V9 o roca ≥5.13b.'};
+ let beg=null;
+ if(b!=null&&r!=null)beg=b<=3&&r<IDX_511A;else if(b!=null)beg=b<=3;else if(r!=null)beg=r<IDX_511A;
+ if(beg===true)return{lvl:'principiante',missing:false,why:'Boulder ≤V3 y roca por debajo de 5.11a.'};
+ if(beg===null)return{lvl:'intermedio',missing:true,why:'Sin grados conocidos: se asume intermedio.'};
+ return{lvl:'intermedio',missing:false,why:'Entre los umbrales de principiante y avanzado.'};
+}
+const MESO={
+ base:{name:'Base técnica',len:6,desc:'Microciclo semanal de principiantes, sin mesociclo; descarga cada 6.ª semana.',src:'fuentes 3, 7, 8 y T4C Beginners'},
+ dup:{name:'DUP semanal',len:6,desc:'Fuerza y resistencia en la misma semana más roca; descarga cada 6.ª semana.',src:'fuente 12 y T4C (DUP si hay roca casi cada fin de semana)'},
+ bloques2:{name:'Bloques de 2 semanas',len:6,desc:'Semana A completa y semana B con roca; descarga cada 6.ª semana.',src:'fuentes 5 y 12'},
+ '321':{name:'3-2-1 (boulder)',len:6,desc:'3 semanas de fuerza, 2 de potencia-resistencia y 1 de descarga.',src:'fuente 12 y T4C'},
+ '4321':{name:'4-3-2-1 (vías)',len:10,desc:'4 semanas de base, 3 de fuerza, 2 de resistencia y 1 de descarga.',src:'fuente 12 y T4C'},
+ '551':{name:'Bloques 5+1',len:12,desc:'5 semanas priorizando boulder, descarga, 5 priorizando vías, descarga.',src:'fuente 5 (Stien 2021)'}
+};
+function selectMeso(a,lvl){
+ if(lvl==='principiante')return'base';
+ if(a.freq==='8')return'dup';
+ if(a.freq==='15')return'bloques2';
+ if(a.foco==='boulder')return'321';
+ if(a.foco==='roca')return'4321';
+ return'551';
+}
+function G(k,o){return Object.assign({k:k,m:false,lite:false},o||{});}
+function DL(){return[G('descarga'),G('tecnica',{lite:true})];}
+function mesoWeek(meso,cw){
+ const F=()=>G('fuerza'),R=()=>G('resistencia'),T=()=>G('tecnica');
+ switch(meso){
+  case'base':if(cw===5)return{pk:'descarga',label:'Descarga',gym:DL(),deload:true};return{pk:'base',label:'Base técnica',gym:[T(),F(),T()],deload:false};
+  case'dup':if(cw===5)return{pk:'descarga',label:'Descarga',gym:DL(),deload:true};return{pk:'mixto',label:'DUP: fuerza + resistencia',gym:[F(),R()],deload:false};
+  case'bloques2':if(cw===5)return{pk:'descarga',label:'Descarga',gym:DL(),deload:true};
+   return cw%2===0?{pk:'mixto',label:'Bloque A (completa)',gym:[F(),R(),T()],deload:false}:{pk:'mixto',label:'Bloque B (con roca)',gym:[F(),G('resistencia',{lite:true})],deload:false};
+  case'321':if(cw<=2)return{pk:'fuerza',label:'Fuerza',gym:[F(),F(),T()],deload:false};
+   if(cw<=4)return{pk:'potres',label:'Potencia-resistencia',gym:[G('potres'),F(),T()],deload:false};
+   return{pk:'descarga',label:'Descarga',gym:DL(),deload:true};
+  case'4321':if(cw<=3)return{pk:'base',label:'Base',gym:[T(),G('aerobica'),F()],deload:false};
+   if(cw<=6)return{pk:'fuerza',label:'Fuerza',gym:[F(),F(),T()],deload:false};
+   if(cw<=8)return{pk:'resistencia',label:'Resistencia',gym:[R(),R(),G('fuerza',{m:true})],deload:false};
+   return{pk:'descarga',label:'Descarga',gym:DL(),deload:true};
+  default:
+   if(cw===5||cw===11)return{pk:'descarga',label:'Descarga',gym:DL(),deload:true};
+   if(cw<=4)return{pk:'prio-boulder',label:'Prioridad boulder',gym:[F(),F(),G('resistencia',{m:true})],deload:false};
+   return{pk:'prio-vias',label:'Prioridad vías',gym:[R(),R(),G('fuerza',{m:true})],deload:false};
+ }
+}
+const GROUP={fuerza:'fuerza',resistencia:'resistencia',potres:'resistencia',tecnica:'tecnica',aerobica:'tecnica',roca:'roca',evento:'roca',pesas:'pesas',yoga:'yoga',descanso:'descanso',descarga:'descarga',corta_fuerza:'exam',corta_libre:'exam',puesta:'puesta'};
+const PHG={base:'tecnica',fuerza:'fuerza',resistencia:'resistencia',potres:'resistencia',mixto:'pesas','prio-boulder':'fuerza','prio-vias':'resistencia',descarga:'descarga',exam:'exam',taper:'puesta'};
+const KNAME={fuerza:'Fuerza máxima',resistencia:'Resistencia de fuerza',potres:'Potencia-resistencia',tecnica:'Técnica y volumen',aerobica:'Aeróbica (ARC)',descarga:'Descarga',roca:'Roca',evento:'Evento',pesas:'Pesas',yoga:'Yoga y movilidad',descanso:'Descanso',corta_fuerza:'Corta: fuerza',corta_libre:'Corta: escalada libre',puesta:'Puesta a punto'};
+function nameOf(e){
+ if(e.k==='roca'&&e.tranq)return'Roca tranquila';
+ if(e.k==='yoga'&&e.short)return'Yoga corto';
+ if(e.k==='yoga'&&e.soft)return'Yoga suave';
+ let n=KNAME[e.k]||e.k;
+ if(e.k==='fuerza'&&e.sub)n='Fuerza submáxima';
+ if(e.m)n+=' (mant.)';
+ if(e.lite&&e.k!=='descarga')n+=' ligera';
+ return n;
+}
+const PRI={fuerza:0,puesta:0,corta_fuerza:0,resistencia:1,potres:1,descarga:1,tecnica:2,corta_libre:2,aerobica:3};
+function pri(e){return(PRI[e.k]==null?2:PRI[e.k])+(e.m?3:0)+(e.lite?1:0);}
+function minGap(p){if(p.length<2)return 7;const s=p.slice().sort((x,y)=>x-y);let m=7;for(let i=0;i<s.length;i++){const nx=i+1<s.length?s[i+1]:s[0]+7;m=Math.min(m,nx-s[i]);}return m;}
+function bestCombo(c,k,fixed){
+ let best=null;
+ (function rec(st,cur){
+  if(cur.length===k){const g=minGap(cur.concat(fixed));if(!best||g>best.g)best={g:g,d:cur.slice()};return;}
+  for(let i=st;i<c.length;i++){cur.push(c[i]);rec(i+1,cur);cur.pop();}
+ })(0,[]);
+ return best?best.d:[];
+}
+function isHard(e){return !!e&&(e.k==='fuerza'||e.k==='roca'||e.k==='resistencia'||e.k==='potres'||e.k==='puesta'||e.k==='corta_fuerza')&&!e.m;}
+function placeWeek(a,spec){
+ const avail=new Set(a.dias),rd=a.diaRoca===6?6:5,days=new Array(7).fill(null),warns=[];
+ let eve=-1;
+ if(spec.roca){days[rd]={k:'roca',tranq:!!spec.rocaTranq};eve=rd-1;}
+ if(spec.eventIdx!=null&&spec.eventIdx>=0&&spec.eventIdx<7)days[spec.eventIdx]={k:'evento'};
+ const cands=[0,1,2,3,4,5,6].filter(d=>avail.has(d)&&days[d]===null&&d!==eve&&!spec.forbid.has(d));
+ let gym=spec.gym.slice().sort((x,y)=>pri(x)-pri(y));
+ const maxG=Math.min(3,cands.length);
+ if(gym.length>maxG){gym.slice(maxG).forEach(e=>warns.push('Faltan días disponibles: se cae la sesión «'+nameOf(e)+'».'));gym=gym.slice(0,maxG);}
+ const fixed=[];if(spec.roca)fixed.push(rd);
+ const chosen=bestCombo(cands,gym.length,fixed);
+ let order=chosen.slice();
+ /* Fuerza lo más lejos de la roca: más días antes de la roca primero; los días posteriores a la roca (recuperación) van al final */
+ if(spec.roca){const bf=d=>d<rd?rd-d:0;order.sort((x,y)=>bf(y)-bf(x)||x-y);}
+ gym.forEach((e,i)=>{if(order[i]!=null)days[order[i]]=Object.assign({},e);});
+ const nulls=()=>days.reduce((n,x)=>n+(x===null?1:0),0);
+ const prevHard=d=>d>0&&isHard(days[d-1]);
+ const prevGym=d=>d>0&&days[d-1]&&days[d-1].k!=='descanso'&&days[d-1].k!=='yoga'&&days[d-1].k!=='pesas';
+ if(spec.pesas){
+  const fr=[0,1,2,3,4,5,6].filter(d=>{
+   if(days[d]!==null||d===eve||spec.forbid.has(d))return false;
+   const nx=d<6?days[d+1]:null;
+   if(nx&&(nx.k==='roca'||(nx.k==='fuerza'&&!nx.m)))return false;
+   return nulls()-1>=1;
+  });
+  if(!fr.length)warns.push('No cabe un día de pesas sin comprometer el descanso.');
+  else{
+   let b=fr[0],bs=-9;
+   fr.forEach(d=>{const s=(prevHard(d)?2:0)+(prevGym(d)?1:0);if(s>bs){bs=s;b=d;}});
+   const nx=b<6?days[b+1]:null;
+   days[b]={k:'pesas',light:!!(nx&&isHard(nx))};
+  }
+ }
+ if(spec.yoga>0){
+  for(let n=0;n<spec.yoga;n++){
+   const fr=[0,1,2,3,4,5,6].filter(d=>days[d]===null&&!spec.forbid.has(d)&&nulls()-1>=1);
+   if(!fr.length){if(n===0)warns.push('No cabe el día de yoga sin comprometer el descanso.');break;}
+   let b=fr[0],bs=-9;
+   fr.forEach(d=>{const nx=d<6?days[d+1]:null;const s=(d===eve?3:0)+(prevHard(d)?2:(prevGym(d)?1:0))-(nx&&nx.k==='fuerza'?1:0);if(s>bs){bs=s;b=d;}});
+   days[b]={k:'yoga',soft:b===eve,short:!!spec.exam};
+  }
+ }
+ for(let d=0;d<7;d++)if(days[d]===null)days[d]={k:'descanso',eve:d===eve};
+ return{days:days,warns:warns};
+}
+
+/* ---- lesiones (sección 9) ---- */
+function sumLoad(logsArr,aid,m){const ms=fd(m),es=fd(addDays(m,7));return logsArr.filter(l=>l.athleteId===aid&&l.fecha>=ms&&l.fecha<es).reduce((s,l)=>s+l.rpe*l.minutos,0);}
+function loadSpike(logsArr,aid,now){
+ const cur=mondayOf(now||today());
+ const c=sumLoad(logsArr,aid,cur);
+ const prev=[1,2,3].map(k=>sumLoad(logsArr,aid,addDays(cur,-7*k)));
+ const mean=prev.reduce((s,x)=>s+x,0)/3;
+ return{cur:c,mean:mean,spike:mean>0&&c>1.3*mean};
+}
+function injuryState(a,spike){
+ const zones={},restricted=[],vulnerable=[],prehab=[],physio=[];
+ ZONAS.forEach(z=>{
+  const act=a.lesAct[z],prev=a.lesPrev[z],reasons=[];let sc=0;
+  if(prev!=='no'){const p=prev==='menos6'?2:1;sc+=p;reasons.push('Lesión anterior en la zona '+(prev==='menos6'?'hace menos de 6 meses (+2)':prev==='6-12'?'hace 6-12 meses (+1)':'hace más de 1 año (+1)')+'.');}
+  if(z==='dedos'){
+   if(a.dolorDedos==='aveces'){sc+=1;reasons.push('Dolor al día siguiente de entrenar «a veces» (+1).');}
+   if(a.dolorDedos==='frecuente'){sc+=2;reasons.push('Dolor al día siguiente de entrenar «frecuente» (+2).');}
+   if(a.chasquido){sc+=2;reasons.push('Chasquido o dolor agudo localizado alguna vez (+2).');}
+   if(a.anios!=null&&a.anios<2&&a.foco==='boulder'){sc+=1;reasons.push('Menos de 2 años escalando y foco boulder (+1).');}
+  }
+  if(z==='codo'){
+   if(a.dolorDedos!=='nunca'){sc+=1;reasons.push('Dolor al día siguiente de entrenar (+1).');}
+   if(a.dominadas!=null&&a.dominadas<5&&a.foco==='boulder'){sc+=1;reasons.push('Menos de 5 dominadas y foco boulder (+1).');}
+  }
+  if((z==='dedos'||z==='codo'||z==='hombro')&&spike){sc+=1;reasons.push('Carga sRPE de esta semana por encima de 1,3 veces la media de las 3 anteriores (+1).');}
+  let level=sc>=3?'alto':sc===2?'medio':'bajo';
+  if(act==='limita'||act==='rehab'){level='alto';reasons.unshift(act==='rehab'?'Lesión actual en rehabilitación.':'Lesión actual que limita entrenar.');}
+  else if(act==='leve'){if(level==='bajo')level='medio';reasons.unshift('Molestia leve actual.');}
+  const lim=act==='limita'||act==='rehab';
+  const isRestricted=lim||level==='alto';
+  const isVuln=!isRestricted&&(act==='leve'||prev==='menos6'||prev==='6-12'||level==='medio');
+  const doPre=isRestricted||isVuln;
+  zones[z]={zona:z,act:act,prev:prev,score:sc,level:level,reasons:reasons,restricted:isRestricted,vulnerable:isVuln,prehab:doPre,rehab:act==='rehab',physio:lim};
+  if(isRestricted)restricted.push(z);else if(isVuln)vulnerable.push(z);
+  if(doPre&&PREHAB[z])prehab.push(z);
+  if(lim)physio.push(z);
+ });
+ return{zones:zones,restricted:restricted,vulnerable:vulnerable,prehab:prehab,physio:physio};
+}
+const PREHAB={
+ dedos:['Calentamiento de dedos con Abrahangs ligeros (~40%, pies apoyados) 2×10 s y movilidad de dedos y antebrazo.'],
+ muneca:['Extensores y flexores de muñeca con mancuerna ligera 2×15.'],
+ codo:['Excéntricos de flexores y extensores de antebrazo 3×15 lentos.'],
+ hombro:['Rotación externa con banda 2×12.','Y-T-W 2×12.','Retracción escapular 2×12.'],
+ espalda:['Core antiextensión: plancha y dead bug 2×30-45 s.'],
+ rodilla:['Sentadilla lenta a una pierna asistida y puente de glúteo 2×12.'],
+ tobillo:['Equilibrio unipodal 2×30 s y elevaciones de talón 2×15.']
+};
+const RESTR={
+ dedos:'Dedos/poleas: sin suspensiones máximas ni campus; solo Abrahangs o hasta el 60% (fuentes 6 y 7). Evita regleta pequeña y arqueo cerrado; prefiere semiarqueo y romos.',
+ muneca:'Muñeca: evita romos extremos y cantos laterales prolongados.',
+ codo:'Codo: reduce el volumen de tracción (dominadas y campus).',
+ hombro:'Hombro: evita dinámicos largos, gastones extremos y desplomes marcados.',
+ espalda:'Espalda baja: evita caídas de boulder altas sin control.',
+ rodilla:'Rodilla: evita talones fuertes con rotación y drop-knees forzados.',
+ tobillo:'Tobillo: baja destrepando en el boulder en vez de saltar.',
+ otra:'Otra zona: evita los movimientos que provoquen el dolor y consulta a un profesional.'
+};
+function dedosRestricted(inj){return !!(inj&&inj.zones.dedos.restricted);}
+function assignPrehab(wk,inj){
+ if(!inj||!inj.prehab.length)return;
+ const ok=['pesas','fuerza','resistencia','potres','tecnica','aerobica','descarga','puesta','corta_fuerza','corta_libre'];
+ const c=[];wk.days.forEach((e,d)=>{if(ok.indexOf(e.k)>=0)c.push(d);});
+ c.sort((x,y)=>{const px=wk.days[x].k==='pesas'?0:1,py=wk.days[y].k==='pesas'?0:1;return px-py||x-y;});
+ if(!c.length){wk.notes.push('Prevención: esta semana no hay sesión donde incluir el prehab; hazlo 10 min en un día libre (criterio del plan).');return;}
+ const first=c[0];wk.days[first].prehab=true;
+ if(c.length>1){
+  const rest=c.slice(1).sort((x,y)=>{const dx=Math.min(Math.abs(x-first),7-Math.abs(x-first)),dy=Math.min(Math.abs(y-first),7-Math.abs(y-first));return dy-dx||x-y;});
+  wk.days[rest[0]].prehab=true;
+ }else wk.notes.push('Solo hay una sesión para el prehab esta semana; añade una segunda vez de 10 min en un día libre (criterio del plan).');
+}
+function painWarnings(logsArr){
+ const out=[];
+ ZONAS.forEach(z=>{
+  const l=logsArr.map((x,i)=>({x:x,i:i})).filter(o=>o.x.zona===z&&o.x.dolor!=null).sort((p,q)=>p.x.fecha<q.x.fecha?-1:p.x.fecha>q.x.fecha?1:p.i-q.i).map(o=>o.x);
+  if(l.length>=2&&l[l.length-1].dolor>=3&&l[l.length-2].dolor>=3)out.push(z);
+ });
+ return out;
+}
+function generatePlan(a,n,spike){
+ n=n||16;
+ const L=level(a),meso=selectMeso(a,L.lvl),len=MESO[meso].len,inj=injuryState(a,!!spike);
+ const start=mondayOf(pd(a.inicio)||today());
+ const ev=pd(a.evento);
+ const evIdx=ev&&daysBetween(start,ev)>=0?Math.floor(daysBetween(start,ev)/7):-1;
+ const weeks=[];
+ let counter=0,afterExam=false;
+ for(let i=0;i<n;i++){
+  const mon=addDays(start,7*i);
+  const exam=a.meses.indexOf(mon.getMonth()+1)>=0;
+  const wk={i:i,mon:mon,exam:exam,taper:false,eventWeek:i===evIdx,test:false,cw:null,notes:[],warns:[]};
+  const forbid=new Set();
+  let spec;
+  if(exam){
+   afterExam=true;counter=0;
+   wk.pk='exam';wk.label='Poco tiempo (exámenes)';
+   wk.notes.push('Ciclo en pausa; al terminar los exámenes se reinicia en la semana 1.');
+   spec={gym:[G('corta_fuerza'),G('corta_libre')],roca:false,pesas:false,yoga:a.quiereYoga?1:0,exam:true,forbid:forbid};
+  }else{
+   if(afterExam){counter=0;afterExam=false;wk.notes.push('Reinicio del ciclo en la semana 1 tras la pausa.');}
+   const c=counter,cw=c%len;counter++;
+   wk.cw=cw;
+   const mw=mesoWeek(meso,cw);
+   wk.pk=mw.pk;wk.label=mw.label;wk.deload=mw.deload;
+   let gym=mw.gym.map(e=>Object.assign({},e));
+   let roca=false;
+   if(a.freq==='8')roca=true;else if(a.freq==='15')roca=(c%2===1);
+   if(i===evIdx)roca=false;
+   if(i===evIdx-1&&evIdx>=1){
+    wk.taper=true;wk.pk='taper';wk.label='Puesta a punto';
+    gym=[G('puesta'),G('puesta')];roca=false;
+    wk.notes.push('Mitad de volumen, intensidad alta y 2 días de descanso antes del evento.');
+    for(let d=0;d<7;d++){const df=daysBetween(addDays(mon,d),ev);if(df>=1&&df<=2)forbid.add(d);}
+   }else if(roca){
+    if(meso!=='dup'&&meso!=='bloques2'||mw.deload)gym.pop();
+   }
+   let nf=0;
+   gym.forEach(e=>{if(e.k==='fuerza'&&!e.m){nf++;if(nf>2){e.k='tecnica';}}});
+   spec={gym:gym,roca:roca,rocaTranq:!!mw.deload,pesas:a.quierePesas&&a.pesasAcceso!=='no'&&!wk.taper,yoga:a.quiereYoga?((a.flex==='baja')?2:1):0,forbid:forbid};
+   wk.test=(c===0||mw.deload||i===0);
+  }
+  if(i===evIdx){
+   wk.notes.push('Semana del evento: sin roca ni carga en los 2 días previos.');
+   const di=daysBetween(mon,ev);spec.eventIdx=di;
+   for(let d=0;d<7;d++){const df=daysBetween(addDays(mon,d),ev);if(df<=2)forbid.add(d);}
+   spec.roca=false;
+  }
+  if(dedosRestricted(inj))spec.gym.forEach(e=>{if(e.k==='fuerza'||e.k==='corta_fuerza')e.sub=true;});
+  const pl=placeWeek(a,spec);
+  wk.days=pl.days;wk.warns=pl.warns;wk.inj=inj;
+  if(dedosRestricted(inj))wk.days.forEach(e=>{if(e.k==='fuerza')e.sub=true;});
+  assignPrehab(wk,inj);
+  if(wk.test){
+   let t=wk.days.find(e=>e.k==='fuerza'&&!e.m)||wk.days.find(e=>e.k==='descarga')||wk.days.find(e=>GROUP[e.k]!=='descanso'&&e.k!=='yoga'&&e.k!=='pesas'&&e.k!=='roca');
+   if(t)t.test=true;
+  }
+  weeks.push(wk);
+ }
+ return{lvl:L,meso:meso,weeks:weeks,start:start,inj:inj};
+}
+/*LOGIC-END*/
+
+/* ================= contenido de sesiones ================= */
+const SRC=[
+ '',
+ 'Saul et al. 2019, J Exerc Sci Fit: revisión sistemática de los determinantes del éxito en escalada (32 estudios, 882 escaladores).',
+ 'Stien et al. 2023, Biol Sport: revisión y metaanálisis de ensayos; añadir fuerza específica a la escalada mejora más que solo escalar.',
+ 'Saeterbakken et al. 2024, Sports Med Open: revisión narrativa sobre fuerza general y específica y lesiones en escalada.',
+ 'Brewer et al. 2026, Res Strength Perf: revisión breve de la fisiología del rendimiento en boulder y dificultad.',
+ 'Stien et al. 2021, Front Sports: ensayo de 5 semanas, priorizar boulder o priorizar dificultad.',
+ 'Devise et al. 2022, Front Sports: ensayo de hangboard al 100%, 80% y 60% de la fuerza máxima de dedos.',
+ 'Gilmore et al. 2024, Sports Med Open: suspensiones de baja intensidad (Abrahangs) frente a Max Hangs.',
+ 'Langer et al. 2024, PLOS ONE: ensayo en mujeres de grado bajo, entrenamiento en pared frente a fuera de pared.',
+ 'Huang et al. 2025, J Exerc Sci Fit: metaanálisis en red; la carga autorregulada (RPE, RIR) gana más fuerza que el % fijo.',
+ 'Haddad et al. 2017, Front Neurosci: carga por sesión-RPE (RPE × minutos) válida y práctica.',
+ 'Sitko y López 2019: metodología de cuantificación de carga (solo vista previa de 8 páginas disponible).',
+ 'Hörst, Training for Climbing, 3.ª ed. 2016: entrenar por bloques, la técnica primero y descanso planificado (más los programas T4C).'
+];
+function hbLines(a,lvl,wk,e){
+ const w=a.peso,t=a.test,hasT=w&&t!=null;
+ const load=p=>hasT?' Carga calculada: '+fmtKg(p*(w+t)-w)+' kg sobre tu peso corporal ('+Math.round(p*100)+'% de tu test; negativo = asistencia).':'';
+ if(!a.hang)return['Sin tabla: sustituye por 4-6 bloques de regletas pequeñas en el muro, pegues cortos y cerca del límite.'];
+ const inj=wk&&wk.inj,dz=inj&&inj.zones.dedos;
+ if(dz&&dz.restricted){
+  const l=['Dedos restringidos: sin suspensiones máximas ni campus; solo Abrahangs (~40%, pies apoyados), 6×10 s con 20 s de pausa (fuentes 6 y 7).'+load(.4),'Si hay dolor, parar y consultar a un fisioterapeuta.'];
+  if(dz.rehab)l.push('En rehabilitación: sigue las indicaciones de tu fisioterapeuta; si te pide no colgarte, omite el hangboard (criterio del plan).');
+  return l;
+ }
+ if(lvl==='principiante'||wk.pk==='base'){
+  const l=['Abrahangs en regleta de 20 mm: 6×10 s al ~40% con los pies apoyados, 20 s de pausa.'+load(.4)];
+  if(lvl==='principiante'&&wk.i>=7)l.push('Desde la semana 8 puedes pasar a la opción de 60%.'+load(.6));
+  return l;
+ }
+ const half=e&&e.m;
+ if(dz&&dz.vulnerable)return['Zona vulnerable (dedos): suspensiones de '+(half?'3':'6')+'×10 s a un máximo del 60%, en semiarqueo o romos, 3 min de pausa (fuentes 6 y 7).'+load(.6)];
+ if(lvl==='avanzado')return[(half?'Mantenimiento: 3×10 s':'5×10 s')+' al 90-100%, 3 min de pausa.'+load(.95)];
+ return[(half?'Mantenimiento: 3×10 s':'6×10 s')+' al ~80% (≈3 s en reserva), 3 min de pausa.'+load(.8)];
+}
+function boulderLine(lvl,sub){
+ if(sub)return'Boulder submáximo: 4-6 bloques a 1-2 grados del máximo, sin intentos al límite y máximo 5 pegues por bloque (criterio del plan).';
+ if(lvl==='principiante')return'Boulder: 4-6 bloques a 1 grado del máximo, máximo 5 pegues por bloque.';
+ if(lvl==='avanzado')return'Boulder: 4-8 bloques casi máximos + 2-4 al límite, 3 min de pausa.';
+ return'Boulder: 3-6 bloques casi máximos + 1-3 al límite, 3 min de pausa.';
+}
+function pesasScheme(pk){
+ if(pk==='fuerza'||pk==='prio-boulder')return'Fase de fuerza: 3-4 series de 3-5 repeticiones.';
+ if(pk==='resistencia'||pk==='potres'||pk==='prio-vias'||pk==='descarga')return'Fase de resistencia/descarga: 2-3 series de 12-15 repeticiones.';
+ return'Fase base: 3 series de 8-12 repeticiones.';
+}
+function content(e,wk,a,lvl){
+ const k=e.k,ind=!!(e.m||e.lite);
+ const warm='Calentamiento 15-20 min: movilidad (hombros, muñecas, cadera) y 4-6 bloques progresivos.';
+ const cool='Cierre de antagonistas 10 min: flexiones 3×10 y rotación externa con banda 3×15 (con el día de pesas suman 2 veces por semana).';
+ const half=ind?' (la mitad del volumen)':'';
+ const o={name:nameOf(e),min:60,secs:[],why:'',src:''};
+ const add=(h,l)=>o.secs.push({h:h,l:l});
+ const testLine=e.test?['Test de dedos: suspensión de 10 s en regleta de 20 mm con carga añadida (kg; negativo = asistencia). Regístralo en la pestaña Registro.']:null;
+ if(k==='tecnica'){
+  o.min=e.lite?45:90;
+  add('Calentamiento',[warm]);
+  add('Parte principal'+half,['20-40 min de vías o bloques 1-2 grados por debajo del máximo: pies silenciosos y repetir con mejor técnica.','10-30 min cerca del límite.']);
+  add('Cierre',[cool]);
+  o.why='La técnica va primero y el volumen submáximo se recupera rápido.';o.src='fuentes 3, 7, 8, 12 y T4C Beginners';
+ }else if(k==='fuerza'){
+  o.min=e.m?50:90;
+  add('Calentamiento',[warm,'Añade 2 suspensiones de 10 s al 60%.']);
+  add('Hangboard',hbLines(a,lvl,wk,e));
+  add('Boulder'+half,[boulderLine(lvl,e.sub)]);
+  if(testLine)add('Test',testLine);
+  add('Cierre',[cool]);
+  o.why='La fuerza de dedos es la variable que más predice el rendimiento; el trabajo específico 2 veces por semana mejora más que solo escalar.'+(e.sub?' Con los dedos restringidos se pasa a fuerza submáxima (criterio del plan).':'');o.src='fuentes 1, 2, 6, 7';
+ }else if(k==='resistencia'){
+  o.min=e.lite?45:75;
+  add('Calentamiento',[warm]);
+  add('Resistencia de fuerza'+half,lvl==='avanzado'?['3-5 vías casi máximas con 10 min de pausa.','Repeaters 30 s/30 s ×2-4.']:['4×4 de unos 30 min, o intervalos en vía.','Repeaters 30 s/30 s ×2-4.']);
+  if(a.hang&&!(wk.inj&&wk.inj.zones.dedos.restricted)&&lvl!=='principiante'&&!ind)add('Hangboard opcional',['Repeaters 7 s/3 s ×6, 3 series al 60%.'+(a.peso&&a.test!=null?' Carga calculada: '+fmtKg(.6*(a.peso+a.test)-a.peso)+' kg.':'')]);
+  add('Cierre',[cool]);
+  o.why='Al 80% el hangboard sube fuerza y resistencia; la resistencia local se entrena por bloques.';o.src='fuentes 4, 5, 6 y T4C';
+ }else if(k==='potres'){
+  o.min=75;
+  add('Calentamiento',[warm]);
+  add('Potencia-resistencia',['Circuitos de 6-10 movimientos o 4×4 de bloques, 3-5 series con 4 min de pausa.']);
+  add('Cierre',[cool]);
+  o.why='En boulder dominan los esfuerzos máximos cortos con recuperación repetida.';o.src='fuente 4 y T4C';
+ }else if(k==='aerobica'){
+  o.min=60;
+  add('Calentamiento',[warm]);
+  add('ARC',['2-3 bloques de 15-20 min de escalada continua fácil, bombeo moderado, nunca al fallo.']);
+  o.why='La base aeróbica se construye con volumen fácil, lejos del fallo.';o.src='fuente 12 y T4C';
+ }else if(k==='descarga'){
+  o.min=50;
+  add('Calentamiento',[warm]);
+  add('Descarga',['50% del volumen, sin llegar al fallo.']);
+  if(testLine)add('Test',testLine);
+  o.why='Una semana de descarga al cerrar cada ciclo permite asimilar el trabajo.';o.src='fuente 12 y regla 10';
+ }else if(k==='roca'){
+  o.min=240;
+  add('Calentamiento',['Calienta en 2 vías.']);
+  add(e.tranq?'Roca tranquila':'Proyecto',e.tranq?['Semana de descarga: vías cómodas, sin forzar el límite.']:['3-4 pegues al proyecto con 20-30 min de descanso.','Termina con 1-2 vías de volumen.']);
+  o.why='Un día de roca cuenta como sesión intensa; se deja el día anterior en descanso.';o.src='regla 4 (fuente 12)';
+ }else if(k==='evento'){
+  o.min=0;add('Evento',['Día de la competencia o salida objetivo.']);o.why='La semana anterior se hizo la puesta a punto.';o.src='fuente 12 y T4C';
+ }else if(k==='puesta'){
+  o.min=60;
+  add('Calentamiento',[warm]);
+  add('Sesión corta e intensa',['La mitad del volumen habitual con intensidad alta.','Termina fresco, sin fallo prolongado.']);
+  o.why='Reducir volumen manteniendo intensidad llega con frescura al evento.';o.src='fuente 12 y T4C';
+ }else if(k==='corta_fuerza'){
+  o.min=45;
+  add('Sesión',['15 min de calentamiento.',a.hang?hbLines(a,lvl,wk,null)[0]:'Sin tabla: regletas en el muro.','20 min de boulder al límite.','Se puede hacer en casa con tabla.']);
+  o.why='En semanas de poco tiempo basta una dosis mínima de fuerza para no perder nivel.';o.src='fuentes 5 y 12';
+ }else if(k==='corta_libre'){
+  o.min=50;add('Sesión',['45-60 min de escalada libre: disfrutar y cuidar la técnica.']);
+  o.why='Mantener el hábito sin fatiga durante exámenes.';o.src='fuente 12';
+ }else if(k==='pesas'){
+  o.min=50;
+  const l=[pesasScheme(wk.pk),'Autorregula con 2 repeticiones en reserva.','Sentadilla o peso muerto rumano.','Press (banca o flexiones).',(wk.inj&&wk.inj.zones.codo&&(wk.inj.zones.codo.restricted||wk.inj.zones.codo.vulnerable))?'Remo ligero y pocas dominadas: codo vulnerable (criterio del plan).':(e.light?'Remo o dominadas en versión ligera: mañana hay sesión dura.':'Remo o dominadas.'),'Rotación externa y core (hollow, elevaciones de piernas).'];
+  if(a.piePlano)l.push('Pie plano: pie corto 3×30 s y elevaciones de talón.');
+  add('Pesas',l);
+  o.why='Autorregular por repeticiones en reserva gana más fuerza que un % fijo.';o.src='fuente 9 y fuente 3';
+ }else if(k==='yoga'){
+  const baja=a.flex==='baja';
+  o.min=e.short?20:(baja?35:25);
+  add(e.soft?'Yoga suave (descanso activo)':'Movilidad',baja?['Cadera e isquios: rana, paloma, pancake y pinza, 2×45-60 s cada una.',e.short?'Versión corta de 20 min.':'Duración total 30-40 min.']:['Mantenimiento de movilidad 20-30 min.']);
+  if(baja)add('A diario',['10 min de movilidad de cadera.']);
+  o.why='Criterio del plan para tu flexibilidad; las fuentes no lo cubren de forma directa.';o.src='criterio del plan';
+ }
+ injSections(o,e,wk);
+ return o;
+}
+function injSections(o,e,wk){
+ const inj=wk&&wk.inj;if(!inj)return;
+ if(e.prehab&&inj.prehab.length){
+  const l=[];inj.prehab.forEach(z=>PREHAB[z].forEach(t=>l.push(ZN[z]+': '+t)));
+  o.secs.push({h:'Prevención (prehab) · criterio del plan',l:l});
+ }
+ if(['yoga','evento','descanso'].indexOf(e.k)>=0)return;
+ const r=[];
+ inj.restricted.forEach(z=>r.push('Restricción · '+RESTR[z]));
+ inj.vulnerable.forEach(z=>{if(RESTR[z]&&z!=='otra')r.push('Restricción suave · '+RESTR[z]);});
+ if(r.length)o.secs.push({h:'Restricciones por lesión · criterio del plan',l:r});
+}
+
+function diagnose(a,plan,wk){
+ const L=plan.lvl,items=[];
+ const LN={principiante:'Principiante',intermedio:'Intermedio',avanzado:'Avanzado'};
+ items.push({t:'Nivel: '+LN[L.lvl],x:L.missing?'Completa tus grados de boulder y roca para afinar el plan.':L.why,why:'Umbrales de Hörst: principiante si boulder ≤V3 y roca <5.11a o menos de 1 año; avanzado si ≥V9 o ≥5.13b.',src:'fuente 12 y T4C'});
+ const M=MESO[plan.meso];
+ items.push({t:'Mesociclo: '+M.name,x:M.desc,why:'Elegido por nivel, frecuencia de roca y foco.',src:M.src});
+ const b=bval(a.boulder);
+ if(a.test!=null&&a.peso){
+  const ratio=(a.peso+a.test)/a.peso;
+  if(b!=null){
+   const exp=1+0.05*b;
+   const weak=ratio<exp-0.05;
+   items.push({t:'Fuerza de dedos: '+fmtN(ratio,2),x:weak?'Eslabón débil: dedos. La referencia aproximada para tu grado es '+fmtN(exp,2)+'.':'En línea con la referencia aproximada ('+fmtN(exp,2)+').',why:'Ratio = (peso + añadido) / peso en regleta de 20 mm, 10 s. Referencia aproximada: 1,0 + 0,05 × V.',src:'fuentes 1, 2, 6'});
+  }else items.push({t:'Fuerza de dedos: '+fmtN(ratio,2),x:'Indica tu grado de boulder para compararlo con la referencia aproximada.',why:'La fuerza de dedos es la variable número 1.',src:'fuentes 1, 2, 3, 4'});
+ }else items.push({t:'Test de dedos pendiente',x:'Haz el test esta semana: suspensión de 10 s en regleta de 20 mm con kg añadidos (negativo = asistencia).',why:'Medirlo al inicio y cada 4-6 semanas permite ajustar cargas.',src:'fuentes 1 y 6, regla 1'});
+ if(a.flex==='baja')items.push({t:'Eslabón: movilidad de cadera',x:'Flexibilidad baja: yoga hasta 2 veces por semana si hay días y 10 min diarios de cadera.',why:'Criterio del plan; no está respaldado de forma directa por las fuentes.',src:'criterio del plan'});
+ if(a.dominadas!=null&&a.dominadas<5)items.push({t:'Eslabón: tracción general',x:'Menos de 5 dominadas: suma remo y dominadas asistidas en el día de pesas.',why:'La fuerza general y específica deben estar en el programa.',src:'fuente 3'});
+ const inj=plan.inj;
+ if(inj.restricted.length||inj.vulnerable.length){
+  const rs=inj.restricted.map(z=>ZN[z]),vs=inj.vulnerable.map(z=>ZN[z]);
+  items.push({t:'Lesiones: '+(rs.length?'zonas restringidas':'zonas vulnerables'),x:(rs.length?'Restringidas: '+rs.join(', ')+'. ':'')+(vs.length?'Vulnerables (prehab 2 veces por semana y restricciones suaves): '+vs.join(', ')+'. ':'')+(inj.zones.dedos.restricted?'Con los dedos restringidos la fuerza máxima pasa a submáxima y el hangboard se limita a Abrahangs.':''),why:'Dedos y hombros son las lesiones más frecuentes y la prevención es tolerancia progresiva a la carga; restricciones y prehab son criterio del plan.',src:'fuente 3 y criterio del plan'});
+ }
+ if(L.missing)items.push({t:'Grados sin completar',x:'Completa tus grados en el perfil.',why:'Con grados "No sé" se asume nivel intermedio.',src:'criterio del plan'});
+ return items;
+}
+function notesFor(a,inj){
+ const n=[];
+ if(a.subePeso&&a.peso){
+  const lo=Math.round(1.2*a.peso),hi=Math.round(1.5*a.peso);
+  n.push({t:'Alimentación',x:'Te cuesta subir de peso: no entrenes en déficit y come tras la sesión. Proteína de 1,2 a 1,5 g/kg/día: entre '+lo+' y '+hi+' g con '+fmtN(a.peso,0)+' kg.',src:'Hörst (fuente 12)'});
+ }else if(a.subePeso)n.push({t:'Alimentación',x:'Te cuesta subir de peso: indica tu peso para calcular la proteína (1,2-1,5 g/kg/día).',src:'Hörst (fuente 12)'});
+ if(inj&&inj.physio.length)n.push({t:'Lesión actual',x:'Consulta a un fisioterapeuta ('+inj.physio.map(z=>ZN[z]).join(', ')+'). El plan se adapta pero no sustituye la rehabilitación.',src:'criterio del plan'});
+ if(a.lesDetalle)n.push({t:'Detalle de la lesión',x:a.lesDetalle,src:'tus datos'});
+ if(a.boulder==='No sé'||a.roca==='No sé')n.push({t:'Grados',x:'Completa tus grados de boulder y roca para ajustar el plan.',src:'criterio del plan'});
+ if(a.piePlano)n.push({t:'Pie plano',x:'En pesas: pie corto 3×30 s y elevaciones de talón.',src:'criterio del plan'});
+ return n;
+}
+
+/* ================= estado y almacenamiento ================= */
+const S={view:'plan',sel:null,week:null,draft:{perfil:null,registro:null,creating:false},confirm:null};
+let athletes=[],logs=[],mode='pending',dbh=null,timer=null,unsubs=[],gotA=false,gotL=false,chain=Promise.resolve();
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let toastT=null;
+function toast(t){const el=$('toast');el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>{el.textContent='';},3500);}
+function uuid(){try{return crypto.randomUUID();}catch(e){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}}
+function loadLocal(){
+ try{athletes=(JSON.parse(localStorage.getItem('ep_athletes')||'[]')||[]).map(normAthlete).filter(a=>a.id);}catch(e){athletes=[];}
+ try{logs=(JSON.parse(localStorage.getItem('ep_logs')||'[]')||[]).map(normLog).filter(l=>l.id);}catch(e){logs=[];}
+}
+function saveLocal(){try{localStorage.setItem('ep_athletes',JSON.stringify(athletes));localStorage.setItem('ep_logs',JSON.stringify(logs));}catch(e){}}
+function goLocal(){
+ if(mode==='local')return;
+ clearTimeout(timer);unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];dbh=null;
+ mode='local';loadLocal();render();
+}
+function markDb(){if(mode==='pending'&&gotA&&gotL){clearTimeout(timer);mode='db';}}
+async function initStorage(){
+ timer=setTimeout(goLocal,10000);
+ let d=null;
+ try{d=await window.claude?.use?.('db');}catch(e){d=null;}
+ if(mode==='local')return;
+ if(!d){goLocal();return;}
+ dbh=d;
+ try{
+  unsubs.push(d.collection('athletes').onSnapshot(snap=>{
+   if(mode==='local')return;
+   athletes=snap.docs.filter(x=>x.exists).map(x=>normAthlete(Object.assign({},x.data(),{id:x.id})));
+   if(!(snap.docs.length===0&&snap.metadata&&snap.metadata.fromCache))gotA=true;
+   markDb();render();
+  },()=>goLocal()));
+  unsubs.push(d.collection('logs').onSnapshot(snap=>{
+   if(mode==='local')return;
+   logs=snap.docs.filter(x=>x.exists).map(x=>normLog(Object.assign({},x.data(),{id:x.id})));
+   if(!(snap.docs.length===0&&snap.metadata&&snap.metadata.fromCache))gotL=true;
+   markDb();render();
+  },()=>goLocal()));
+ }catch(e){goLocal();}
+}
+function enqueue(fn){chain=chain.then(fn).catch(e=>{toast('No se pudo guardar');});return chain;}
+function plain(o){const c=Object.assign({},o);delete c.id;return JSON.parse(JSON.stringify(c));}
+function putAthlete(a){
+ if(mode==='db'&&dbh)return enqueue(()=>dbh.doc('athletes/'+a.id).set(plain(a)));
+ const i=athletes.findIndex(x=>x.id===a.id);if(i>=0)athletes[i]=a;else athletes.push(a);
+ saveLocal();render();return Promise.resolve();
+}
+function putLog(l){
+ if(mode==='db'&&dbh)return enqueue(()=>dbh.doc('logs/'+l.id).set(plain(l)));
+ logs.push(l);saveLocal();render();return Promise.resolve();
+}
+function delLog(id){
+ if(mode==='db'&&dbh)return enqueue(()=>dbh.doc('logs/'+id).delete());
+ logs=logs.filter(l=>l.id!==id);saveLocal();render();return Promise.resolve();
+}
+function delAthlete(id){
+ const mine=logs.filter(l=>l.athleteId===id).map(l=>l.id);
+ if(mode==='db'&&dbh){
+  mine.forEach(x=>enqueue(()=>dbh.doc('logs/'+x).delete()));
+  return enqueue(()=>dbh.doc('athletes/'+id).delete());
+ }
+ logs=logs.filter(l=>l.athleteId!==id);athletes=athletes.filter(a=>a.id!==id);saveLocal();render();return Promise.resolve();
+}
+
+/* ================= vistas ================= */
+function curAthlete(){
+ if(S.draft.creating)return null;
+ let a=athletes.find(x=>x.id===S.sel);
+ if(!a&&athletes.length){a=sortedAthletes()[0];S.sel=a.id;}
+ return a||null;
+}
+function sortedAthletes(){return athletes.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre,'es'));}
+function header(){
+ const chips=sortedAthletes().map(a=>'<button type="button" class="chip" data-act="pick" data-id="'+esc(a.id)+'" aria-pressed="'+(!S.draft.creating&&a.id===S.sel)+'">'+esc(a.nombre||'Sin nombre')+'</button>').join('');
+ const tabs=[['plan','Plan'],['perfil','Perfil'],['registro','Registro']].map(t=>'<a href="#'+t[0]+'"'+(S.view===t[0]?' aria-current="page"':'')+'>'+t[1]+'</a>').join('');
+ return '<header class="band"><div class="wrap"><h1>Plan de escalada</h1>'+
+  '<nav class="nav" aria-label="Secciones">'+tabs+'</nav>'+
+  '<div class="row" role="group" aria-label="Deportista">'+chips+'<button type="button" class="btn" data-act="new">Nuevo perfil</button></div>'+
+  (mode==='local'?'<p class="notice">Guardado solo en este navegador</p>':'')+'</div></header>';
+}
+function blockHtml(e,d,interactive){
+ const g=GROUP[e.k]||'descanso';
+ const inner='<b>'+esc(nameOf(e))+'</b><small>'+esc(blkSub(e))+'</small>';
+ if(g==='descanso')return'<div class="blk g-descanso"><b>Descanso</b><small>'+(e.eve?'Víspera de roca':'Recuperación')+'</small></div>';
+ return'<button type="button" class="blk g-'+g+(e.m?' maint':'')+'" data-act="goto" data-day="'+d+'">'+inner+'</button>';
+}
+function blkSub(e){
+ const L={fuerza:'Dedos y boulder',resistencia:'Resistencia',potres:'Potencia',tecnica:'Técnica',aerobica:'ARC',descarga:'Medio volumen',roca:'Jornada de roca',evento:'Día objetivo',pesas:'Fuerza general',yoga:'Movilidad',puesta:'Medio volumen',corta_fuerza:'45 min',corta_libre:'45-60 min'};
+ return(L[e.k]||'')+(e.test?' · test':'');
+}
+function defaultWeek(plan){
+ const d=daysBetween(plan.start,today());
+ return Math.min(plan.weeks.length-1,Math.max(0,Math.floor(d/7)));
+}
+function legendHtml(){
+ const it=[['fuerza','Fuerza'],['resistencia','Resistencia'],['tecnica','Técnica/aeróbica'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga'],['descanso','Descanso'],['descarga','Descarga'],['exam','Poco tiempo'],['puesta','Puesta a punto']];
+ return '<div class="legend">'+it.map(x=>'<span><i class="sw g-'+x[0]+'"></i>'+x[1]+'</span>').join('')+'<span><i class="sw maint g-fuerza"></i>Mantenimiento</span></div>';
+}
+function viewPlan(){
+ const a=curAthlete();
+ if(!a)return emptyState();
+ const plan=generatePlan(a,16,loadSpike(logs,a.id,today()).spike);
+ if(S.week==null||S.week<0||S.week>=plan.weeks.length)S.week=defaultWeek(plan);
+ const wk=plan.weeks[S.week];
+ const diag=diagnose(a,plan,wk);
+ const inj=plan.inj;
+ let h=injBanner(inj);
+ h+='<section><div class="bar-nav"><button type="button" class="btn" data-act="prev"'+(S.week===0?' disabled':'')+'>Semana anterior</button><button type="button" class="btn" data-act="next"'+(S.week===plan.weeks.length-1?' disabled':'')+'>Semana siguiente</button><button type="button" class="btn" data-act="hoy">Ir a hoy</button></div>';
+ h+='<h2>Semana '+(S.week+1)+' · '+esc(wk.label)+'</h2><p class="sub">'+dlabel(wk.mon)+' al '+dlabel(addDays(wk.mon,6))+(wk.cw!=null?' · semana '+(wk.cw+1)+' del mesociclo':'')+(wk.test?' · test de dedos':'')+'</p>';
+ h+='<div class="week" role="list">'+wk.days.map((e,d)=>{const dt=addDays(wk.mon,d);const isT=fd(dt)===fd(today());return'<div class="day" role="listitem"><div class="dh"><span class="dn">'+DAYS[d]+'</span><span class="dd">'+dlabel(dt)+(isT?' · hoy':'')+'</span></div>'+blockHtml(e,d)+'</div>';}).join('')+'</div>';
+ h+=legendHtml();
+ h+=stopRules();
+ wk.warns.concat(wk.notes).forEach(w=>{h+='<div class="warn"><p>'+esc(w)+'</p></div>';});
+ h+='</section>';
+ h+='<section><h2>Diagnóstico</h2><div class="grid" style="margin-top:10px">'+diag.map(d=>'<div class="card"><h3>'+esc(d.t)+'</h3><p>'+esc(d.x)+'</p><p class="why">Por qué: '+esc(d.why)+' ('+esc(d.src)+')</p></div>').join('')+'</div>'+riskHtml(inj)+'</section>';
+ h+='<section><h2>Sesiones de la semana</h2>';
+ let any=false;
+ wk.days.forEach((e,d)=>{
+  if(e.k==='descanso')return;any=true;
+  const c=content(e,wk,a,plan.lvl.lvl),g=GROUP[e.k];
+  h+='<article class="card ses g-'+g+'" id="ses-'+d+'"><h3>'+DAYS_LONG[d]+' '+dlabel(addDays(wk.mon,d))+'</h3><p><span class="tag'+(e.m?' maint':'')+'">'+esc(c.name)+'</span> <span class="sub">'+(c.min?'~'+c.min+' min':'')+'</span></p>';
+  c.secs.forEach(s=>{h+='<h4>'+esc(s.h)+'</h4><ul>'+s.l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';});
+  h+='<p class="why">Por qué: '+esc(c.why)+' ('+esc(c.src)+')</p></article>';
+ });
+ if(!any)h+='<p class="sub">No hay sesiones esta semana.</p>';
+ h+='</section>';
+ h+='<section><h2>Calendario de 16 semanas</h2><p class="sub">Mesociclo: '+esc(MESO[plan.meso].name)+'. Toca una fila para ver esa semana.</p><div class="cal">';
+ plan.weeks.forEach(w=>{
+  const pg=PHG[w.pk]||'descanso';
+  h+='<button type="button" class="cal-row" data-act="week" data-i="'+w.i+'"'+(w.i===S.week?' aria-current="true"':'')+'><span class="lb"><b>S'+(w.i+1)+'</b> '+dlabel(w.mon)+'</span><span class="pbar g-'+pg+'">'+esc(w.label)+'</span><span class="cells">'+w.days.map(e=>'<i class="cell g-'+(GROUP[e.k]||'descanso')+(e.m?' maint':'')+'"></i>').join('')+'</span></button>';
+ });
+ h+='</div></section>';
+ const nt=notesFor(a,inj);
+ if(nt.length)h+='<section><h2>Notas para '+esc(a.nombre)+'</h2><div class="grid" style="margin-top:10px">'+nt.map(n=>'<div class="card"><h3>'+esc(n.t)+'</h3><p>'+esc(n.x)+'</p><p class="why">'+esc(n.src)+'</p></div>').join('')+'</div></section>';
+ h+=refsHtml();
+ return h;
+}
+const STOP=['Para la sesión ante un chasquido, un dolor agudo localizado o un dolor que persiste más de 48 h.','No escales con dolor mayor de 3/10.'];
+function stopRules(){
+ return'<div class="card stop" role="note"><h3>Reglas de parada</h3><ul>'+STOP.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="why">Criterio del plan.</p></div>';
+}
+function injBanner(inj){
+ let h='';
+ if(inj.physio.length)h+='<div class="warn red" role="alert"><p><b>Consulta fisioterapeuta; el plan se adapta pero no sustituye la rehabilitación.</b> Zonas: '+esc(inj.physio.map(z=>ZN[z]).join(', '))+'.</p></div>';
+ return h;
+}
+function riskHtml(inj){
+ let h='<h3 style="margin-top:18px">Riesgo de lesión por zona</h3><p class="sub">Semáforo según tus datos: 0-1 bajo, 2 medio, 3 o más alto. Medio añade prehab de la zona; alto añade además sus restricciones. Puntaje y restricciones: criterio del plan; contexto en las fuentes 3 (lesiones más frecuentes: dedos y hombros) y 10 (picos de carga).</p><div class="grid" style="margin-top:10px">';
+ ZONAS.forEach(z=>{
+  const r=inj.zones[z];
+  h+='<div class="card"><h3>'+esc(ZN[z])+'</h3><p><span class="badge r-'+r.level+'">Riesgo '+r.level+'</span> <span class="sub">'+r.score+' pts'+(r.restricted?' · restringida':r.vulnerable?' · vulnerable':'')+'</span></p>';
+  h+=r.reasons.length?'<ul class="rs">'+r.reasons.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="why">Sin factores de riesgo registrados.</p>';
+  h+='</div>';
+ });
+ return h+'</div>';
+}
+function refsHtml(){
+ return'<section><h2>Referencias</h2><ol class="refs">'+SRC.slice(1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol><p class="sub">Además, los programas T4C de Hörst (Beginners, Intermediate, Advanced).</p></section>';
+}
+function emptyState(){
+ return'<div class="empty"><h2>Crea el primer perfil</h2><p class="sub">Responde el cuestionario y se genera un plan de 16 semanas.</p><button type="button" class="btn primary" data-act="new">Crear perfil</button></div>';
+}
+function opt(list,val){return list.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return'<option value="'+esc(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+esc(l)+'</option>';}).join('');}
+function fld(id,label,inner,hint,wide){return'<div class="fld'+(wide?' wide':'')+'"><label for="'+id+'">'+label+'</label>'+inner+(hint?'<small>'+hint+'</small>':'')+'</div>';}
+function inp(id,type,val,extra){return'<input id="'+id+'" name="'+id+'" type="'+type+'" value="'+esc(val)+'" '+(extra||'')+'>';}
+const SINO=[['si','Sí'],['no','No']];
+function viewPerfil(){
+ const a=curAthlete();
+ const forId=S.draft.creating?'new':(a?a.id:'new');
+ if(!S.draft.perfil||S.draft.perfil.forId!==forId){
+  S.draft.perfil={forId:forId,v:athleteToForm(normAthlete(a||{hang:'si',quierePesas:'si',quiereYoga:'si',dias:[0,2,5],freq:'nunca',foco:'ambos'}))};
+ }
+ const v=S.draft.perfil.v;
+ const isNew=forId==='new';
+ let h='<section><h2>'+(isNew?'Nuevo perfil':'Perfil de '+esc(v.nombre||''))+'</h2><form id="fperfil" class="form" style="margin-top:12px" novalidate>';
+ h+=fld('f-nombre','Nombre',inp('f-nombre','text',v.nombre,'autocomplete="off" maxlength="60"'));
+ h+=fld('f-peso','Peso (kg)',inp('f-peso','number',v.peso,'inputmode="decimal" step="0.1" min="20" max="200"'));
+ h+=fld('f-anios','Años escalando',inp('f-anios','number',v.anios,'inputmode="decimal" step="0.5" min="0" max="60"'));
+ h+=fld('f-boulder','Boulder: máximo encadenado',  '<select id="f-boulder" name="f-boulder">'+opt(BOULD,v.boulder)+'</select>');
+ h+=fld('f-roca','Roca: redpoint','<select id="f-roca" name="f-roca">'+opt(ROCAG,v.roca)+'</select>');
+ h+=fld('f-foco','Foco','<select id="f-foco" name="f-foco">'+opt([['boulder','Boulder'],['roca','Roca (vías)'],['ambos','Ambos']],v.foco)+'</select>');
+ h+='<fieldset class="fld wide"><legend>Días disponibles para escalar en el gimnasio</legend><div class="checks">'+DAYS.map((n,d)=>'<label><input type="checkbox" id="f-dia-'+d+'" name="f-dia-'+d+'"'+(v.dias.indexOf(d)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div></fieldset>';
+ h+=fld('f-freq','Frecuencia de roca','<select id="f-freq" name="f-freq">'+opt([['nunca','Casi nunca (cada 3-4 semanas o más)'],['15','Cada 15 días'],['8','Cada 8 días']],v.freq)+'</select>');
+ h+=fld('f-diaroca','Día de roca','<select id="f-diaroca" name="f-diaroca">'+opt([['5','Sábado'],['6','Domingo']],v.diaRoca)+'</select>');
+ h+=fld('f-inicio','Fecha de inicio',inp('f-inicio','date',v.inicio));
+ h+=fld('f-evento','Competencia o salida objetivo (opcional)',inp('f-evento','date',v.evento));
+ h+='<fieldset class="fld wide"><legend>Meses de exámenes o poco tiempo</legend><div class="checks">'+MONTHS_LONG.map((n,i)=>'<label><input type="checkbox" id="f-mes-'+(i+1)+'" name="f-mes-'+(i+1)+'"'+(v.meses.indexOf(i+1)>=0?' checked':'')+'>'+n+'</label>').join('')+'</div></fieldset>';
+ h+=fld('f-flex','Flexibilidad','<select id="f-flex" name="f-flex">'+opt([['baja','Baja'],['media','Media'],['alta','Alta']],v.flex)+'</select>');
+ h+=fld('f-test','Test de dedos: kg añadidos (regleta 20 mm, 10 s)',inp('f-test','number',v.test,'inputmode="decimal" step="0.5"'),'Opcional. Negativo = asistencia.');
+ h+=fld('f-dominadas','Dominadas máximas',inp('f-dominadas','number',v.dominadas,'inputmode="numeric" step="1" min="0" max="100"'));
+ h+='<fieldset class="fld wide"><legend>Lesiones por zona</legend><p class="sub">Lesión actual (si es «en rehabilitación», con diagnóstico) y lesiones anteriores.</p>'+ZONAS.map(z=>'<div class="lesrow"><b>'+esc(ZN[z])+'</b><div class="fld"><label for="f-les-'+z+'">Lesión actual</label><select id="f-les-'+z+'" name="f-les-'+z+'">'+opt(LES_ACT,(v.lesAct||{})[z])+'</select></div><div class="fld"><label for="f-prev-'+z+'">Lesión anterior</label><select id="f-prev-'+z+'" name="f-prev-'+z+'">'+opt(LES_PREV,(v.lesPrev||{})[z])+'</select></div></div>').join('')+'</fieldset>';
+ h+=fld('f-lesdetalle','Detalle de la lesión (diagnóstico, cuándo, qué movimiento)',inp('f-lesdetalle','text',v.lesDetalle||'','maxlength="300" autocomplete="off"'),'',true);
+ h+=fld('f-dolordedos','¿Dolor en dedos o codo al día siguiente de entrenar?','<select id="f-dolordedos" name="f-dolordedos">'+opt(DOLOR_OPTS,v.dolorDedos||'nunca')+'</select>');
+ h+=fld('f-chasquido','¿Chasquido o dolor agudo localizado en un dedo alguna vez?','<select id="f-chasquido" name="f-chasquido">'+opt(SINO,v.chasquido||'no')+'</select>');
+ h+=fld('f-hang','¿Tienes hangboard?','<select id="f-hang" name="f-hang">'+opt(SINO,v.hang)+'</select>');
+ h+=fld('f-pesasacceso','Acceso a pesas','<select id="f-pesasacceso" name="f-pesasacceso">'+opt([['gimnasio','Gimnasio'],['casa','Casa'],['no','No']],v.pesasAcceso)+'</select>');
+ h+=fld('f-quierepesas','¿Quieres día de pesas?','<select id="f-quierepesas" name="f-quierepesas">'+opt(SINO,v.quierePesas)+'</select>');
+ h+=fld('f-quiereyoga','¿Quieres yoga?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>');
+ h+=fld('f-pieplano','¿Pie plano?','<select id="f-pieplano" name="f-pieplano">'+opt(SINO,v.piePlano)+'</select>');
+ h+=fld('f-subepeso','¿Te cuesta subir de peso?','<select id="f-subepeso" name="f-subepeso">'+opt(SINO,v.subePeso)+'</select>');
+ h+=fld('f-notas','Notas','<textarea id="f-notas" name="f-notas" maxlength="1000">'+esc(v.notas)+'</textarea>','',true);
+ h+='</form><p id="perr" class="warn" role="alert" hidden></p>';
+ h+='<div class="actions"><button type="submit" form="fperfil" class="btn primary">Guardar</button>';
+ if(!isNew){
+  if(S.confirm==='athlete')h+='<span>¿Eliminar este perfil y sus registros?</span><button type="button" class="btn danger" data-act="delyes">Sí, eliminar</button><button type="button" class="btn" data-act="delno">Cancelar</button>';
+  else h+='<button type="button" class="btn danger" data-act="delask">Eliminar</button>';
+ }else if(athletes.length)h+='<button type="button" class="btn" data-act="cancelnew">Cancelar</button>';
+ h+='</div></section>';
+ return h;
+}
+function collectProfile(){
+ const g=id=>{const el=$(id);return el?el.value:'';};
+ const zsel=pre=>{const o={};ZONAS.forEach(z=>{o[z]=g(pre+z);});return o;};
+ return{nombre:g('f-nombre').trim(),peso:g('f-peso'),anios:g('f-anios'),boulder:g('f-boulder'),roca:g('f-roca'),foco:g('f-foco'),
+  dias:[0,1,2,3,4,5,6].filter(d=>$('f-dia-'+d)&&$('f-dia-'+d).checked),freq:g('f-freq'),diaRoca:g('f-diaroca'),inicio:g('f-inicio'),evento:g('f-evento'),
+  meses:[1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>$('f-mes-'+m)&&$('f-mes-'+m).checked),flex:g('f-flex'),test:g('f-test'),dominadas:g('f-dominadas'),
+  lesAct:zsel('f-les-'),lesPrev:zsel('f-prev-'),lesDetalle:g('f-lesdetalle'),dolorDedos:g('f-dolordedos'),chasquido:g('f-chasquido'),hang:g('f-hang'),pesasAcceso:g('f-pesasacceso'),quierePesas:g('f-quierepesas'),quiereYoga:g('f-quiereyoga'),
+  piePlano:g('f-pieplano'),subePeso:g('f-subepeso'),notas:g('f-notas')};
+}
+const LOGTYPES=[['tecnica','Técnica y volumen'],['fuerza','Fuerza máxima'],['resistencia','Resistencia de fuerza'],['potres','Potencia-resistencia'],['aerobica','Aeróbica (ARC)'],['roca','Roca'],['pesas','Pesas'],['yoga','Yoga y movilidad'],['test','Test de dedos'],['otro','Otro']];
+function tipoName(t){const f=LOGTYPES.find(x=>x[0]===t);return f?f[1]:t;}
+function weekLoads(a){
+ const cur=mondayOf(today()),res=[];
+ for(let k=7;k>=0;k--){
+  const m=addDays(cur,-7*k);
+  res.push({m:m,v:sumLoad(logs,a.id,m)});
+ }
+ return res;
+}
+function viewRegistro(){
+ const a=curAthlete();
+ if(!a)return emptyState();
+ if(!S.draft.registro)S.draft.registro={fecha:fd(today()),tipo:'tecnica',minutos:'',rpe:'6',kg:'',nota:'',dolor:'0',zona:''};
+ const r=S.draft.registro;
+ if(r.dolor==null)r.dolor='0';if(r.zona==null)r.zona='';
+ let h='<section><h2>Registrar sesión de '+esc(a.nombre)+'</h2><form id="fregistro" class="form" style="margin-top:12px" novalidate>';
+ h+=fld('r-fecha','Fecha',inp('r-fecha','date',r.fecha));
+ h+=fld('r-tipo','Tipo','<select id="r-tipo" name="r-tipo">'+opt(LOGTYPES,r.tipo)+'</select>');
+ h+=fld('r-minutos','Minutos',inp('r-minutos','number',r.minutos,'inputmode="numeric" min="1" max="600" step="1"'));
+ h+=fld('r-rpe','Esfuerzo percibido (RPE 1-10)',inp('r-rpe','number',r.rpe,'inputmode="numeric" min="1" max="10" step="1"'));
+ h+='<div class="fld" id="r-kgwrap"'+(r.tipo==='test'?'':' hidden')+'><label for="r-kg">Kg añadidos en 20 mm, 10 s</label>'+inp('r-kg','number',r.kg,'inputmode="decimal" step="0.5"')+'<small>Negativo = asistencia.</small></div>';
+ h+=fld('r-dolor','Dolor (0-10)',inp('r-dolor','number',r.dolor,'inputmode="numeric" min="0" max="10" step="1"'),'0 = sin dolor. No escales con dolor mayor de 3/10.');
+ h+=fld('r-zona','Zona del dolor','<select id="r-zona" name="r-zona"><option value=""'+(r.zona?'':' selected')+'>Ninguna</option>'+opt(ZONAS.map(z=>[z,ZN[z]]),r.zona)+'</select>');
+ h+=fld('r-nota','Nota',inp('r-nota','text',r.nota,'maxlength="500" autocomplete="off"'),'',true);
+ h+='</form><p id="rerr" class="warn" role="alert" hidden></p><div class="actions"><button type="submit" form="fregistro" class="btn primary">Añadir registro</button><button type="button" class="btn" data-act="copy">Copiar JSON</button></div></section>';
+ const pw=painWarnings(logs.filter(l=>l.athleteId===a.id));
+ h+='<section><h2>Dolor y reglas de parada</h2>'+pw.map(z=>'<div class="warn red" role="alert"><p><b>'+esc(ZN[z])+':</b> dolor de 3 o más en 2 registros seguidos. Baja la intensidad en esa zona y consulta si persiste.</p></div>').join('')+stopRules()+'</section>';
+ const L=weekLoads(a),max=Math.max(1,...L.map(x=>x.v));
+ const cur=L[7].v,prev=L.slice(4,7).map(x=>x.v),mean=prev.reduce((s,x)=>s+x,0)/3;
+ h+='<section><h2>Carga semanal (sRPE)</h2><p class="sub">RPE × minutos, últimas 8 semanas.</p>';
+ if(mean>0&&cur>1.3*mean)h+='<div class="warn"><p>La carga de esta semana ('+Math.round(cur)+') supera 1,3 veces la media de las 3 anteriores ('+Math.round(mean)+'). Regla práctica: considera bajar el volumen (fuente 10).</p></div>';
+ h+='<div class="lbars">'+L.map((x,i)=>'<div class="lrow'+(i===7?' cur':'')+'"><span>'+dlabel(x.m)+'</span><span class="t"><i style="width:'+Math.round(100*x.v/max)+'%"></i></span><span>'+Math.round(x.v)+'</span></div>').join('')+'</div></section>';
+ const mine=logs.filter(l=>l.athleteId===a.id);
+ const tests=mine.filter(l=>l.tipo==='test'&&l.kg!=null).sort((x,y)=>y.fecha<x.fecha?1:-1);
+ h+='<section><h2>Test de dedos</h2>';
+ if(!tests.length)h+='<p class="sub">Aún no hay tests. Regístralos con el tipo «Test de dedos».</p>';
+ else h+='<ul class="logs">'+tests.map(t=>'<li><span class="grow">'+esc(t.fecha)+' · '+esc(fmtKg(t.kg))+' kg</span><b>Ratio '+(a.peso?fmtN((a.peso+t.kg)/a.peso,2):'—')+'</b></li>').join('')+'</ul>'+(a.peso?'':'<p class="sub">Indica tu peso en el perfil para ver el ratio.</p>');
+ h+='</section>';
+ const ls=mine.slice().sort((x,y)=>x.fecha<y.fecha?1:(x.fecha>y.fecha?-1:0));
+ h+='<section><h2>Registros</h2>';
+ if(!ls.length)h+='<p class="sub">Aún no hay registros.</p>';
+ else h+='<ul class="logs">'+ls.map(l=>'<li><span class="grow"><b>'+esc(l.fecha)+'</b> · '+esc(tipoName(l.tipo))+' · '+l.minutos+' min · RPE '+l.rpe+' · carga '+Math.round(l.rpe*l.minutos)+(l.kg!=null?' · '+esc(fmtKg(l.kg))+' kg':'')+(l.dolor!=null&&(l.dolor>0||l.zona)?' · dolor '+l.dolor+'/10'+(l.zona?' ('+esc(ZN[l.zona])+')':''):'')+(l.nota?'<br><small>'+esc(l.nota)+'</small>':'')+'</span>'+
+  (S.confirm==='log:'+l.id?'<button type="button" class="btn danger" data-act="logyes" data-id="'+esc(l.id)+'">Sí, borrar</button><button type="button" class="btn" data-act="delno">Cancelar</button>':'<button type="button" class="btn" data-act="logask" data-id="'+esc(l.id)+'">Borrar</button>')+'</li>').join('')+'</ul>';
+ h+='</section>';
+ return h;
+}
+function collectLog(){
+ const g=id=>{const el=$(id);return el?el.value:'';};
+ return{fecha:g('r-fecha'),tipo:g('r-tipo'),minutos:g('r-minutos'),rpe:g('r-rpe'),kg:g('r-kg'),nota:g('r-nota'),dolor:g('r-dolor'),zona:g('r-zona')};
+}
+function render(){
+ const app=$('app');if(!app)return;
+ let body;
+ if(mode==='pending')body='<p class="sub">Cargando perfiles…</p>';
+ else if(S.view==='perfil')body=viewPerfil();
+ else if(S.view==='registro')body=viewRegistro();
+ else body=viewPlan();
+ if(mode!=='pending'&&!athletes.length&&!S.draft.creating&&S.view==='perfil'){S.draft.creating=true;body=viewPerfil();}
+ const ae=document.activeElement,keep=ae&&ae.id&&app.contains(ae)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
+ app.innerHTML=header()+'<main><div class="wrap">'+body+'</div></main>';
+ if(keep){const el=$(keep.id);if(el){el.focus();try{if(keep.s!=null)el.setSelectionRange(keep.s,keep.e);}catch(x){}}}
+}
+
+/* ================= eventos ================= */
+function route(){
+ const h=(location.hash||'').replace('#','');
+ S.view=['plan','perfil','registro'].indexOf(h)>=0?h:(S.view||'plan');
+ S.confirm=null;render();
+}
+function showErr(id,t){const el=$(id);if(!el)return;if(t){el.textContent=t;el.hidden=false;}else{el.textContent='';el.hidden=true;}}
+document.addEventListener('input',ev=>{
+ const f=ev.target.closest&&ev.target.closest('form');
+ if(!f)return;
+ if(f.id==='fperfil'&&S.draft.perfil)S.draft.perfil.v=collectProfile();
+ if(f.id==='fregistro')S.draft.registro=collectLog();
+});
+document.addEventListener('change',ev=>{
+ const f=ev.target.closest&&ev.target.closest('form');
+ if(!f)return;
+ if(f.id==='fperfil'&&S.draft.perfil)S.draft.perfil.v=collectProfile();
+ if(f.id==='fregistro'){S.draft.registro=collectLog();const w=$('r-kgwrap');if(w)w.hidden=S.draft.registro.tipo!=='test';}
+});
+document.addEventListener('submit',ev=>{
+ ev.preventDefault();
+ const f=ev.target;
+ if(f.id==='fperfil'){
+  const v=collectProfile();S.draft.perfil.v=v;
+  if(!v.nombre){showErr('perr','Escribe un nombre.');return;}
+  if(numOrNull(v.peso)==null||numOrNull(v.peso)<20){showErr('perr','Indica un peso válido en kg.');return;}
+  if(!pd(v.inicio)){showErr('perr','Indica una fecha de inicio válida.');return;}
+  if(v.evento&&!pd(v.evento)){showErr('perr','La fecha de competencia no es válida.');return;}
+  showErr('perr','');
+  const id=S.draft.perfil.forId==='new'?uuid():S.draft.perfil.forId;
+  const a=normAthlete(Object.assign({},v,{id:id}));
+  S.sel=id;S.draft.creating=false;S.draft.perfil=null;S.week=null;
+  putAthlete(a).then(()=>{toast('Perfil guardado');location.hash='#plan';if(S.view!=='plan')route();});
+  return;
+ }
+ if(f.id==='fregistro'){
+  const a=curAthlete();if(!a)return;
+  const v=collectLog();S.draft.registro=v;
+  if(!pd(v.fecha)){showErr('rerr','Indica una fecha válida.');return;}
+  const mi=numOrNull(v.minutos),rp=numOrNull(v.rpe);
+  if(mi==null||mi<=0){showErr('rerr','Indica los minutos.');return;}
+  if(rp==null||rp<1||rp>10){showErr('rerr','El RPE va de 1 a 10.');return;}
+  if(v.tipo==='test'&&numOrNull(v.kg)==null){showErr('rerr','Indica los kg añadidos del test.');return;}
+  const dl=numOrNull(v.dolor);
+  if(dl!=null&&(dl<0||dl>10)){showErr('rerr','El dolor va de 0 a 10.');return;}
+  if(dl!=null&&dl>0&&!v.zona){showErr('rerr','Indica la zona del dolor.');return;}
+  showErr('rerr','');
+  const l=normLog({id:uuid(),athleteId:a.id,fecha:v.fecha,tipo:v.tipo,minutos:mi,rpe:rp,nota:v.nota,kg:v.tipo==='test'?numOrNull(v.kg):null,dolor:dl==null?0:dl,zona:v.zona});
+  S.draft.registro=null;
+  putLog(l).then(()=>toast(dl>3?'Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Registro añadido'));
+ }
+});
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest&&ev.target.closest('[data-act]');
+ if(!b)return;
+ const act=b.getAttribute('data-act');
+ if(act==='pick'){S.sel=b.getAttribute('data-id');S.draft.creating=false;S.draft.perfil=null;S.draft.registro=null;S.week=null;S.confirm=null;render();}
+ else if(act==='new'){S.draft.creating=true;S.draft.perfil=null;S.confirm=null;if(location.hash==='#perfil'){S.view='perfil';render();}else location.hash='#perfil';}
+ else if(act==='cancelnew'){S.draft.creating=false;S.draft.perfil=null;render();}
+ else if(act==='prev'){S.week=Math.max(0,S.week-1);render();}
+ else if(act==='next'){S.week=Math.min(15,S.week+1);render();}
+ else if(act==='hoy'){S.week=null;render();}
+ else if(act==='week'){S.week=Number(b.getAttribute('data-i'));render();window.scrollTo(0,0);}
+ else if(act==='goto'){const el=$('ses-'+b.getAttribute('data-day'));if(el)el.scrollIntoView({block:'start'});}
+ else if(act==='delask'){S.confirm='athlete';render();}
+ else if(act==='delno'){S.confirm=null;render();}
+ else if(act==='delyes'){const a=curAthlete();S.confirm=null;if(a){S.sel=null;S.draft.perfil=null;delAthlete(a.id).then(()=>{toast('Perfil eliminado');location.hash='#plan';route();});}}
+ else if(act==='logask'){S.confirm='log:'+b.getAttribute('data-id');render();}
+ else if(act==='logyes'){S.confirm=null;delLog(b.getAttribute('data-id'));render();}
+ else if(act==='copy'){
+  const a=curAthlete();if(!a)return;
+  const txt=JSON.stringify({athlete:plain(a),logs:logs.filter(l=>l.athleteId===a.id).map(plain)},null,2);
+  (async()=>{try{await navigator.clipboard.writeText(txt);toast('JSON copiado');}catch(e){toast('No se pudo copiar');}})();
+ }
+});
+window.addEventListener('hashchange',route);
+
+function start(data){
+ data=data&&typeof data==='object'?data:{};
+ if(data.view)S.view=data.view;
+ if(data.sel)S.sel=data.sel;
+ if(data.week!=null)S.week=data.week;
+ if(data.draft&&typeof data.draft==='object')S.draft=Object.assign({perfil:null,registro:null,creating:false},data.draft);
+ route();
+ initStorage();
+}
+try{window.claude?.hot?.snapshot(()=>({view:S.view,sel:S.sel,week:S.week,draft:S.draft}));}catch(e){}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
