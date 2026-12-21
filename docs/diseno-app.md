@@ -112,3 +112,29 @@ Zonas: dedos/poleas, muñeca, codo, hombro, espalda baja, rodilla, tobillo, otra
 - Migración: si el usuario entra con Supabase y hay datos en localStorage ('ep_athletes', 'ep_logs'), ofrecer botón "Subir mis datos de este navegador" (una vez; no borrar los locales).
 - Exportar: botón "Descargar CSV" no funciona en el artifact de Claude, pero sí en GitHub Pages: mostrar "Copiar CSV" siempre y "Descargar CSV" solo fuera de Claude (cuando no hay window.claude).
 - Errores de red: mensaje visible y reintentar; nunca perder lo escrito en el formulario.
+
+## 11. Salidas a roca de varios días (añadido 21-dic a pedido de Angel)
+### Cuestionario
+- Reemplaza "día de roca (sáb/dom)" por **"Días de cada salida"**: checkboxes Lun–Dom (por defecto Sáb). Permite 1, 2 o 3+ días seguidos (p. ej. Sáb+Dom, Vie–Dom, Sáb–Lun en puente). Validar que sean consecutivos (circular, Dom→Lun cuenta); si no, aviso.
+- Nueva lista **"Salidas planificadas"** (fechas concretas): filas con fecha inicio, fecha fin, lugar (texto) y objetivo (proyecto / volumen / viaje). Sirve para puentes festivos y viajes. Botones añadir/quitar.
+- Compatibilidad: perfiles con el campo antiguo de día de roca → `rocaDias = [ese día]`; sin campo → [Sáb]. No cambiar claves de almacenamiento.
+
+### Reglas de calendario
+- Los días de roca salen del patrón (frecuencia + días de salida) y de las salidas planificadas. Una salida planificada se coloca siempre, incluso en semanas de exámenes o descarga, con aviso ("salida en semana de exámenes/descarga: ve con objetivo suave"). Si una salida planificada cae en una semana que el patrón ya tenía roca, la planificada reemplaza a la del patrón en esa semana.
+- Una salida puede cruzar la semana (Dom→Lun): la colocación se hace por fechas reales, no solo por semana.
+- Cada día de roca = sesión intensa. Día anterior al primer día de roca = descanso (permitido yoga suave). Día siguiente al último día de roca: descanso o yoga/movilidad si la salida fue ≥2 días.
+- Sesiones de gimnasio en semanas con roca: salida de 1 día → máx 2 sesiones de gimnasio + roca (como ahora); 2 días → máx 2 (Fuerza + Resistencia ligera o Técnica); 3+ días → máx 1 (Fuerza o Técnica, la que toque en la fase), y la fase de esa semana se trata como semana de "aplicación".
+- Fuerza máxima al menos 48 h antes del primer día de roca y al menos 48 h después del último (regla 4). Si no cabe, se convierte en Técnica o se cae, con aviso.
+- Pesas: nunca la víspera ni el día siguiente a una salida.
+- Exámenes: el patrón de roca se apaga; solo las salidas planificadas cuentan.
+
+### Contenido de cada día de roca (criterio del plan + regla 4)
+- **Salida de 1 día**: calentar en 2 vías, 3-4 pegues al proyecto con 20-30 min de descanso, cerrar con 1-2 vías de volumen.
+- **Día 1 de varios**: proyecto (3-4 pegues), dejar reserva.
+- **Día 2**: volumen o a vista 1-2 grados bajo el máximo; proyecto solo si te sientes fresco y sin dolor de dedos (máx 2 pegues).
+- **Día 3 en adelante**: volumen suave y técnica; parar ante dolor de dedos o codo.
+- Si el objetivo de la salida planificada es "volumen", todos los días van como volumen. Si es "proyecto", aplicar la secuencia anterior.
+- En semanas con restricción de dedos por lesión, añadir a cada día de roca: "evita regletas pequeñas y arqueo cerrado".
+
+### Registro
+- Sin cambios de estructura: cada día de roca se registra por separado (tipo Roca). La carga sRPE semanal ya suma todos los días.
