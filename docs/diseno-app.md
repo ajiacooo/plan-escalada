@@ -203,3 +203,58 @@ Fuente: Excel ajustados por el grupo UNAL a partir de T4C (`Entreno intermedio(5
 
 ### Perfiles existentes
 - No requieren migración de datos: los campos nuevos toman los valores por defecto al cargar y el plan se recalcula solo. Mostrar una vez por perfil un aviso "Nuevo: completa estilo de boulder y dinámicos" con botón que lleva al perfil (marcar como visto en el perfil al guardar).
+
+## 14. Tests guiados, orden de sesión, días bloqueados, cronómetros y novedades (añadido 21-dic a pedido de Angel)
+
+### 14.1 Orden de cada sesión (todas las tarjetas de sesión)
+1. **Seguridad y prevención** (primero, siempre visible): reglas de parada, restricciones por lesión de esa persona y prehab de activación (5-10 min) si toca. Si no hay lesiones ni prehab, solo las reglas de parada en una línea.
+2. **Calentamiento**.
+3. **Test** (solo en la sesión de test, ver 14.2).
+4. Bloques principales (dinámicos y coordinación, fuerza, etc.).
+5. Cierre (antagonistas, movilidad).
+
+### 14.2 Tests: uno por ciclo y en su propia sección
+- **Frecuencia**: un solo día de test por ciclo, en la **primera sesión de escalada de la semana 1 de cada ciclo** (preferir la sesión de Fuerza si existe esa semana; si no, la primera). También tras una reentrada que reinicia ciclo. Quitar el test de las semanas de descarga. Mínimo 4 semanas entre tests. La tarjeta "Revisión de ciclo" pasa a esa misma semana 1 (antes en la descarga) y se rellena con el resultado del test.
+- Esa sesión es más corta en volumen: calentamiento → test → solo la mitad del bloque principal (el test ya es un esfuerzo máximo). Sin hangboard adicional ese día.
+- **Nueva ruta `#tests`** (pestaña "Tests"): protocolo guiado, cronómetro integrado, registro del resultado e historial con evolución. Sale del formulario de Registro: **Registro queda solo para sesiones** (fecha, tipo de sesión, minutos, RPE, dolor, zona, nota). Los registros antiguos de tipo "Test de dedos" se siguen mostrando en el historial de tests (no migrar datos; leerlos donde corresponda).
+- **Protocolo del test de dedos (intermedio/avanzado sin restricción)**, mostrado paso a paso con casillas:
+  1. Material: regleta de 20 mm, cinturón o arnés para lastre (o polea con contrapeso si no aguantas tu peso), báscula, cronómetro.
+  2. Hazlo descansado: sin escalada intensa en las 48 h previas.
+  3. Calentamiento general (10-15 min) + escalada fácil (10 min).
+  4. Calentamiento específico en la regleta: suspensiones de 10 s con ~50 %, ~70 % y ~85 % del esfuerzo estimado, 2-3 min de descanso entre cada una.
+  5. Posición: agarre de semiarqueo con 4 dedos, brazos extendidos, hombros activos (no colgado de los ligamentos), sin balanceo.
+  6. Intentos: empieza con la carga estimada; si aguantas 10 s completos con buena forma, sube 2-5 kg; descanso de 3 min entre intentos; máximo 5 intentos.
+  7. Resultado = mayor carga añadida sostenida 10 s completos. Si necesitas asistencia, el resultado es negativo (kg de ayuda).
+  8. Para si sientes dolor agudo, chasquido o la forma se pierde.
+  La app calcula el ratio (peso + carga)/peso, lo compara con el test anterior y con la referencia aproximada por grado.
+- **Principiante**: no hace test máximo. Test de "tiempo máximo colgado en 20 mm con peso corporal" (1 intento, tope 60 s; si no aguanta, pies en una silla y anotar "con apoyo"). Criterio del plan.
+- **Dedos restringidos o en rehabilitación**: sin test de dedos; mostrar "pospuesto hasta que la zona esté recuperada".
+- **Batería completa del grupo (opcional)** en la misma pestaña, cada prueba con su mini protocolo (mismo calentamiento; 3 min de descanso entre pruebas; mejor de 2 intentos): cargas en roma circular, roma rectangular, pinza, regleta pequeña y regleta 20 mm por mano (polea o dinamómetro de mano, 7-10 s, kg o lb); suspensión estática (tiempo máximo colgado en presa de referencia del muro, ambos brazos); suspensión dinámica (tiempo máximo alternando manos en la presa de referencia, protocolo del grupo, ajustable); sentadilla profunda (sí/no: talones en el suelo, muslos bajo la horizontal 5 s); alcance de brazo (cm); core: puente, plancha lateral y plancha (tiempo máx con buena forma), crunch en 30 s. Etiquetar "protocolo del grupo; ajustable".
+- Guardar los tests como registros de tipo test (se mantiene la colección/tabla `logs`: tipo "Test de dedos" con `kg`/`test_kg`, o tipo "Test completo" con los valores en `data`) y además en la revisión del ciclo. No cambiar schema.
+
+### 14.3 Cronómetros (ruta `#crono`, y acceso desde cada test y bloque cronometrado)
+- Hasta 4 cronómetros simultáneos en una pantalla (para 2-4 personas con un solo celular), cada uno con nombre (elegir perfil o escribir nombre) y botón grande de inicio/parada (≥ 64 px).
+- Modos: cronómetro (sube), cuenta regresiva y **intervalos** con presets: test 10 s (cuenta regresiva 3-2-1 antes), suspensión 7 s / 53 s, Abrahangs 10 s / 20 s ×6, repeaters 7 s / 3 s ×6, 4x4 (4 min de trabajo / 4 min de descanso ×4), bloque de competencia 4 min, descanso 3 min. Preset personalizado (trabajo, descanso, repeticiones).
+- Avisos: pitido corto con Web Audio (arrancar el audio en el primer toque) y vibración donde exista (`navigator.vibrate`, en try/catch); cambio de color grande entre trabajo y descanso; números de 48 px o más.
+- "Guardar en test": en modo cronómetro de un test por tiempo, botón para guardar el tiempo en el test de esa persona.
+- Mantener pantalla encendida con `navigator.wakeLock` si está disponible (try/catch; si no, aviso pequeño). Los cronómetros siguen correctos aunque el navegador congele la pestaña (calcular con marcas de tiempo, no sumando ticks).
+
+### 14.4 Días no disponibles y reprogramación
+- En el perfil: lista **"Días que no puedo entrenar"** (fecha o rango corto de hasta 6 días, motivo opcional). Rangos ≥7 días se sugieren como Parada (sección 12).
+- En el grid semanal: en cada día con sesión, botón **"No puedo este día"** (y en la cabecera del plan, "Hoy no puedo entrenar"). Crea el bloqueo y reprograma al instante; botón "Deshacer".
+- **Reglas de reprogramación** (congruentes con la carga):
+  1. Mover la sesión al siguiente día disponible de la misma semana que cumpla: 48 h entre sesiones duras (Fuerza, Potencia-resistencia, Resistencia, Roca), nada duro la víspera de roca, no dos días duros seguidos.
+  2. Si no cabe y es la sesión de mayor prioridad de la fase (Fuerza en fase de fuerza, Resistencia en fase de resistencia), reemplazar a la sesión de menor prioridad de la semana.
+  3. Si no cabe, se cae; si cae una sesión dura, no se compensa con volumen extra (no amontonar carga). Mostrar en la semana una nota: "Sesión X movida al día Y" o "Sesión X se pierde esta semana; no la recuperes amontonando".
+  4. Si el día bloqueado es el día del test, el test pasa a la siguiente sesión de escalada de esa semana o de la siguiente.
+  5. Pesas y movilidad: se mueven a un día libre si hay; si no, se caen.
+  6. Un día bloqueado que era de roca del patrón quita la roca; si era de una salida planificada, avisar.
+- **Mover manual**: botón "Mover a…" en cada sesión: elige día de la semana; la app permite el cambio pero muestra advertencia si rompe alguna regla del punto 1.
+- Guardar en el perfil: `bloqueos` (fechas) y `movimientos` (sesión de la semana X movida a fecha Y). Todo en `data` jsonb.
+
+### 14.5 Novedades para perfiles existentes
+- Reemplazar el aviso "Nuevo" por un sistema versionado: constante `VERSION_CAMBIOS` (empieza en 2 para este cambio; el aviso anterior de la sección 13 cuenta como versión 1). Cada perfil guarda `cambiosVistos` (número). Perfiles sin el campo: si ya tenían `nuevoVisto` = true → 1, si no → 0.
+- Mostrar una tarjeta "Novedades" en el plan con los cambios de cada versión no vista y **qué tiene que hacer la persona**:
+  - v1: completa estilo de boulder, dinámicos y autoevaluación (botón → perfil).
+  - v2: la prevención va primero en cada sesión; el test es una vez por ciclo con protocolo guiado en la pestaña Tests (botón → Tests); marca los días en que no puedes entrenar (botón → perfil); hay cronómetros para varias personas (botón → Cronómetros); el registro ahora es solo de sesiones.
+- Botón "Entendido" marca `cambiosVistos = VERSION_CAMBIOS` y guarda el perfil. Los perfiles nuevos se crean con `cambiosVistos = VERSION_CAMBIOS`.
