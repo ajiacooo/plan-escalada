@@ -51,6 +51,11 @@ create policy "logs propios" on public.logs
     and exists (select 1 from public.athletes a where a.id = athlete_id and a.owner = (select auth.uid()))
   );
 
+-- Permisos de la Data API (necesarios si el proyecto no concede acceso automático a tablas nuevas)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.athletes to authenticated;
+grant select, insert, update, delete on public.logs to authenticated;
+
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
 drop trigger if exists athletes_touch on public.athletes;
@@ -70,3 +75,6 @@ select a.nombre, l.fecha, l.test_kg,
        round(((a.data->>'peso')::numeric + l.test_kg) / nullif((a.data->>'peso')::numeric,0), 2) as ratio
 from public.logs l join public.athletes a on a.id = l.athlete_id
 where l.test_kg is not null;
+
+grant select on public.v_carga_semanal to authenticated;
+grant select on public.v_tests_dedos to authenticated;
