@@ -1,0 +1,41 @@
+# Copia semanal cifrada de las tablas athletes y logs. Secretos necesarios: SUPABASE_DB_URL y BACKUP_PASSPHRASE.
+name: backup
+on:
+  schedule:
+    - cron: '17 7 * * 1'   # lunes
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Revisar secretos
+        id: check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Sin copia: faltan los secretos SUPABASE_DB_URL o BACKUP_PASSPHRASE (ver README)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Volcar y cifrar
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          docker run --rm -e SUPABASE_DB_URL postgres:17 \
+            sh -c 'pg_dump --no-owner --no-privileges -t public.athletes -t public.logs "$SUPABASE_DB_URL"' \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+                  --symmetric --cipher-algo AES256 -o backup.sql.gpg 3<<<"$BACKUP_PASSPHRASE"
+      - name: Guardar
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup.sql.gpg
+          retention-days: 30
+          if-no-files-found: error

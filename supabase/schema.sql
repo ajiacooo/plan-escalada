@@ -78,3 +78,6 @@ where l.test_kg is not null;
 
 grant select on public.v_carga_semanal to authenticated;
 grant select on public.v_tests_dedos to authenticated;
+
+-- Sin sesión iniciada no hay acceso a nada (además de RLS). En un proyecto ya creado, basta correr estas líneas.
+revoke all on public.athletes, public.logs, public.v_carga_semanal, public.v_tests_dedos from anon;
