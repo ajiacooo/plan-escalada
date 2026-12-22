@@ -304,3 +304,31 @@ Problema: la movilidad solo aparecía en algunos perfiles. Causas en el código:
 - Movilidad nunca ocupa la víspera de roca con trabajo intenso (ya es suave) y no bloquea el descanso completo obligatorio: si la persona la añade manualmente en el único descanso, se permite con aviso "es suave; mantenla de 30-40 min".
 - **Novedades v4** (`VERSION_CAMBIOS` = 4): "Ahora todos pueden hacer movilidad: aparece en tu plan o dentro de una sesión, y puedes añadirla en cualquier día de descanso." Si el perfil tiene `quiereYoga` = falso, la tarjeta trae el botón **"Activar movilidad"** (pone `quiereYoga` = true y guarda).
 - En el formulario, la pregunta queda con "Sí" preseleccionado y el texto de ayuda "Recomendado para todos; con flexibilidad baja se programan 2 por semana".
+
+## 17. Fortalecimiento para todos, en gimnasio, casa o parque (añadido 22-dic a pedido de Angel)
+Problema análogo a la sección 16: `quierePesas` vale falso si falta y `pesasAcceso` por defecto "no", así que la mayoría no recibe día de fortalecimiento.
+
+### Perfil
+- `quierePesas` por defecto **sí** si falta (solo falso con "no" explícito). Texto: "¿Quieres sesiones de fortalecimiento? (recomendado: antagonistas y piernas, T4C)".
+- Reemplazar "acceso a pesas" por **"Dónde haces fortalecimiento normalmente"**: `gimnasio` (pesas y máquinas) / `casa_pesas` (mancuernas, kettlebell o bandas) / `casa_sin` (sin material) / `parque` (barras y paralelas: calistenia). Migración del campo antiguo: gimnasio→gimnasio, casa→casa_pesas, no→casa_sin. Guardar en `lugarFuerza` (en `data`); seguir escribiendo `pesasAcceso` equivalente para compatibilidad.
+
+### Elegir lugar por sesión
+- En cada sesión de fortalecimiento (y en el bloque "Piernas y potencia" de las sesiones de Fuerza) un selector de 4 botones **Gimnasio / Casa con pesas / Casa sin material / Parque**; por defecto el del perfil. Cambiarlo cambia la lista de ejercicios al instante y se recuerda para esa fecha (`lugares` {fecha: lugar} en `data`). También disponible al inicio de "Empezar sesión".
+
+### Ejercicios por lugar (estructura de la sección 15: series, reps, intensidad, descanso, cómo hacerlo, y además **variante más fácil / más difícil**)
+Dosis por fase (como la sección 6): base 3 × 8-12 RIR 2; fase de fuerza 3-4 × 3-5 RIR 2 (en calistenia: variante más difícil que permita 4-6 reps); resistencia/descarga 2-3 × 12-15. Descanso 90 s (fuerza 2-3 min). Siempre: tracción ligera si mañana escala duro.
+- **Gimnasio**: sentadilla con barra o goblet; peso muerto rumano; press banca o con mancuernas; press militar; remo con mancuerna; fondos; rotación externa con polea o banda; Y-T-W con mancuernas ligeras; core: hollow, rueda abdominal, elevaciones de piernas colgado.
+- **Casa con pesas**: sentadilla goblet; peso muerto rumano con mancuernas; sentadilla búlgara con mancuernas; flexiones (lastre en mochila si sobran reps); press de hombro con mancuernas; remo con mancuerna apoyado; rotación externa con banda; Y-T-W boca abajo con botellas o mancuernas ligeras; core: hollow, dead bug, plancha lateral.
+- **Casa sin material**: sentadilla búlgara con pie en silla; sentadilla con tempo 3-1-1; puente de glúteo a una pierna; zancadas atrás; flexiones (progresión: inclinadas → normales → diamante → pies elevados); pike push-up; fondos en silla firme; remo con toalla en puerta cerrada (comprobar que la puerta aguanta); rotación externa con toalla o banda; Y-T-W boca abajo sin peso; core: hollow, dead bug, plancha lateral; pantorrilla a una pierna en escalón.
+- **Parque (calistenia)**: dominadas o remo australiano en barra baja (ligero si mañana escala); fondos en paralelas; flexiones; sentadilla búlgara en banca; pistol asistida sujetándose a un poste; saltos a banca o cajón (potencia, 3-5 × 3-5); zancadas con salto; core: elevaciones de piernas colgado, L-sit en paralelas (progresión tuck → una pierna → completo); avanzado: tuck front lever 3-5 × 5-10 s.
+- Pie plano (si aplica): pie corto 3 × 30 s y elevaciones de talón, en todos los lugares.
+- **Progresión** (autorregulación, fuente 9): si llegas al tope del rango con RIR ≥ 2 en todas las series → la próxima vez sube carga (2,5 kg) o pasa a la variante más difícil; si no completas el mínimo → variante más fácil. En modo entrenar, los botones Fácil/Justo/Al fallo sugieren esto también para calistenia ("Próxima vez: variante más difícil").
+- **Restricciones por lesión** sobre estas listas: hombro → sin fondos, pike push-up ni dominadas lastradas (remo y rotadores sí); codo → sin dominadas ni fondos, remo ligero; muñeca → flexiones sobre puños o agarres neutros; rodilla → sin saltos, pistol ni zancadas con salto (puente y sentadilla parcial); tobillo → sin saltos; espalda baja → sin peso muerto (puente de glúteo y dead bug).
+
+### Que nunca falte
+- 1 sesión por semana (con el cierre de antagonistas en escalada suma las 2 de T4C). Si no hay día libre válido (no víspera de Fuerza/Roca, no día después de roca), añadir **"Fortalecimiento corto" (20-25 min)**: piernas + antagonistas + core, 2 series, al final de la sesión de escalada más ligera, con nota.
+- Botón **"Añadir fortalecimiento este día"** en días de descanso (aviso si es víspera de sesión dura o de roca, y no permitido el día después de una salida de ≥2 días), con "Quitar"; usa `extras` igual que la movilidad (`k:'pesas'`).
+- Semanas de exámenes: opcional "Fortalecimiento en casa 25 min" si el perfil lo quiere (no obligatorio).
+
+### Novedades v5
+- `VERSION_CAMBIOS` = 5: "Ahora todos tienen fortalecimiento y puedes hacerlo en gimnasio, en casa (con o sin pesas) o en el parque con calistenia; cada ejercicio trae su variante más fácil y más difícil." Botones **"Activar fortalecimiento"** (si `quierePesas` es falso) y **"Elegir dónde lo hago"** (lleva al perfil, al campo de lugar).
