@@ -6,6 +6,7 @@ Planificador de entrenamiento de escalada (boulder y deportiva) basado en eviden
 - `index.html`: la app completa (HTML, CSS y JS en un solo archivo, sin build).
 - `config.example.js`: plantilla de configuración. Se copia a `config.js` y se rellena (ver abajo).
 - `supabase/schema.sql`: tablas, seguridad (RLS) y vistas para analizar.
+- `tests/`: pruebas de la lógica (`bash tests/run.sh`, solo necesita Node). Se ejecutan en cada pull request.
 - `docs/diseno-app.md`: especificación de diseño (reglas de la app).
 - `docs/evidencia.md`: síntesis de la evidencia usada.
 
@@ -51,7 +52,7 @@ El modo activo se ve en la cabecera de la app.
 Vuelve al paso 3 y verifica que la dirección publicada coincide con **Site URL** y **Redirect URLs**.
 
 ### 6. Usar la app
-Abre la dirección publicada, pulsa **Crear cuenta** (correo y contraseña de al menos 6 caracteres) y luego **Entrar**. Si olvidas la contraseña, usa "¿Olvidaste tu contraseña?": llega un correo con un enlace que abre la app para escribir la nueva.
+Abre la dirección publicada, pulsa **Crear cuenta** (correo y contraseña de al menos 8 caracteres) y luego **Entrar**. Si olvidas la contraseña, usa "¿Olvidaste tu contraseña?": llega un correo con un enlace que abre la app para escribir la nueva.
 
 Si ya usabas la app en un navegador sin cuenta, al entrar aparece **Subir mis datos de este navegador**: copia tus perfiles y registros a la nube sin borrar los locales.
 
@@ -63,6 +64,23 @@ Si ya usabas la app en un navegador sin cuenta, al entrar aparece **Subir mis da
 
 ### Privacidad
 Los datos de **lesiones y dolor son información de salud, sensible**. Cada persona solo ve lo suyo desde la app, pero **quien administra el proyecto de Supabase ve todo** desde el panel. Avisa a quienes usen la app de quién administra el proyecto, no compartas el acceso al panel y usa los datos solo con su permiso.
+
+## Seguridad y copias
+
+### Ajustes en Supabase (una vez)
+1. **SQL Editor:** si creaste las tablas antes, corre la última línea de `supabase/schema.sql` (`revoke all ... from anon`).
+2. **Authentication > Providers > Email:** contraseña mínima de 8 caracteres y **Confirm email** activado.
+3. **Authentication > Rate Limits:** revisa los límites. La app también frena en el navegador tras 5 intentos fallidos, pero el límite que de verdad protege es el del servidor.
+4. Opcional, contra bots: crea un widget en Cloudflare Turnstile, pon la clave **de sitio** en `config.js` (`captchaSiteKey`) y la clave **secreta** en *Authentication > Attack Protection* de Supabase. Hazlo en los dos lados a la vez: si Supabase exige captcha y `config.js` no tiene la clave, nadie puede entrar.
+
+### HTTPS
+En GitHub Pages: *Settings > Pages > Enforce HTTPS* activado.
+
+### Copia de seguridad
+- **Cada persona:** pestaña *Copia de seguridad* (en el celular, dentro de *Más*) para descargar y restaurar sus datos.
+- **Toda la base, cada semana:** el workflow `.github/workflows/backup.yml`. En *Settings > Secrets and variables > Actions* crea `SUPABASE_DB_URL` (Supabase > *Connect* > cadena de conexión *Session pooler*) y `BACKUP_PASSPHRASE` (una frase larga; sin ella la copia no se puede abrir). Sin esos secretos el workflow solo deja un aviso. La copia queda 30 días en *Actions > (ejecución) > Artifacts*, cifrada.
+- Para abrirla: `gpg --decrypt backup.sql.gpg > backup.sql`.
+- Si el repositorio es público, cualquiera con cuenta de GitHub puede bajar el archivo cifrado: la frase debe ser larga y única.
 
 ## Actualizar la app
 1. Cambiar primero la regla en `docs/diseno-app.md`.

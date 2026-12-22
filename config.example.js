@@ -10,4 +10,8 @@
 //
 // Si dejas los valores vacíos (o no existe config.js), la app guarda los datos
 // solo en el navegador de cada persona.
-window.PLAN_CONFIG = { supabaseUrl: "", supabaseAnonKey: "" };
+//
+// Opcional, contra bots: clave de sitio de Cloudflare Turnstile (es pública).
+// Si la pones, activa también Turnstile en Supabase > Authentication > Attack Protection
+// (allí va la clave SECRETA de Turnstile; nunca en este archivo). Vacía = sin verificación.
+window.PLAN_CONFIG = { supabaseUrl: "", supabaseAnonKey: "", captchaSiteKey: "" };
