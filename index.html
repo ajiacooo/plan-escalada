@@ -1917,8 +1917,7 @@ function progBlock(a,id,inj,lvl){
   if(a.anios==null||a.anios<2)out.push('necesitas al menos 2 años escalando');
   ['codo','hombro'].forEach(k=>{if(z(k)||vu(k))out.push(k+' '+(z(k)?'restringido':'vulnerable'));});
   if(z('dedos'))out.push('dedos restringidos');
-  const n=a.metasNivel||{};
-  if(!a.peso||n.lastKg==null||n.lastReps==null||n.lastReps<3||n.lastKg<0.3*a.peso-1e-9)out.push('necesitas una dominada con lastre de al menos +30 % de tu peso × 3'+(a.peso?' (+'+fmtN(0.3*a.peso,1)+' kg)':''));
+  /* el +30 % del peso × 3 es el criterio para pasar de la etapa 2 a la 3, no para entrar (criterio del plan) */
  }else if(id==='pl'){
   if(z('rodilla'))out.push('rodilla restringida');
   if(z('tobillo'))out.push('tobillo restringido');

@@ -342,7 +342,7 @@ Opcional, por perfil. Fuente: T4C (ejercicios avanzados de fuerza límite: domin
   - Sentadilla a una pierna: nivel actual (búlgara sin peso / búlgara con peso / pistol a banca / pistol asistida / pistol completa / pistol con lastre).
   - Opcional: salto largo (cm), L-sit (s).
 - La app asigna la **etapa inicial** de cada progresión con esos datos y la guarda en `progresiones` {id: etapa} (en `data`). Botones "Subir etapa" / "Bajar etapa" manuales.
-- Elegibilidad por progresión (si no cumple, la casilla aparece deshabilitada con el motivo): tracción a un brazo → intermedio/avanzado, ≥2 años escalando, codo y hombro sin restricción ni vulnerabilidad, y dominada con lastre ≥ +30 % del peso corporal × 3; tren inferior unilateral, pie alto y talón → rodilla (y espalda baja para peso muerto) sin restricción; pliometría → rodilla y tobillo sin restricción (principiante solo etapa 1); compresión → sin restricción de espalda baja.
+- Elegibilidad por progresión (si no cumple, la casilla aparece deshabilitada con el motivo): tracción a un brazo → intermedio/avanzado, ≥2 años escalando, codo, hombro y dedos sin restricción ni vulnerabilidad (el lastre ≥ +30 % del peso corporal × 3 es el criterio para pasar a la etapa 3, no para entrar; corregido 22-dic); tren inferior unilateral, pie alto y talón → rodilla (y espalda baja para peso muerto) sin restricción; pliometría → rodilla y tobillo sin restricción (principiante solo etapa 1); compresión → sin restricción de espalda baja.
 
 ### Progresiones (cada etapa con series × reps/tiempo, descanso, cómo hacerlo, variantes por lugar y criterio para avanzar)
 **Tracción a un brazo (TR)** — descanso 3 min; máx 2 veces por semana; nunca la víspera de Fuerza o roca.
