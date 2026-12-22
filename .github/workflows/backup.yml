@@ -33,7 +33,7 @@ jobs:
                   --symmetric --cipher-algo AES256 -o backup.sql.gpg 3<<<"$BACKUP_PASSPHRASE"
       - name: Guardar
         if: steps.check.outputs.ok == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v5
         with:
           name: backup-${{ github.run_id }}
           path: backup.sql.gpg
