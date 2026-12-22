@@ -295,3 +295,12 @@ Mostrar en cada bloque de escalada, con su número concreto (T4C + criterio del 
 
 ### 15.5 Novedades v3
 - Subir `VERSION_CAMBIOS` a 3: "Cada ejercicio trae series, repeticiones y descanso; cada bloque dice cuántos pegues dar y qué hacer si no sale; nuevo modo Empezar sesión con casillas, descansos automáticos y registro al terminar." Botón → plan de hoy.
+
+## 16. Movilidad y flexibilidad disponible para todos (añadido 21-dic a pedido de Angel)
+Problema: la movilidad solo aparecía en algunos perfiles. Causas en el código: `quiereYoga` vale falso si el campo falta o es "no", y si la semana no tiene un día libre además del descanso obligatorio, la sesión no cabe ("No cabe el día de yoga…") y desaparece.
+- **Por defecto sí**: si el campo falta, `quiereYoga = true`. Solo es falso si la persona eligió "no" explícitamente.
+- **Siempre cabe algo**: si no hay día libre para la sesión de movilidad, en vez de quitarla, añadir al final de la sesión de escalada más ligera de la semana un bloque **"Movilidad corta" (20 min)** con los 5-6 ejercicios prioritarios de la rutina del grupo (series/tiempos de la sección 15). Con flexibilidad baja y 2 sesiones previstas, la segunda también pasa a bloque corto si no cabe. Nota en la semana: "Movilidad dentro de la sesión X porque no había día libre".
+- **Movilidad suave en día de descanso**: permitido (descanso activo). Botón **"Añadir movilidad este día"** en cualquier día de descanso del grid (y en la tarjeta Hoy si hoy es descanso); crea una sesión de movilidad ese día (guardada en `movimientos`/`extras` del perfil, `data` jsonb) que se puede quitar ("Quitar"). Cuenta en la adherencia solo si se hace. Funciona con "Empezar sesión".
+- Movilidad nunca ocupa la víspera de roca con trabajo intenso (ya es suave) y no bloquea el descanso completo obligatorio: si la persona la añade manualmente en el único descanso, se permite con aviso "es suave; mantenla de 30-40 min".
+- **Novedades v4** (`VERSION_CAMBIOS` = 4): "Ahora todos pueden hacer movilidad: aparece en tu plan o dentro de una sesión, y puedes añadirla en cualquier día de descanso." Si el perfil tiene `quiereYoga` = falso, la tarjeta trae el botón **"Activar movilidad"** (pone `quiereYoga` = true y guarda).
+- En el formulario, la pregunta queda con "Sí" preseleccionado y el texto de ayuda "Recomendado para todos; con flexibilidad baja se programan 2 por semana".
