@@ -377,3 +377,60 @@ Opcional, por perfil. Fuente: T4C (ejercicios avanzados de fuerza límite: domin
 
 ### Novedades v6
 - `VERSION_CAMBIOS` = 6: "Nuevo (opcional): Metas de fuerza transferibles, con progresiones por etapas hacia la dominada a un brazo, la pistol, el pie alto, el gancho de talón, la pliometría y la compresión de cadera." Botón "Configurar mis metas" (→ perfil); a quien no cumpla los criterios de tracción, mostrar el motivo.
+
+## 19. Modo sin muro y metas personales para todos (añadido 22-dic a pedido de Angel)
+Aplica a perfiles nuevos y existentes. Umbrales sin fuente en evidencia.md = **criterio del plan** (marcar así). Base de evidencia: Hörst (la resistencia se pierde tras 7-10 días sin escalar; la fuerza se mantiene mejor), fuente 6 (cargas bajas en hangboard seguras, 60 % tras inactividad), fuente 9 (autorregulación), fuentes 1-3 (dedos = predictor principal). Principio general de mantenimiento (criterio del plan): conservar la **intensidad**, bajar el **volumen** a ~1/2 y la frecuencia a 2-3 sesiones/semana.
+
+### 19.1 Periodos sin muro
+- En el perfil, en la lista "Paradas" (sección 12) se añade el tipo de parada: `tipo: 'parada'` (por defecto, comportamiento actual) o `tipo: 'sinmuro'` = "Sin muro: sigo entrenando". Los registros existentes sin `tipo` cuentan como `'parada'`.
+- Campos extra del periodo sin muro: equipo disponible (casillas: tabla colgante portátil, bloque de levantamiento / no-hang con peso, barra de dominadas, pesas o mochila con peso, banda elástica, nada) y lugar (casa / parque / ambos); "¿podré ir a roca?" (sí/no; si sí, el patrón de roca se mantiene en ese periodo).
+- El aviso de ≥7 días bloqueados (sección 14.4) y el banner "¿Paraste?" ofrecen las dos opciones: "Parada" o "Sin muro".
+- Las semanas sin muro se muestran con color propio (Técnica con trama punteada o similar, distinto de Parada y Reentrada), rótulo "Sin muro", y **no avanzan** la posición en el ciclo (igual que paradas).
+
+### 19.2 Sesiones sin muro (sustituyen a las sesiones de escalada de esos días; mismos días del perfil, máximo 3 por semana; mantener 48 h entre SM-A y otra sesión dura)
+Cada ejercicio con la estructura de la sección 15 (series × reps/tiempo, intensidad, descanso, cómo hacerlo, variante fácil/difícil) y variantes por equipo. Orden de la sección 14.1 (prevención y calentamiento primero).
+- **SM-A Dedos y tracción** (1-2 por semana): 
+  - Con tabla: colgadas máximas 10 s, 5 × (descanso 3 min) a ~80-90 % de la carga habitual (si no hay test reciente, regleta 20 mm con la carga del último test −10 %); principiante: Abrahangs/colgadas 10 s al 40-60 % (fuente 6).
+  - Con bloque no-hang: levantamientos 10 s por mano, 5 × por mano, carga del último test de un brazo o empezar ~40 % del peso corporal por mano y autorregular (Fácil/Justo/Al fallo).
+  - Sin nada: colgadas en barra con agarre en toalla o en la parte plana de la barra 3-5 × 10 s; pinzas con un libro o garrafa (2-4 × 20 s por mano); rollos de dedos con mochila 3 × 15 (salud de flexores). Nota: "Sin tabla no se mantiene del todo la fuerza de dedos; compra o improvisa una tabla si el periodo pasa de 3 semanas" (criterio del plan).
+  - Tracción: la etapa de sección 18 si tiene metas de fuerza; si no, dominadas 3-4 × 3-6 (lastre con mochila si hace más de 8) y bloqueos 3 × 5 s a 90°.
+  - Antagonistas: flexiones 3 × 10-15, rotadores con banda 2 × 15.
+- **SM-B Capacidad y resistencia** (1 por semana; omitir en fase de fuerza si solo hay 2 sesiones): con tabla repetidores 7 s / 3 s × 6 al 50-60 %, 3-5 series, 3 min; sin tabla circuitos en barra (colgadas 20-30 s + dominadas lentas + elevaciones de rodillas) 3-4 vueltas; core 10 min (sección 17).
+- **SM-C Piernas, potencia y movimiento** (1 por semana): pliometría y una pierna (sección 18, o la versión genérica de la sección 17), compresión de cadera y **trabajo de movimiento sin muro**: 
+  - Pies precisos: subir escaleras o un bordillo apoyando solo la punta, sin ruido, 3 × 1 min.
+  - Equilibrio: sobre una pierna en bordillo o slackline, ojos abiertos y luego cerrados, 3 × 30 s por pierna.
+  - Cadera a la pared: de pie, girar cadera hacia una pared simulando drop knee y gancho de punta en el suelo (pica sentado), 2 × 8 por lado.
+  - Visualización: repasar mentalmente un proyecto o vía, movimiento a movimiento, 5-10 min (criterio del plan).
+  - Si hay parque con estructuras: travesía baja en barras o muros de piedra solo si es seguro y a baja altura.
+- Movilidad (sección 16) disponible igual que siempre; recomendarla 1-2 veces por semana en sin muro.
+- Si "¿podré ir a roca?" = sí: los días de roca se mantienen y SM-A no puede ir la víspera.
+
+### 19.3 Regreso al muro (después de un periodo sin muro, según duración)
+- <14 días: seguir donde iba, con la primera semana de escalada al ~70 % del volumen de bloques/vías (intensidad normal).
+- 14-27 días: 1 semana de Reentrada (sección 12) y retomar la fase donde quedó.
+- ≥28 días: 2 semanas de Reentrada y retomar la fase donde quedó (no reiniciar desde base, porque mantuvo fuerza), salvo que no tuviera tabla ni bloque: entonces aplicar la regla de paradas ≥28 días.
+- Mostrar el motivo ("Vuelves de 3 semanas sin muro: …").
+
+### 19.4 Metas personales para todos ("Mis metas", ruta `#metas`, también accesible desde perfil y diagnóstico)
+Una pantalla con tres secciones; todas opcionales y por perfil, guardadas en `data`:
+1. **Grado objetivo** (`metaGrado`): boulder (V) y/o roca (5.x), fecha objetivo opcional.
+   - La app compara con el grado actual (última revisión) y muestra cuántos grados faltan y una estimación orientativa (criterio del plan: principiante ~1 grado cada 2-3 meses, intermedio cada 4-6, avanzado cada 6-12; si la fecha exige más, aviso "Meta ambiciosa: considera mover la fecha"). 
+   - **Pirámide** (pirámide de encadenes, criterio de uso común en el libro de Hörst/T4C; marcar "criterio del plan" si no está en evidencia.md): para el grado objetivo G → 1 × G, 2 × G−1, 4 × G−2, 8 × G−3 (boulder: misma idea con V). Casillas que se llenan con encadenes. Registrar encadene: botón "Encadené" en la pirámide (grado, nombre opcional de bloque/vía, fecha, estilo: a vista / flash / trabajado) → guarda en `encadenes` (lista en `data`). También desde el registro de sesiones de roca/boulder.
+   - Si la base de la pirámide está incompleta, el plan sugiere en las sesiones de volumen/técnica "Prioriza encadenar G−2/G−3" y en roca "proyectos sugeridos: G−1".
+   - Al cumplir la pirámide: "Listo para proyectar G".
+2. **Metas de fuerza** (sección 18, se mueve aquí; el perfil enlaza a esta sección; mantener las mismas claves).
+3. **Movimientos de escalada** (`metasMov`: lista de ids, máximo 2 activas; `movEtapas` {id: etapa}). Catálogo:
+   - Dinámico / lanzamiento, gancho de talón, gancho de punta, drop knee y bicicleta, mantle (salir a placa), regletas, romos, pinzas, desplome, placa (pies y equilibrio), lectura y a vista (on-sight), chapar y cair (miedo a caer, solo roca/vías).
+   - Cada movimiento con 3 etapas y criterio (criterio del plan):
+     1. Aprender: 3-5 bloques **2 grados por debajo** del máximo que obliguen el movimiento, 3 intentos máx por bloque, foco en la técnica (indicar las 2-3 claves técnicas del movimiento) → avanzar con 5 encadenes del movimiento registrados.
+     2. Consolidar: 3-4 bloques **1 grado por debajo**, 4 intentos → avanzar con 5 encadenes.
+     3. Aplicar: 1-2 bloques/vías al grado máximo o proyecto que lo exijan, en sesiones de fuerza o roca → meta cumplida (botón "Cumplida" → elegir otra).
+   - Caída (chapar y caer): progresión de caídas controladas con compañero (top-rope → caída corta con chapa a la cintura → caída con chapa a los pies), 3-5 caídas por sesión, solo en roca/vías y con asegurador experimentado.
+   - Dónde: los movimientos elegidos se insertan en el bloque de técnica/dinámicos de la sección 13 (después del calentamiento, 15-20 min) de 1-2 sesiones por semana, sin sumar tiempo total (sustituyen parte del volumen genérico). En modo entrenar, botón "Lo encadené" por bloque suma al contador. Fase sin muro: solo visualización y drills sin muro.
+   - Sugerencia automática: si la autoevaluación (sección 13) marca un estilo como débil, proponer ese movimiento al abrir "Mis metas".
+- Diagnóstico: tarjeta "Mis metas" con el resumen (grado y pirámide, etapas de fuerza, movimientos activos y siguiente criterio); nota fija: "La fuerza de dedos sigue siendo la prioridad".
+
+### 19.5 Novedades v7 y datos
+- `VERSION_CAMBIOS` = 7: "Nuevo: Modo sin muro para vacaciones (registra un periodo 'Sin muro' en Paradas y el plan cambia a sesiones en casa o parque, con regreso gradual)" con botón → perfil (paradas); "Nuevo: Mis metas (grado objetivo con pirámide, metas de fuerza y movimientos de escalada)" con botón → `#metas`.
+- Todo en `data` jsonb; no cambiar schema, claves existentes ni mapeo. Perfiles sin estos campos: plan idéntico al anterior (comprobar con un test).
+- CSV: añadir columnas al final, opcionales: `meta_grado_boulder`, `meta_grado_roca`, `encadenes_total`. No cambiar las existentes.
