@@ -332,3 +332,48 @@ Dosis por fase (como la sección 6): base 3 × 8-12 RIR 2; fase de fuerza 3-4 ×
 
 ### Novedades v5
 - `VERSION_CAMBIOS` = 5: "Ahora todos tienen fortalecimiento y puedes hacerlo en gimnasio, en casa (con o sin pesas) o en el parque con calistenia; cada ejercicio trae su variante más fácil y más difícil." Botones **"Activar fortalecimiento"** (si `quierePesas` es falso) y **"Elegir dónde lo hago"** (lleva al perfil, al campo de lugar).
+
+## 18. Metas de fuerza transferibles: progresiones por etapas (añadido 22-dic a pedido de Angel)
+Opcional, por perfil. Fuente: T4C (ejercicios avanzados de fuerza límite: dominadas a un brazo, bloqueos a un brazo, "steep wall lock-offs", Frenchies), fuente 1/2/3 (la fuerza de dedos es el predictor principal; la tracción complementa), fuente 9 (autorregulación). Umbrales de entrada/avance = **criterio del plan** (marcar así).
+
+### Perfil: "Mis metas de fuerza"
+- Interruptor `metasFuerza` (por defecto no). Al activarlo, elegir progresiones (casillas) y anotar el nivel actual:
+  - Dominadas estrictas máximas (reps); dominada con lastre: mejor serie reciente (kg × reps); bloqueo a un brazo arriba (s, opcional).
+  - Sentadilla a una pierna: nivel actual (búlgara sin peso / búlgara con peso / pistol a banca / pistol asistida / pistol completa / pistol con lastre).
+  - Opcional: salto largo (cm), L-sit (s).
+- La app asigna la **etapa inicial** de cada progresión con esos datos y la guarda en `progresiones` {id: etapa} (en `data`). Botones "Subir etapa" / "Bajar etapa" manuales.
+- Elegibilidad por progresión (si no cumple, la casilla aparece deshabilitada con el motivo): tracción a un brazo → intermedio/avanzado, ≥2 años escalando, codo y hombro sin restricción ni vulnerabilidad, y dominada con lastre ≥ +30 % del peso corporal × 3; tren inferior unilateral, pie alto y talón → rodilla (y espalda baja para peso muerto) sin restricción; pliometría → rodilla y tobillo sin restricción (principiante solo etapa 1); compresión → sin restricción de espalda baja.
+
+### Progresiones (cada etapa con series × reps/tiempo, descanso, cómo hacerlo, variantes por lugar y criterio para avanzar)
+**Tracción a un brazo (TR)** — descanso 3 min; máx 2 veces por semana; nunca la víspera de Fuerza o roca.
+1. Dominadas estrictas 3 × máx-2 → avanzar con 3 × 8.
+2. Dominadas con lastre 4-5 × 3-5 (RIR 2) → avanzar con 3 × 3 a +30 % del peso corporal.
+3. Bloqueos a un brazo 3-5 × 5-10 s por brazo a 90°, luego 120°, luego arriba (asistir con la otra mano en una toalla si hace falta) → avanzar con 3 × 10 s arriba sin asistencia.
+4. Excéntricas a un brazo 3-4 × 2-3 por brazo, bajada de 3-5 s → avanzar con bajada controlada de 5 s completa.
+5. Archer / typewriter 3-4 × 3-5 por lado → avanzar con 3 × 5 limpias.
+6. Dominada a un brazo asistida (toalla o banda; la mano de ayuda cada vez más abajo) 4-5 × 1-3 → avanzar con 3 × 1 con ayuda mínima.
+7. Dominada a un brazo 3-5 × 1-2 por brazo.
+- En muro (si hay desplome): "bloqueos en muro desplomado" (toques) 2-5 × 6-12 y Frenchies 2-3 series, como alternativa en etapas 2-4.
+- Parque: barra; casa: barra de puerta (comprobar anclaje) o toalla; gimnasio: barra + cinturón de lastre.
+- Regla de dolor: dolor en codo (cara interna o externa) u hombro → bajar una etapa y avisar; si persiste, quitar la progresión y marcar zona vulnerable.
+
+**Una pierna (UP)** — descanso 2 min.
+1. Búlgara sin peso 3 × 8-12 → 2. Búlgara con peso 3 × 5-8 (mancuernas o mochila) → 3. Pistol a banca/cajón 3 × 5 por pierna → 4. Pistol asistida (poste o TRX) 3 × 3-5 → 5. Pistol completa 3 × 3-5 → 6. Pistol con lastre 3 × 3-5. Avanzar con el tope de reps en todas las series y buena técnica (rodilla alineada).
+
+**Pie alto (PA)** — step-up sin impulso de la pierna de abajo, 3 × 6-8 por pierna: 1. cajón a la altura de la rodilla → 2. por encima de la rodilla → 3. por encima con carga. Transferencia: subir con un pie alto y cargar el peso sobre él.
+
+**Talón y cadena posterior (TC)** — 1. Puente de glúteo a una pierna 3 × 10-12 → 2. Peso muerto rumano a una pierna 3 × 8 (sin peso, luego con peso) → 3. Curl nórdico excéntrico asistido (banda o manos) 3 × 3-5 → 4. Curl nórdico excéntrico completo 3 × 3-5. Casa/parque: curl con deslizador o toalla. Transferencia: ganchos de talón.
+
+**Pliometría (PL)** — siempre al inicio del fortalecimiento, fresco; máximo 40 contactos por sesión; descanso 90-120 s. 1. Saltos a cajón bajo 3-5 × 3 → 2. Salto largo 3 × 3 + saltos laterales 3 × 4 por lado → 3. Saltos con cambio de dirección y "correr y saltar" a una marca 3 × 3 → 4. Saltos de profundidad bajos 3 × 3 (solo avanzado). Pogo (saltos de tobillo) 2 × 15 como calentamiento.
+
+**Compresión de cadera (CC)** — 1. Elevaciones de rodillas colgado 3 × 10-15 → 2. Elevaciones de piernas rectas 3 × 6-10 → 3. Pies a la barra 3 × 5-8; en paralelo: L-sit (encogido → una pierna → completo) 3 × 10-20 s y elevaciones en pica sentado 3 × 8-10. Transferencia: mantener la cadera pegada en desplomes y ganchos de punta.
+
+### Dónde aparecen
+- Con `metasFuerza` activo, la sesión de fortalecimiento sustituye sus ejercicios genéricos equivalentes por: pliometría (si elegida) al inicio → 1 progresión de tracción → 1-2 de tren inferior → compresión, y mantiene antagonistas (empuje y rotadores) y core. Duración total ≤ 60 min; si se pasa, rotar las de tren inferior entre semanas.
+- La sesión de Fuerza "Dedos y tracción" usa la etapa de TR en lugar de las dominadas lastradas genéricas (cuenta para el máximo de 2 por semana). "Piernas y potencia" usa UP/PA/TC/PL en lugar de las genéricas.
+- Fase de resistencia, descarga y reentrada: progresiones en **mantenimiento** (misma etapa, mitad de series). Exámenes: opcional en casa.
+- Modo entrenar: tras cada progresión, si marcas "Fácil" en todas las series dos sesiones seguidas y cumples el criterio de avance → aviso "Listo para la etapa X" con botón "Subir etapa"; "Al fallo" dos veces seguidas → sugerir "Bajar etapa".
+- Diagnóstico: tarjeta "Metas de fuerza" con la etapa actual de cada progresión y su siguiente objetivo; nota fija: "La fuerza de dedos sigue siendo la prioridad; estas metas complementan (fuentes 1-3)".
+
+### Novedades v6
+- `VERSION_CAMBIOS` = 6: "Nuevo (opcional): Metas de fuerza transferibles, con progresiones por etapas hacia la dominada a un brazo, la pistol, el pie alto, el gancho de talón, la pliometría y la compresión de cadera." Botón "Configurar mis metas" (→ perfil); a quien no cumpla los criterios de tracción, mostrar el motivo.
