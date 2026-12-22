@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plan de escalada</title>
-<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal continuo (los ciclos se repiten, numerados como «Ciclo N · semana k», con calendario de 16 semanas y navegación ilimitada), revisiones de ciclo con test de dedos y grados que ajustan el siguiente ciclo, paradas por lesión, enfermedad, viaje o trabajo con semanas de reentrada, sesiones detalladas y un registro de carga por esfuerzo percibido. Salidas a roca de uno o varios días seguidos (p. ej. sábado y domingo, viernes a domingo o puentes) y salidas planificadas con fechas y lugar, con la semana de gimnasio adaptada. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV. Incluye potencia, dinámicos, coordinación y piernas (programa ajustado del grupo, T4C + UNAL): sesiones de fuerza que alternan dedos y tracción con piernas y potencia, bloque de dinámicos y coordinación según el estilo de boulder (competencia, roca clásica o ambos), core para principiantes, sesión de movilidad y flexibilidad, autoevaluación del libro Training for Climbing y batería de tests completos (kg o lb) con aviso de asimetría. Cada sesión empieza por la seguridad y la prevención; el test de dedos se hace una vez por ciclo en su pestaña Tests con protocolo paso a paso (test de tiempo para principiantes) e historial; cronómetros para hasta 4 personas en un celular (7/53, Abrahangs, repeaters, 4x4, bloques de competencia); y días que no puedes entrenar, con reprogramación de la semana según la carga, mover sesiones y deshacer. Cada ejercicio trae series, repeticiones o tiempo, intensidad, descanso y cómo hacerlo según el nivel, con reglas de cuántos pegues dar. Modo «Empezar sesión» para entrenar paso a paso con casillas, descansos automáticos, contador de pegues, proyectos pendientes, sugerencia de carga y registro al terminar; sesiones hechas o pendientes y adherencia. Fortalecimiento para todos, en gimnasio, casa con pesas, casa sin material o parque (calistenia), con el lugar elegible en cada sesión, variante más fácil y más difícil por ejercicio, restricciones por lesión, bloque corto si no hay día libre y días añadidos a mano.">
+<meta name="claude:search" content="Planificador de entrenamiento de escalada con perfiles de deportistas. Genera un plan semanal continuo (los ciclos se repiten, numerados como «Ciclo N · semana k», con calendario de 16 semanas y navegación ilimitada), revisiones de ciclo con test de dedos y grados que ajustan el siguiente ciclo, paradas por lesión, enfermedad, viaje o trabajo con semanas de reentrada, sesiones detalladas y un registro de carga por esfuerzo percibido. Salidas a roca de uno o varios días seguidos (p. ej. sábado y domingo, viernes a domingo o puentes) y salidas planificadas con fechas y lugar, con la semana de gimnasio adaptada. Incluye módulo de lesiones: lesiones actuales y anteriores por zona, prevención (prehab), restricciones, semáforo de riesgo y registro de dolor. Guarda los datos en tu cuenta (Supabase) con correo y contraseña, en Claude o en el navegador, y exporta perfiles y registros a CSV. Incluye potencia, dinámicos, coordinación y piernas (programa ajustado del grupo, T4C + UNAL): sesiones de fuerza que alternan dedos y tracción con piernas y potencia, bloque de dinámicos y coordinación según el estilo de boulder (competencia, roca clásica o ambos), core para principiantes, sesión de movilidad y flexibilidad, autoevaluación del libro Training for Climbing y batería de tests completos (kg o lb) con aviso de asimetría. Cada sesión empieza por la seguridad y la prevención; el test de dedos se hace una vez por ciclo en su pestaña Tests con protocolo paso a paso (test de tiempo para principiantes) e historial; cronómetros para hasta 4 personas en un celular (7/53, Abrahangs, repeaters, 4x4, bloques de competencia); y días que no puedes entrenar, con reprogramación de la semana según la carga, mover sesiones y deshacer. Cada ejercicio trae series, repeticiones o tiempo, intensidad, descanso y cómo hacerlo según el nivel, con reglas de cuántos pegues dar. Modo «Empezar sesión» para entrenar paso a paso con casillas, descansos automáticos, contador de pegues, proyectos pendientes, sugerencia de carga y registro al terminar; sesiones hechas o pendientes y adherencia. Fortalecimiento para todos, en gimnasio, casa con pesas, casa sin material o parque (calistenia), con el lugar elegible en cada sesión, variante más fácil y más difícil por ejercicio, restricciones por lesión, bloque corto si no hay día libre y días añadidos a mano. Metas de fuerza transferibles opcionales: progresiones por etapas hacia la dominada a un brazo, la pistol, el pie alto, el gancho de talón, la pliometría y la compresión de cadera, con criterios de elegibilidad, avance y regla de dolor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -205,6 +205,13 @@ body:has(.train) #toast{top:8px;bottom:auto}
 .restbar .actions{margin-top:4px}
 .restbar .actions .btn{flex:1 1 0;background:var(--card);color:var(--fg)}
 .restbar .actions .btn.primary{background:var(--yellow);color:#14161a}
+.metas h4{margin:12px 0 2px;font-size:16px}
+.metas .actions{margin-top:6px}
+.meta .btn{width:100%;margin-top:8px;padding:6px 10px;line-height:1.25}
+.btn.crit[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--fg)}
+.progs label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;font-weight:600;cursor:pointer}
+.progs input{width:24px;height:24px;min-height:0;flex:0 0 auto;padding:0}
+.progs small{display:block;font-weight:400}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -346,7 +353,7 @@ function normRocaDias(r){
  if(r.diaRoca!=null&&r.diaRoca!==''&&Number.isInteger(o)&&o>=0&&o<=6)return[o];
  return[5];
 }
-const VERSION_CAMBIOS=5;   /* 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16); 5 = fortalecimiento para todos (17) */
+const VERSION_CAMBIOS=6;   /* 6 = metas de fuerza (18); 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16); 5 = fortalecimiento para todos (17) */
 /* sección 17: dónde se hace el fortalecimiento. pesasAcceso se sigue escribiendo (equivalente) por compatibilidad */
 const LUGARES=[['gimnasio','Gimnasio'],['casa_pesas','Casa con pesas'],['casa_sin','Casa sin material'],['parque','Parque']];
 const LUGAR_IDS=LUGARES.map(x=>x[0]);
@@ -395,6 +402,27 @@ function normExtras(v){
  });
  return out.slice(-200);
 }
+/* sección 18: metas de fuerza transferibles. Ids de progresión, niveles de pierna y lectura del perfil (todo va en `data`) */
+const PROG_IDS=['tr','up','pa','tc','pl','cc'];
+const PIERNA=[['bsp','Búlgara sin peso'],['bcp','Búlgara con peso'],['pbanca','Pistol a banca'],['pasist','Pistol asistida'],['pcompleta','Pistol completa'],['plastre','Pistol con lastre']];
+const METAS_NUM=['lastKg','lastReps','bloqueo','salto','lsit'];
+function normMetas(v){return Array.isArray(v)?PROG_IDS.filter(id=>v.indexOf(id)>=0):[];}
+function normMetasNivel(v){
+ const o=v&&typeof v==='object'?v:{},out={};
+ METAS_NUM.forEach(k=>{out[k]=numOrNull(o[k]);});
+ out.pierna=oneOf(o.pierna,PIERNA.map(x=>x[0]),'');
+ return out;
+}
+function normEtapas(v){
+ const out={};
+ if(v&&typeof v==='object')PROG_IDS.forEach(id=>{const n=Math.round(Number(v[id]));if(n>=1&&n<=7)out[id]=n;});
+ return out;
+}
+function normDesde(v){
+ const out={};
+ if(v&&typeof v==='object')PROG_IDS.forEach(id=>{if(pd(v[id]))out[id]=v[id];});
+ return out;
+}
 function normAthlete(r){
  r=r&&typeof r==='object'?r:{};
  const dias=Array.isArray(r.dias)?r.dias.map(Number).filter(n=>n>=0&&n<=6):[];
@@ -433,7 +461,8 @@ function normAthlete(r){
   nuevoVisto:tb(r.nuevoVisto),
   proyectos:normProyectos(r.proyectos),omitidas:normFechas(r.omitidas),
   bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),extras:normExtras(r.extras),
-  cambiosVistos:numOrNull(r.cambiosVistos)!=null?numOrNull(r.cambiosVistos):(tb(r.nuevoVisto)?1:0)
+  cambiosVistos:numOrNull(r.cambiosVistos)!=null?numOrNull(r.cambiosVistos):(tb(r.nuevoVisto)?1:0),
+  metasFuerza:tb(r.metasFuerza),metas:normMetas(r.metas),metasNivel:normMetasNivel(r.metasNivel),progresiones:normEtapas(r.progresiones),progDesde:normDesde(r.progDesde),metasAviso:String(r.metasAviso||'').slice(0,300)
  };
 }
 function athleteToForm(a){
@@ -443,6 +472,7 @@ function athleteToForm(a){
   test:a.test==null?'':String(a.test),dominadas:a.dominadas==null?'':String(a.dominadas),lesAct:Object.assign({},a.lesAct),lesPrev:Object.assign({},a.lesPrev),lesDetalle:a.lesDetalle,dolorDedos:a.dolorDedos,chasquido:a.chasquido?'si':'no',
   hang:a.hang?'si':'no',lugarFuerza:a.lugarFuerza,quierePesas:a.quierePesas?'si':'no',quiereYoga:a.quiereYoga?'si':'no',
   piePlano:a.piePlano?'si':'no',subePeso:a.subePeso?'si':'no',notas:a.notas,
+  metasFuerza:a.metasFuerza?'si':'no',metas:a.metas.slice(),metasNivel:METAS_NUM.concat(['pierna']).reduce((o,k)=>{o[k]=a.metasNivel[k]==null?'':String(a.metasNivel[k]);return o;},{}),
   bloqueos:a.bloqueos.map(x=>Object.assign({},x)),estilo:a.estilo,dinamicos:a.dinamicos,horst:{mental:a.horst.mental==null?'':String(a.horst.mental),tecnica:a.horst.tecnica==null?'':String(a.horst.tecnica),fisica:a.horst.fisica==null?'':String(a.horst.fisica)}};
 }
 function normLog(r){
@@ -1288,6 +1318,7 @@ function generatePlan(a,n,spike,opts){
   }
  }
  weeks.forEach((wk,j)=>{if(wk.type!=='parada'){placeStrength(wk,a,pend[j].spec.pesas,weeks[j+1]);placeMobility(wk,a,pend[j].spec.yoga);}});
+ if(a.metasFuerza)weeks.forEach((wk,j)=>{if(wk.type!=='parada')placeTraction(wk,a,weeks[j+1],pend[j].spec.rd[8]);});
  const out=weeks.slice(from-s0,from-s0+n);
  return{lvl:out[0].lvl,meso:out[0].meso,weeks:out,start:start,from:from,inj:out[0].inj,warns:runsAviso?[runsAviso]:[]};
 }
@@ -1303,7 +1334,7 @@ function normEjec(v){
  const n=x=>Math.max(0,Math.round(numOrNull(x)||0)),t=(x,m)=>String(x==null?'':x).slice(0,m);
  const arr=(x,m)=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object').slice(0,m):[];
  return{sesion:t(v.sesion,120),plan:pd(v.plan)?v.plan:'',durReal:n(v.durReal),seriesHechas:n(v.seriesHechas),seriesPlan:n(v.seriesPlan),bloquesEnc:n(v.bloquesEnc),bloquesPlan:n(v.bloquesPlan),
-  ej:arr(v.ej,80).map(e=>({id:t(e.id,80),n:t(e.n,120),plan:n(e.plan),sets:arr(e.sets,30).map(s=>({i:n(s.i),kg:numOrNull(s.kg),val:oneOf(s.val,VALS.map(x=>x[0]),'')}))})),
+  ej:arr(v.ej,80).map(e=>({id:t(e.id,80),n:t(e.n,120),plan:n(e.plan),sets:arr(e.sets,30).map(s=>({i:n(s.i),kg:numOrNull(s.kg),val:oneOf(s.val,VALS.map(x=>x[0]),'')})),...(e.crit?{crit:true}:{}),...(e.mant?{mant:true}:{})})),
   bloques:arr(v.bloques,120).map(b=>({id:t(b.id,80),n:t(b.n,120),j:n(b.j),tries:n(b.tries),sent:!!b.sent,left:!!b.left,proj:!!b.proj,nombre:t(b.nombre,80)}))};
 }
 /* última vez que se hizo un ejercicio con carga o valoración */
@@ -1383,7 +1414,7 @@ function trainSummary(t){
    const d=t.done[it.k]||{},sets=[];
    for(let j=0;j<x.series;j++)if(d[j]&&d[j].done)sets.push({i:j+1,kg:numOrNull(d[j].kg),val:d[j].val||''});
    sp+=x.opcional?sets.length:x.series;sh+=sets.length;
-   if(sets.length)ej.push({id:x.id,n:x.nombre,plan:x.series,sets:sets});
+   if(sets.length)ej.push({id:x.id,n:x.nombre,plan:x.series,sets:sets,...(t.crit&&t.crit[it.k]?{crit:true}:{}),...(x.mant?{mant:true}:{})});
   }
  });
  return{seriesHechas:sh,seriesPlan:sp,bloquesEnc:be,bloquesPlan:bp,ej:ej,bloques:bloques};
@@ -1428,7 +1459,8 @@ const NOVEDADES=[
   {x:'La pestaña Registro ahora es solo de sesiones; tus tests anteriores están en el historial de Tests.'}]},
  {v:3,t:'Dosis completas y modo «Empezar sesión»',items:[{x:'Cada ejercicio trae series, repeticiones y descanso; cada bloque dice cuántos pegues dar y qué hacer si no sale; nuevo modo Empezar sesión con casillas, descansos automáticos y registro al terminar.',go:'plan',b:'Ver el plan de hoy'}]},
  {v:4,t:'Movilidad para todos',items:[{x:'Ahora todos pueden hacer movilidad: aparece en tu plan o dentro de una sesión, y puedes añadirla en cualquier día de descanso.',mov:true}]},
- {v:5,t:'Fortalecimiento para todos',items:[{x:'Ahora todos tienen fortalecimiento y puedes hacerlo en gimnasio, en casa (con o sin pesas) o en el parque con calistenia; cada ejercicio trae su variante más fácil y más difícil.',fort:true}]}
+ {v:5,t:'Fortalecimiento para todos',items:[{x:'Ahora todos tienen fortalecimiento y puedes hacerlo en gimnasio, en casa (con o sin pesas) o en el parque con calistenia; cada ejercicio trae su variante más fácil y más difícil.',fort:true}]},
+ {v:6,t:'Metas de fuerza transferibles',items:[{x:'Nuevo (opcional): Metas de fuerza transferibles, con progresiones por etapas hacia la dominada a un brazo, la pistol, el pie alto, el gancho de talón, la pliometría y la compresión de cadera.',metas:true}]}
 ];
 function pendingNews(a){return NOVEDADES.filter(n=>n.v>(a.cambiosVistos||0));}
 function bloqueoLargo(x){const i=pd(x&&x.ini),f=pd(x&&x.fin);return!!(i&&f&&daysBetween(i,f)>=6);}   /* 7 días o más: sugerir Parada */
@@ -1540,7 +1572,7 @@ const SRC=[
 function slug(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);}
 function X(nombre,series,o){
  const x={id:o.id||slug(nombre),nombre:nombre,series:series,reps:o.reps==null?'':String(o.reps),seg:o.seg||0,intensidad:o.int||'',descanso:o.d||0,como:o.como||''};
- ['load','kgRef','crono','bloque','opcional','pre','proyId','facil','dificil','cali'].forEach(k=>{if(o[k]!=null&&o[k]!==false)x[k]=o[k];});
+ ['load','kgRef','crono','bloque','opcional','pre','proyId','facil','dificil','cali','prog','mant'].forEach(k=>{if(o[k]!=null&&o[k]!==false)x[k]=o[k];});
  return x;
 }
 /* concreción por nivel: principiante = extremo bajo, intermedio = medio, avanzado = alto */
@@ -1784,6 +1816,7 @@ function fuerzaSec(a,lvl,wk,lugar,o){
  }
  if(G&&bk)core.push(dead());
  let ej=short?[squat[0],hinge[0]||squat[1],push[0],shoulder[0],shoulder[1]||push[1],core[0]].filter(Boolean):squat.concat(hinge,jumps,push,pull,shoulder,core);
+ const nBase=ej.length;
  if(!short&&lvl==='principiante'&&!a.piePlano)ej.push(X('Pantorrillas (elevaciones de talón)',3,{reps:lv(lvl,15,20),int:'RIR 2',d:45,cali:true,facil:'Con las dos piernas y apoyo.',dificil:'A una pierna.',como:'Sube del todo y baja lento ('+GRUPO+').'}),X('Pie corto',3,{seg:30,int:'suave',d:30,facil:'Sentado.',dificil:'A una pierna.',como:'Acorta el pie levantando el arco sin encoger los dedos ('+GRUPO+').'}));
  if(a.piePlano)ej.push(X('Pie plano: pie corto',3,{seg:30,int:'suave',d:30,facil:'Sentado.',dificil:'A una pierna.',como:'Levanta el arco sin encoger los dedos.'}),X('Pie plano: elevaciones de talón',3,{reps:lv(lvl,15,20),int:'RIR 2',d:45,cali:true,facil:'Con las dos piernas y apoyo.',dificil:'A una pierna.',como:'Sube del todo y baja lento.'}));
  const notas=['Lugar: '+lugarName(lugar)+'. '+LUGAR_NOTA[lugar]+' Lista por lugar: criterio del plan.'];
@@ -1799,13 +1832,321 @@ function fuerzaSec(a,lvl,wk,lugar,o){
  if(kn)notas.push('Rodilla restringida: sin saltos, pistol ni zancadas; puente y sentadilla parcial (criterio del plan).');
  else if(an)notas.push('Tobillo restringido: sin saltos (criterio del plan).');
  if(bk)notas.push('Espalda baja restringida: sin peso muerto; puente de glúteo y dead bug (criterio del plan).');
- return{notas:notas,ej:ej};
+ return{notas:notas,ej:ej,parts:{squat:squat,hinge:hinge,jumps:jumps,push:push,pull:pull,shoulder:shoulder,core:core,extra:ej.slice(nBase)}};
 }
 /* lugar de una fecha: el elegido para ese día; en exámenes, por defecto en casa */
 function lugarPara(a,date,casa){
  const l=date&&a.lugares&&a.lugares[date];
  if(l)return l;
  return casa&&a.lugarFuerza!=='casa_pesas'?'casa_sin':a.lugarFuerza;
+}
+/* ---- sección 18: progresiones por etapas (T4C fuerza límite; fuentes 1-3 y 9; umbrales y dosis concretas: criterio del plan) ----
+   Cada ejercicio: n, s (series [bajo,alto]), r (reps) o t (segundos), por, int, d, como, f (más fácil), h (más difícil), loc (variante por lugar).
+   aux = accesorio que no cuenta para avanzar. */
+const BARRA={gimnasio:'En la barra del gimnasio.',casa_pesas:'En barra de puerta (comprueba el anclaje).',casa_sin:'Sin barra: ve a un parque (cambia el lugar). En casa solo si tienes un anclaje seguro.',parque:'En la barra alta del parque.'};
+const UNO={gimnasio:'En la barra; una toalla o una banda colgada sirven de ayuda.',casa_pesas:'En barra de puerta (comprueba el anclaje), con toalla o banda.',casa_sin:'Sin barra: ve a un parque (cambia el lugar). En casa solo con un anclaje seguro y una toalla.',parque:'En la barra del parque, con una toalla colgada de ayuda.'};
+const LASTRE={gimnasio:'Barra y cinturón de lastre.',casa_pesas:'Barra de puerta (comprueba el anclaje) y mancuerna o mochila colgada.',casa_sin:'Sin barra ni lastre: ve a un parque (cambia el lugar) con una mochila cargada.',parque:'Barra del parque y mochila cargada.'};
+const APOYO=(g,cp,cs,p)=>({gimnasio:g,casa_pesas:cp,casa_sin:cs,parque:p});
+const PIE=APOYO('En el suelo, junto a un banco o poste.','Junto a una silla firme.','Junto a una silla firme.','Junto a una banca o poste.');
+const CAJA=APOYO('Cajón estable.','Silla firme contra la pared o escalón.','Silla firme contra la pared o escalón.','Banca fija del parque.');
+const NORD=APOYO('Banco nórdico o tobillos bien sujetos.','Tobillos bajo un sofá pesado, o con deslizador o toalla en el suelo.','Con deslizador o toalla en suelo liso, o tobillos bajo un sofá pesado.','Tobillos sujetos bajo una barra baja o por otra persona.');
+const PISO=APOYO('Zona despejada con suelo que amortigüe.','Zona despejada, con calzado.','Zona despejada, con calzado.','Césped o caucho, sin obstáculos.');
+const E=(n,adv,ej)=>({n:n,adv:adv,ej:ej});
+const PROG={
+ tr:{n:'Tracción a un brazo',goal:'Dominada a un brazo',etapas:[
+  E('Dominadas estrictas','3 × 8 limpias',[{n:'Dominadas estrictas',s:[3,3],r:'máximo menos 2',int:'RIR 2',d:180,como:'Desde brazos extendidos hasta pasar la barbilla, sin balanceo.',f:'Con banda o bajada lenta.',h:'Pausa de 2 s arriba.',loc:BARRA}]),
+  E('Dominadas con lastre','3 × 3 con +30 % del peso corporal',[{n:'Dominadas con lastre',s:[4,5],r:[3,5],int:'RIR 2',d:180,load:true,como:'Recorrido completo y sin balanceo; sube carga poco a poco.',f:'Con menos lastre.',h:'Con 2,5 kg más.',loc:LASTRE}]),
+  E('Bloqueos a un brazo','3 × 10 s arriba sin asistencia',[{n:'Bloqueo a un brazo',s:[3,5],t:[5,10],por:'brazo',int:'RPE 8',d:180,como:'Primero a 90°, luego a 120° y por último arriba. Si hace falta, ayuda con la otra mano en una toalla.',f:'A 90° y con más ayuda de la toalla.',h:'Arriba y sin ayuda.',loc:UNO}]),
+  E('Excéntricas a un brazo','bajada controlada de 5 s completa',[{n:'Excéntrica a un brazo',s:[3,4],r:[2,3],por:'brazo',int:'bajada de 3-5 s',d:180,como:'Sube con las dos manos y baja con una, sin desplomarte al final.',f:'Con la otra mano en una toalla.',h:'Bajada de 5 s sin ayuda.',loc:UNO}]),
+  E('Archer / typewriter','3 × 5 limpias por lado',[{n:'Dominada archer o typewriter',s:[3,4],r:[3,5],por:'lado',int:'RIR 2',d:180,como:'Carga un brazo casi por completo y deja el otro estirado como apoyo.',f:'Recorrido parcial.',h:'Typewriter lento, sin bajar la barbilla.',loc:BARRA}]),
+  E('Dominada a un brazo asistida','3 × 1 con ayuda mínima',[{n:'Dominada a un brazo asistida',s:[4,5],r:[1,3],por:'brazo',int:'RPE 9, sin fallar',d:180,como:'Ayuda con toalla o banda; pon la mano de ayuda cada vez más abajo.',f:'Mano de ayuda más arriba.',h:'Mano de ayuda más abajo.',loc:UNO}]),
+  E('Dominada a un brazo','mantener 3-5 × 1-2 por brazo',[{n:'Dominada a un brazo',s:[3,5],r:[1,2],por:'brazo',int:'máxima, buena forma',d:180,como:'Hombro activo y cuerpo firme; no gires con tirón.',f:'Con ayuda mínima.',h:'Pausa arriba o bajada lenta.',loc:BARRA}])]},
+ up:{n:'Una pierna',goal:'Pistol con lastre',rest:120,etapas:[
+  E('Búlgara sin peso','3 × 12 con buena técnica',[{n:'Sentadilla búlgara sin peso',s:[3,3],r:[8,12],por:'pierna',int:'RIR 2',d:120,como:'Pie de atrás elevado, rodilla alineada con el pie.',f:'Zancada estática.',h:'Baja en 3 s.',loc:CAJA}]),
+  E('Búlgara con peso','3 × 8 con buena técnica',[{n:'Sentadilla búlgara con peso',s:[3,3],r:[5,8],por:'pierna',int:'RIR 2',d:120,load:true,como:'Pie de atrás elevado, tronco firme y rodilla alineada.',f:'Con menos peso.',h:'Pausa de 2 s abajo.',loc:APOYO('Mancuernas y banco.','Mancuernas y silla firme.','Mochila cargada y silla firme.','Mochila cargada y banca.')}]),
+  E('Pistol a banca','3 × 5 por pierna sin dejarte caer',[{n:'Pistol a banca o cajón',s:[3,3],r:[5,5],por:'pierna',int:'RIR 2',d:120,como:'Siéntate lento a una pierna y levántate sin impulso; rodilla alineada.',f:'Caja más alta.',h:'Caja más baja.',loc:CAJA}]),
+  E('Pistol asistida','3 × 5 por pierna con poca ayuda',[{n:'Pistol asistida',s:[3,3],r:[3,5],por:'pierna',int:'RIR 2',d:120,como:'Sujétate y baja a una pierna con control, talón apoyado.',f:'Más ayuda de los brazos.',h:'Ayuda con un solo dedo.',loc:APOYO('TRX o poste.','Marco de puerta o TRX.','Marco de puerta.','Poste o barra baja.')}]),
+  E('Pistol completa','3 × 5 por pierna limpias',[{n:'Pistol completa',s:[3,3],r:[3,5],por:'pierna',int:'RIR 2',d:120,como:'Baja del todo con la otra pierna estirada, sin colapsar la rodilla.',f:'Talón sobre un disco o libro.',h:'Pausa abajo.',loc:PIE}]),
+  E('Pistol con lastre','mantener 3 × 5 con buena técnica',[{n:'Pistol con lastre',s:[3,3],r:[3,5],por:'pierna',int:'RIR 2',d:120,load:true,como:'Peso al pecho; misma técnica que sin peso.',f:'Con menos peso.',h:'Con 2,5 kg más.',loc:APOYO('Mancuerna o disco.','Mancuerna o kettlebell.','Mochila cargada.','Mochila cargada.')}])]},
+ pa:{n:'Pie alto',goal:'Subir con un pie alto y cargar el peso sobre él',etapas:[
+  E('Cajón a la altura de la rodilla','3 × 8 por pierna sin impulso',[{n:'Step-up sin impulso (altura de la rodilla)',s:[3,3],r:[6,8],por:'pierna',int:'RIR 2',d:120,como:'Todo el trabajo lo hace la pierna de arriba; la de abajo no empuja.',f:'Cajón más bajo.',h:'Sube en 2 s y baja en 3 s.',loc:CAJA}]),
+  E('Por encima de la rodilla','3 × 8 por pierna sin impulso',[{n:'Step-up sin impulso (por encima de la rodilla)',s:[3,3],r:[6,8],por:'pierna',int:'RIR 2',d:120,como:'Lleva la cadera sobre el pie antes de empujar.',f:'Con una mano en un apoyo.',h:'Pausa antes de subir.',loc:CAJA}]),
+  E('Por encima con carga','mantener 3 × 8 con carga',[{n:'Step-up alto con carga',s:[3,3],r:[6,8],por:'pierna',int:'RIR 2',d:120,load:true,como:'Misma altura, con peso y sin impulso.',f:'Con menos peso.',h:'Con 2,5 kg más.',loc:APOYO('Mancuernas y cajón.','Mancuernas y silla firme.','Mochila cargada y silla firme.','Mochila cargada y banca.')}])]},
+ tc:{n:'Talón y cadena posterior',goal:'Ganchos de talón',etapas:[
+  E('Puente de glúteo a una pierna','3 × 12 por pierna',[{n:'Puente de glúteo a una pierna',s:[3,3],r:[10,12],por:'pierna',int:'RIR 2',d:120,como:'Sube la cadera sin girarla ni arquear la espalda.',f:'Con las dos piernas.',h:'Talón sobre una banca.',loc:CAJA}]),
+  E('Peso muerto rumano a una pierna','3 × 8 por pierna con peso y equilibrio',[{n:'Peso muerto rumano a una pierna',s:[3,3],r:[8,8],por:'pierna',int:'RIR 2',d:120,load:true,como:'Espalda neutra y cadera cuadrada; primero sin peso, luego con peso.',f:'Sin peso y con una mano apoyada.',h:'Con más peso.',loc:APOYO('Mancuerna o kettlebell.','Mancuerna o kettlebell.','Mochila cargada o sin peso.','Mochila cargada o sin peso.')}]),
+  E('Curl nórdico excéntrico asistido','3 × 5 bajando lento',[{n:'Curl nórdico excéntrico asistido',s:[3,3],r:[3,5],int:'bajada de 3-5 s',d:120,como:'Cadera extendida; frena la caída y ayúdate con las manos o una banda para volver.',f:'Recorrido corto.',h:'Menos ayuda.',loc:NORD}]),
+  E('Curl nórdico excéntrico completo','mantener 3 × 5 completos',[{n:'Curl nórdico excéntrico completo',s:[3,3],r:[3,5],int:'bajada de 3-5 s',d:120,como:'Baja todo el recorrido sin doblar la cadera.',f:'Con una banda de ayuda.',h:'Bajada de 5 s.',loc:NORD}])]},
+ pl:{n:'Pliometría',goal:'Saltos y movimientos dinámicos',etapas:[
+  E('Saltos a cajón bajo','aterrizajes suaves y silenciosos en 5 × 3',[{n:'Saltos a cajón bajo',s:[3,5],r:[3,3],int:'explosivo, calidad',d:90,como:'Cae suave con las rodillas alineadas y bájate caminando.',f:'Escalón más bajo.',h:'Más impulso, misma caída.',loc:APOYO('Cajón bajo estable.','Escalón firme.','Escalón firme.','Banca baja fija.')}]),
+  E('Salto largo y laterales','3 × 3 y 3 × 4 estables',[{n:'Salto largo',s:[3,3],r:[3,3],int:'explosivo, calidad',d:120,como:'Aterriza estable y quédate 2 s.',f:'Más corto.',h:'Más lejos.',loc:PISO},{n:'Saltos laterales',s:[3,3],r:[4,4],por:'lado',int:'explosivo, calidad',d:90,como:'Salta de lado y amortigua en una pierna sin que la rodilla se vaya hacia dentro.',f:'Más cortos.',h:'Más distancia y pausa.',loc:PISO}]),
+  E('Cambios de dirección y correr y saltar','3 × 3 precisos a la marca',[{n:'Saltos con cambio de dirección',s:[3,3],r:[3,3],int:'explosivo, calidad',d:120,como:'Salta, gira y aterriza estable mirando al nuevo lado.',f:'Sin giro.',h:'Giro mayor.',loc:PISO},{n:'Correr y saltar a una marca',s:[3,3],r:[3,3],int:'explosivo, calidad',d:120,como:'Dos o tres pasos, salta y toca o pisa la marca con control.',f:'Marca más cercana.',h:'Marca más alta o lejana.',loc:PISO}]),
+  E('Saltos de profundidad bajos (solo avanzado)','mantener 3 × 3 con contacto corto',[{n:'Salto de profundidad bajo',s:[3,3],r:[3,3],int:'máxima calidad',d:120,como:'Déjate caer desde poca altura y rebota con contacto corto y suave.',f:'Menos altura.',h:'Contacto más corto.',loc:APOYO('Cajón bajo.','Escalón firme.','Escalón firme.','Banca baja fija.')}])]},
+ cc:{n:'Compresión de cadera',goal:'Cadera pegada en desplomes y ganchos de punta',etapas:[
+  E('Elevaciones de rodillas colgado','3 × 15 sin balanceo',[{n:'Elevaciones de rodillas colgado',s:[3,3],r:[10,15],int:'RIR 2',d:90,como:'Sube las rodillas al pecho girando la pelvis, sin balanceo.',f:'Una rodilla cada vez.',h:'Pausa de 2 s arriba.',loc:BARRA}]),
+  E('Elevaciones de piernas rectas','3 × 10 sin balanceo',[{n:'Elevaciones de piernas rectas colgado',s:[3,3],r:[6,10],int:'RIR 2',d:90,como:'Piernas estiradas hasta la horizontal o más, bajando lento.',f:'Rodillas algo flexionadas.',h:'Bajada de 3 s.',loc:BARRA}]),
+  E('Pies a la barra','mantener 3 × 8 limpias',[{n:'Pies a la barra',s:[3,3],r:[5,8],int:'RIR 2',d:90,como:'Lleva las puntas a la barra con los hombros activos.',f:'Piernas rectas hasta la horizontal.',h:'Bajada de 3 s.',loc:BARRA}])],
+  aux:[{n:'L-sit',s:[3,3],t:[10,20],int:'RPE 8',d:90,aux:true,como:'Hombros abajo; encogido → una pierna → completo.',f:'Encogido o con un pie apoyado.',h:'L completo.',loc:APOYO('En paralelas o en el suelo con bloques.','Entre dos sillas firmes.','Entre dos sillas firmes o en el suelo.','En las paralelas.')},
+       {n:'Elevaciones en pica sentado',s:[3,3],r:[8,10],int:'RIR 2',d:60,aux:true,como:'Sentado con piernas estiradas y manos junto a las rodillas, despega los talones.',f:'Manos más atrás.',h:'Manos más adelante.',loc:PIE}]}
+};
+const MURO=[{n:'En muro: bloqueos en desplome (toques)',s:[2,5],r:[6,12],int:'controlado',d:180,como:'Alternativa a la etapa si hay desplome: bloquea y toca la siguiente presa sin agarrarla.'},
+ {n:'En muro o barra: Frenchies',s:[2,3],r:'1 ciclo (arriba, 90° y 120°)',int:'RPE 8',d:180,como:'Alternativa a la etapa: dominada y pausa de 5 s arriba; otra y pausa a 90°; otra y pausa a 120°.'}];
+const DEDOS_NOTA='La fuerza de dedos sigue siendo la prioridad; estas metas complementan (fuentes 1-3).';
+const DOLOR_UMBRAL=3;
+/* etapa inicial según lo que la persona anotó (criterio del plan) */
+function initialStage(a,id){
+ const n=a.metasNivel||{};
+ if(id==='tr'){
+  if(n.bloqueo>=10)return 4;
+  if(a.peso&&n.lastKg!=null&&n.lastReps>=3&&n.lastKg>=0.3*a.peso-1e-9)return 3;
+  return (n.lastKg>0&&n.lastReps>=1)||a.dominadas>=8?2:1;
+ }
+ if(id==='up')return Math.max(1,PIERNA.findIndex(x=>x[0]===n.pierna)+1);
+ return 1;
+}
+function maxStage(id,lvl){
+ if(id==='pl')return lvl==='principiante'?1:lvl==='avanzado'?4:3;
+ return PROG[id].etapas.length;
+}
+function stageOf(a,id,lvl){return Math.min(maxStage(id,lvl),(a.progresiones&&a.progresiones[id])||initialStage(a,id));}
+/* motivo por el que no puede hacer una progresión ('' = puede). inj = estado de lesiones de la semana */
+function progBlock(a,id,inj,lvl){
+ const z=k=>!!(inj&&inj.zones[k]&&inj.zones[k].restricted),vu=k=>!!(inj&&inj.zones[k]&&inj.zones[k].vulnerable),out=[];
+ if(id==='tr'){
+  if(lvl==='principiante')out.push('es para nivel intermedio o avanzado');
+  if(a.anios==null||a.anios<2)out.push('necesitas al menos 2 años escalando');
+  ['codo','hombro'].forEach(k=>{if(z(k)||vu(k))out.push(k+' '+(z(k)?'restringido':'vulnerable'));});
+  if(z('dedos'))out.push('dedos restringidos');
+  /* el +30 % del peso × 3 es el criterio para pasar de la etapa 2 a la 3, no para entrar (criterio del plan) */
+ }else if(id==='pl'){
+  if(z('rodilla'))out.push('rodilla restringida');
+  if(z('tobillo'))out.push('tobillo restringido');
+ }else if(id==='cc'){if(z('espalda'))out.push('espalda baja restringida');}
+ else if(z('rodilla'))out.push('rodilla restringida');
+ return out.join('; ');
+}
+function activeProgs(a,inj,lvl){return a.metasFuerza?(a.metas||[]).filter(id=>!progBlock(a,id,inj,lvl)):[];}
+function formInj(a){return injuryState(a,false);}
+/* ejercicios de una etapa. o: lugar, mant (mantenimiento), halve (quitar aquí la mitad de las series) */
+function stageEx(id,etapa,lvl,o){
+ const P=PROG[id],et=P.etapas[etapa-1],lugar=o.lugar||'gimnasio';
+ const mk=(d,i,main)=>{
+  const v=d.r!=null?(Array.isArray(d.r)?String(lv(lvl,d.r[0],d.r[1])):d.r):'',seg=d.t?lv(lvl,d.t[0],d.t[1]):0;
+  let s=lv(lvl,d.s[0],d.s[1]);if(o.halve)s=halfSets(s);
+  const x=X(d.n,s,{id:'prog-'+id+'-'+etapa+'-'+i,reps:v?v+(d.por?' por '+d.por:''):(d.por?seg+' s por '+d.por:''),seg:seg,int:d.int,d:d.d,load:d.load,cali:!d.load,facil:d.f,dificil:d.h,
+   como:d.como+(d.loc?' '+d.loc[lugar]:''),prog:d.aux?null:{id:id,e:etapa,main:!!main,adv:et.adv},mant:!!o.mant});
+  return x;
+ };
+ const ej=et.ej.map((d,i)=>mk(d,i,i===0));
+ if(P.aux&&!o.short)P.aux.forEach((d,i)=>ej.push(mk(d,10+i,false)));
+ return ej;
+}
+function muroEx(lvl){return MURO.map(d=>X(d.n,lv(lvl,d.s[0],d.s[1]),{reps:Array.isArray(d.r)?String(lv(lvl,d.r[0],d.r[1])):d.r,int:d.int,d:d.d,como:d.como,facil:'Menos series.',dificil:'Más series.',opcional:true}));}
+function pogoEx(){return X('Pogo (saltos de tobillo), calentamiento',2,{id:'prog-pogo',reps:15,int:'suave',d:45,cali:true,como:'Rebotes cortos sobre la punta de los pies, rodillas casi estiradas.',facil:'Menos altura.',dificil:'Contacto más corto.'});}
+function progTitle(id,etapa){return PROG[id].n+', etapa '+etapa+' de '+PROG[id].etapas.length+': '+PROG[id].etapas[etapa-1].n;}
+function isMant(wk){return !!(wk&&(wk.deload||wk.type==='reentrada'||wk.exam||['resistencia','potres','prio-vias','descarga','reentrada'].indexOf(wk.pk)>=0));}
+/* minutos aproximados de una lista (series × (trabajo + descanso)); lo opcional no cuenta */
+function estSec(list){
+ return list.reduce((t,x)=>{
+  if(x.opcional)return t;
+  const uni=/ por (pierna|brazo|lado)/.test(x.reps);
+  const w=x.seg?x.seg*(uni?2:1):/^prog-(pl|pogo)/.test(x.id)?(uni?30:15):(uni?60:30);
+  return t+x.series*(w+x.descanso);
+ },0);
+}
+function lowerRot(ids,wk){const l=['up','pa','tc'].filter(id=>ids.indexOf(id)>=0),r=l.length?((wk&&wk.i)||0)%l.length:0;return l.slice(r).concat(l.slice(0,r));}
+/* bloques de progresiones de una sesión */
+function progBlocks(a,lvl,wk,ids,lugar,o){
+ const inj=wk&&wk.inj,mant=isMant(wk)||!!o.mant,notas=[];
+ const one=(id,extra)=>{
+  let e=stageOf(a,id,lvl);
+  if(id==='tc'&&e===2&&inj&&inj.zones.espalda.restricted){e=1;notas.push('Espalda baja restringida: sin peso muerto; puente de glúteo (criterio del plan).');}
+  const m=mant||!!(extra&&extra.mant);
+  notas.push(progTitle(id,e)+'. Para avanzar: '+PROG[id].etapas[e-1].adv+' (criterio del plan).');
+  return{e:e,ej:stageEx(id,e,lvl,{lugar:lugar,mant:m,halve:m&&!o.halved,short:o.short})};
+ };
+ return{notas:notas,one:one,mant:mant};
+}
+/* sesión de fortalecimiento: pliometría → tracción → tren inferior → compresión → antagonistas y core; 60 min como máximo */
+function metasFort(base,a,lvl,wk,lugar,o){
+ const inj=wk&&wk.inj,act=activeProgs(a,inj,lvl),ids=act.filter(id=>id!=='tr'||o.tr);
+ if(!ids.length){
+  if(act.indexOf('tr')>=0&&!o.short)base.notas.push('Hoy sin tracción a un brazo: máximo 2 veces por semana y nunca la víspera de Fuerza o roca.');
+  return base;
+ }
+ const P=base.parts,B=progBlocks(a,lvl,wk,ids,lugar,o),has=id=>ids.indexOf(id)>=0,low=lowerRot(ids,wk);
+ const pl=has('pl')?[pogoEx()].concat(B.one('pl').ej):P.jumps.slice();
+ let tr=[],muro=[];
+ if(has('tr')){const r=B.one('tr',{mant:!!o.light});tr=r.ej;if(r.e>=2&&r.e<=4&&!o.short)muro=muroEx(lvl);}
+ else tr=P.pull.slice();
+ let lows=low.slice(0,o.short?1:2).map(id=>({id:id,ej:B.one(id).ej}));
+ const squatOut=has('up')||has('pa'),hingeOut=has('tc');
+ const calf=x=>x.id==='pantorrilla-escalon';
+ let gen=(squatOut?[]:P.squat.filter(x=>!calf(x))).concat(hingeOut?[]:P.hinge);
+ const cc=has('cc')?B.one('cc').ej:[];
+ let push=P.push.slice(),sh=P.shoulder.slice(),core=P.core.filter(x=>!(has('cc')&&/elevaciones-de-piernas|l-sit/.test(x.id))&&!(has('tr')&&/front-lever/.test(x.id))),extra=P.squat.filter(calf).concat(P.extra);
+ if(!core.length)core=[X('Core: hollow',2,{id:'core-hollow',seg:lv(lvl,20,40),int:'RPE 7',d:60,cali:true,como:'Zona lumbar pegada al suelo.',facil:'Rodillas recogidas.',dificil:'Brazos y piernas estirados, con balanceo.'})];
+ if(o.short){gen=squatOut||hingeOut?[]:gen.slice(0,1);push=push.slice(0,1);sh=sh.slice(0,1);core=core.slice(0,1);extra=[];if(!has('tr'))tr=[];}
+ /* antagonistas y core sin descansos largos: el tiempo va a las progresiones */
+ gen.concat(push,sh,core,has('tr')?[]:tr).forEach(x=>{x.series=Math.min(x.series,3);x.descanso=Math.min(x.descanso,90);});
+ const all=()=>[].concat(pl,tr,muro,...lows.map(l=>l.ej),gen,cc,push,sh,core,extra);
+ const warm=lv(lvl,300,600)+180,limit=(o.short?25:60)*60-warm;
+ let cut=false;
+ const trims=[()=>{extra=[];},()=>{gen=gen.slice(0,1);},()=>{push=push.slice(0,1);sh=sh.slice(0,1);core=core.slice(0,1);},
+  ()=>{if(lows.length>1){lows=lows.slice(0,1);cut=true;}},()=>{const i=cc.findIndex(x=>!x.prog);if(i>=0)cc.splice(i);},()=>{gen.concat(push,sh,core).forEach(x=>{x.series=Math.min(x.series,2);x.descanso=Math.min(x.descanso,60);});},
+  ()=>{gen=[];},()=>{pl.forEach(x=>{x.descanso=Math.min(x.descanso,90);});},()=>{[].concat(pl,tr,...lows.map(l=>l.ej),cc).forEach(x=>{x.series=Math.min(x.series,3);});},()=>{if(o.short){if(has('tr'))lows=[];pl.length=0;}},
+  ()=>{pl.forEach(x=>{x.series=Math.min(x.series,2);});},()=>{[].concat(cc,...lows.map(l=>l.ej)).forEach(x=>{x.series=Math.min(x.series,2);});}];
+ for(let i=0;i<trims.length&&estSec(all())>limit;i++)trims[i]();
+ const notas=base.notas.slice();
+ notas.push('Metas de fuerza (opcional): pliometría, tracción, tren inferior, compresión y, al final, antagonistas y core. '+DEDOS_NOTA);
+ B.notas.forEach(n=>notas.push(n));
+ if(has('pl'))notas.push('Pliometría fresco y al inicio; máximo 40 contactos (sin contar el pogo), aterriza suave y para si pierdes calidad (criterio del plan).');
+ if(low.length>lows.length&&(cut||low.length>2))notas.push('Para no pasar de '+(o.short?25:60)+' min, las progresiones de tren inferior rotan entre semanas (criterio del plan).');
+ if(B.mant)notas.push('Fase de resistencia, descarga, reentrada o exámenes: progresiones en mantenimiento (misma etapa, mitad de las series).');
+ else if(o.light&&has('tr'))notas.push('Mañana hay sesión dura: tracción a un brazo en mantenimiento (mitad de las series).');
+ if(act.indexOf('tr')>=0&&!has('tr')&&!o.short)notas.push('Hoy sin tracción a un brazo: máximo 2 veces por semana y nunca la víspera de Fuerza o roca.');
+ return{notas:notas,ej:all()};
+}
+/* «Piernas y potencia»: las progresiones sustituyen a sus equivalentes genéricos */
+function metasPiernas(base,a,lvl,wk,lugar,halved){
+ const ids=activeProgs(a,wk&&wk.inj,lvl).filter(id=>id!=='tr'&&id!=='cc');
+ if(!ids.length)return base;
+ const B=progBlocks(a,lvl,wk,ids,lugar,{halved:halved}),has=id=>ids.indexOf(id)>=0,low=lowerRot(ids,wk).slice(0,2);
+ const jump=x=>/Salto|Arrancada/i.test(x.nombre),hinge=x=>/Peso muerto|Puente/.test(x.nombre),squat=x=>/^(Sentadilla|Zancadas|Pistol)/.test(x.nombre)&&!jump(x);
+ const rest=base.ej.filter(x=>!(has('pl')&&jump(x))&&!((has('up')||has('pa'))&&squat(x))&&!(has('tc')&&hinge(x)));
+ let ej=has('pl')?[pogoEx()].concat(B.one('pl').ej):[];
+ low.forEach(id=>{ej=ej.concat(B.one(id).ej);});
+ const notas=base.notas.concat(['Tus metas sustituyen a los ejercicios equivalentes. '+DEDOS_NOTA],B.notas);
+ if(B.mant)notas.push('Progresiones en mantenimiento (misma etapa, mitad de las series).');
+ return{notas:notas,ej:ej.concat(rest)};
+}
+/* «Dedos y tracción»: la etapa de tracción sustituye a las dominadas lastradas genéricas */
+function metasDedos(base,e,a,lvl,wk,halved){
+ if(!e.trac||activeProgs(a,wk&&wk.inj,lvl).indexOf('tr')<0)return base;
+ const B=progBlocks(a,lvl,wk,['tr'],'gimnasio',{halved:halved}),r=B.one('tr');
+ const i=base.ej.findIndex(x=>x.nombre==='Dominadas lastradas');
+ const ej=base.ej.filter(x=>x.nombre!=='Dominadas lastradas');
+ ej.splice(i<0?0:i,0,...r.ej.concat(r.e>=2&&r.e<=4?muroEx(lvl):[]));
+ return{notas:base.notas.concat(B.notas,[DEDOS_NOTA],B.mant?['Tracción a un brazo en mantenimiento (mitad de las series).']:[]),ej:ej};
+}
+/* máximo 2 por semana contando «Dedos y tracción», y nunca la víspera de Fuerza o roca */
+function placeTraction(wk,a,nxWk,rocaNext){
+ if(activeProgs(a,wk.inj,wk.lvl.lvl).indexOf('tr')<0)return;
+ const eve=d=>{const nx=d<6?wk.days[d+1]:rocaNext?{k:'roca'}:nxWk&&nxWk.days&&nxWk.days[0];return!!(nx&&(nx.k==='fuerza'||nx.k==='corta_fuerza'||nx.k==='roca'));};
+ let n=0;
+ wk.days.forEach((e,d)=>{if(n<2&&e.k==='fuerza'&&e.alt==='dedos'&&!e.test&&!e.m&&!eve(d)){e.trac=true;n++;}});
+ wk.days.forEach((e,d)=>{if(n<2&&e.k==='pesas'&&!e.short&&!eve(d)){e.trac=true;n++;}});
+}
+/* ---- avance de etapa, dolor y vistas de las metas ---- */
+function progSession(ejec,id,etapa){
+ const pre='prog-'+id+'-'+etapa+'-',need=PROG[id].etapas[etapa-1].ej.length;
+ const l=(ejec&&ejec.ej||[]).filter(e=>e.id.indexOf(pre)===0&&Number(e.id.slice(pre.length))<need);
+ if(!l.length||l.some(e=>e.mant))return null;
+ const sets=[].concat(...l.map(e=>e.sets)),rated=sets.filter(s=>s.val);
+ return{complete:l.length===need&&l.every(e=>e.sets.length>=e.plan&&e.sets.every(s=>s.val)),
+  facil:l.length===need&&l.every(e=>e.sets.length>=e.plan&&e.sets.every(s=>s.val==='facil')),
+  fallo:!!rated.length&&rated.filter(s=>s.val==='fallo').length*2>=rated.length,crit:l.some(e=>e.crit)};
+}
+/* 'subir' | 'bajar' | '': dos sesiones seguidas «Fácil» en todo y criterio cumplido, o dos «Al fallo». cur = sesión en curso */
+function progVerdict(a,id,logsArr,cur,lvl){
+ const e=stageOf(a,id,lvl),desde=a.progDesde&&a.progDesde[id];
+ const past=logsArr.map((x,i)=>({x:x,i:i})).filter(o=>o.x.athleteId===a.id&&o.x.ejecucion&&(!desde||o.x.fecha>=desde)).sort((p,q)=>p.x.fecha<q.x.fecha?1:p.x.fecha>q.x.fecha?-1:q.i-p.i).map(o=>progSession(o.x.ejecucion,id,e)).filter(Boolean);
+ const now=cur&&progSession(cur,id,e);
+ const l=(now&&now.complete?[now]:[]).concat(past).slice(0,2);
+ if(l.length<2)return'';
+ if(l.every(s=>s.facil)&&l[0].crit&&e<maxStage(id,lvl))return'subir';
+ if(l.every(s=>s.fallo)&&e>1)return'bajar';
+ return'';
+}
+function stageBtn(a,id,dir,txt,primary,off){return'<button type="button" class="btn'+(primary?' primary':'')+'" data-act="'+(dir>0?'pgup':'pgdown')+'" data-aid="'+esc(a.id)+'" data-id="'+id+'"'+(off?' disabled':'')+'>'+txt+'</button>';}
+function verdictHtml(a,id,cur){
+ const lvl=level(a).lvl;
+ if(!a.metasFuerza||a.metas.indexOf(id)<0)return'';
+ const v=progVerdict(a,id,logs,cur,lvl),e=stageOf(a,id,lvl);
+ if(v==='subir')return'<div class="warn listo" role="status"><p><b>Listo para la etapa '+(e+1)+'</b> de '+esc(PROG[id].n.toLowerCase())+': '+esc(PROG[id].etapas[e].n)+'.</p><div class="actions">'+stageBtn(a,id,1,'Subir etapa',true)+'</div></div>';
+ if(v==='bajar')return'<div class="warn bajar" role="status"><p>Dos veces seguidas al fallo en '+esc(PROG[id].n.toLowerCase())+': conviene bajar una etapa (criterio del plan, fuente 9).</p><div class="actions">'+stageBtn(a,id,-1,'Bajar etapa')+'</div></div>';
+ return'';
+}
+function metasNotices(a){
+ if(!a.metasFuerza)return'';
+ return(a.metasAviso?'<div class="warn red" role="alert" id="metas-aviso"><p>'+esc(a.metasAviso)+'</p><div class="actions"><button type="button" class="btn" data-act="pgok">Entendido el aviso</button></div></div>':'')+a.metas.map(id=>verdictHtml(a,id,null)).join('');
+}
+function metasCard(a,inj,lvl){
+ if(!a.metasFuerza)return'';
+ let h='<div class="card metas" id="metas"><h3>Metas de fuerza</h3>';
+ if(!a.metas.length)h+='<p>Elige tus progresiones en el perfil.</p><button type="button" class="btn" data-act="metasgo">Configurar mis metas</button>';
+ h+=a.metas.map(id=>{
+  const P=PROG[id],e=stageOf(a,id,lvl),why=progBlock(a,id,inj,lvl),max=maxStage(id,lvl),et=P.etapas[e-1];
+  return'<h4>'+esc(P.n)+' · etapa '+e+' de '+P.etapas.length+'</h4><p>'+esc(et.n)+'.</p>'+(why?'<p class="st">En pausa: '+esc(why)+'.</p>':'<p class="why">Siguiente objetivo: '+esc(et.adv)+(e<max?' → etapa '+(e+1)+': '+esc(P.etapas[e].n):'')+' (criterio del plan). Meta: '+esc(P.goal.toLowerCase())+'.</p>')+'<div class="actions">'+stageBtn(a,id,-1,'Bajar etapa',false,e<=1)+stageBtn(a,id,1,'Subir etapa',false,e>=max||!!why)+'</div>';
+ }).join('');
+ return h+'<p class="why">'+esc(DEDOS_NOTA)+' Fuentes: T4C (fuerza límite), fuentes 1-3 y 9; umbrales: criterio del plan.</p></div>';
+}
+function changeStage(aid,id,dir){
+ const a=athletes.find(x=>x.id===aid);if(!a||PROG_IDS.indexOf(id)<0)return;
+ const lvl=level(a).lvl,cur=stageOf(a,id,lvl),e=Math.max(1,Math.min(maxStage(id,lvl),cur+dir));
+ if(e===cur){toast('Ya estás en la '+(dir>0?'última':'primera')+' etapa disponible');return;}
+ S.draft.perfil=null;
+ putAthlete(normAthlete(Object.assign({},a,{progresiones:Object.assign({},a.progresiones,{[id]:e}),progDesde:Object.assign({},a.progDesde,{[id]:fd(today())})})),{onOk:()=>{toast(PROG[id].n+': etapa '+e+' desde tu próxima sesión');}});
+}
+/* dolor de codo u hombro con la tracción activa: baja una etapa; si se repite, se quita y la zona queda vulnerable. Devuelve el perfil cambiado o null */
+function painRule(a,l,logsArr){
+ const bad=x=>(x.zona==='codo'||x.zona==='hombro')&&x.dolor>=DOLOR_UMBRAL;
+ if(!a.metasFuerza||a.metas.indexOf('tr')<0||!bad(l))return null;
+ const prev=logsArr.map((x,i)=>({x:x,i:i})).filter(o=>o.x.athleteId===a.id&&o.x.id!==l.id&&!isTestLog(o.x)&&o.x.fecha<=l.fecha).sort((p,q)=>p.x.fecha<q.x.fecha?1:p.x.fecha>q.x.fecha?-1:q.i-p.i)[0];
+ const z=ZN[l.zona].toLowerCase(),o=Object.assign({},a);
+ if(prev&&bad(prev.x)){
+  o.metas=a.metas.filter(x=>x!=='tr');
+  o.lesAct=Object.assign({},a.lesAct);if(o.lesAct[l.zona]==='ninguna')o.lesAct[l.zona]='leve';
+  if(a.revisiones.some(r=>r.recuperadas.indexOf(l.zona)>=0)){o.lesPrev=Object.assign({},a.lesPrev);o.lesPrev[l.zona]='menos6';}
+  o.metasAviso='El dolor de '+z+' se repite: quitamos la tracción a un brazo y marcamos la zona como vulnerable. Consulta a un fisioterapeuta (criterio del plan).';
+ }else{
+  const lvl=level(a).lvl,cur=stageOf(a,'tr',lvl),e=Math.max(1,cur-1);
+  o.progresiones=Object.assign({},a.progresiones,{tr:e});o.progDesde=Object.assign({},a.progDesde,{tr:l.fecha});
+  o.metasAviso='Dolor de '+z+': '+(e<cur?'bajamos la tracción a un brazo a la etapa '+e:'mantén la tracción a un brazo en la etapa 1 y sin forzar')+'. Si se repite, se quitará (criterio del plan).';
+ }
+ return o;
+}
+/* etapas al guardar el perfil: las nuevas (o con datos de nivel cambiados) se asignan; las demás se respetan */
+function assignStages(a,prev){
+ if(!a.metasFuerza)return a;
+ const p=Object.assign({},a.progresiones),desde=Object.assign({},a.progDesde);
+ a.metas.forEach(id=>{
+  const changed=prev&&initialStage(prev,id)!==initialStage(a,id);
+  if(!p[id]||changed){p[id]=Math.min(maxStage(id,level(a).lvl),initialStage(a,id));if(changed)desde[id]=fd(today());}
+ });
+ return normAthlete(Object.assign({},a,{progresiones:p,progDesde:desde}));
+}
+function progsHtml(v){
+ const a=normAthlete(v),inj=formInj(a),lvl=level(a).lvl;
+ return PROG_IDS.map(id=>{
+  const why=progBlock(a,id,inj,lvl),on=(v.metas||[]).indexOf(id)>=0;
+  return'<label><input type="checkbox" id="f-prog-'+id+'"'+(on?' checked':'')+(why?' disabled':'')+'><span>'+esc(PROG[id].n)+' <small>Meta: '+esc(PROG[id].goal.toLowerCase())+'.'+(why?' No disponible: '+esc(why)+'.':on?' Etapa '+stageOf(a,id,lvl)+' de '+PROG[id].etapas.length+'.':'')+(id==='pl'&&!why&&lvl==='principiante'?' Principiante: solo etapa 1.':'')+'</small></span></label>';
+ }).join('');
+}
+function metasForm(v){
+ const n=v.metasNivel||{},on=v.metasFuerza==='si';
+ const num=(id,label,val,extra,hint)=>fld(id,label,inp(id,'number',val==null?'':val,'inputmode="decimal" '+extra),hint);
+ let h='<fieldset class="fld wide" id="f-metas-set"><legend>Mis metas de fuerza</legend><div class="checks"><label><input type="checkbox" id="f-metas"'+(on?' checked':'')+'>Quiero entrenar metas de fuerza transferibles (opcional)</label></div>';
+ h+='<div id="f-metas-box"'+(on?'':' hidden')+'><p class="sub">'+esc(DEDOS_NOTA)+' Para las dominadas estrictas usamos «Dominadas máximas» de arriba. Umbrales: criterio del plan.</p><div class="tgrid">';
+ h+=num('f-m-kg','Dominada con lastre: kg de tu mejor serie reciente',n.lastKg,'step="0.5"');
+ h+=num('f-m-reps','Repeticiones de esa serie',n.lastReps,'step="1" min="0" max="50"');
+ h+=num('f-m-bloq','Bloqueo a un brazo arriba (s, opcional)',n.bloqueo,'step="1" min="0" max="120"');
+ h+=fld('f-m-pierna','Sentadilla a una pierna: tu nivel actual','<select id="f-m-pierna" name="f-m-pierna"><option value="">Sin dato</option>'+opt(PIERNA,n.pierna)+'</select>');
+ h+=num('f-m-salto','Salto largo (cm, opcional)',n.salto,'step="1" min="0" max="400"');
+ h+=num('f-m-lsit','L-sit (s, opcional)',n.lsit,'step="1" min="0" max="300"');
+ return h+'</div><div class="progs" id="f-progs">'+progsHtml(v)+'</div></div></fieldset>';
+}
+function metasRefresh(){
+ const box=$('f-progs'),all=$('f-metas-box');
+ if(!box||!all||!S.draft.perfil)return;
+ const v=S.draft.perfil.v;
+ all.hidden=v.metasFuerza!=='si';
+ const html=progsHtml(v);
+ if(box.innerHTML!==html){const id=document.activeElement&&document.activeElement.id;box.innerHTML=html;if(id&&id.indexOf('f-prog-')===0&&$(id))$(id).focus();}
+}
+function trNewsTxt(a){
+ const why=progBlock(a,'tr',formInj(a),level(a).lvl);
+ return why?'<br><small>Tracción a un brazo, todavía no: '+esc(why)+'.</small>':'';
 }
 function dedosExtraSec(a,lvl,wk){
  const big=zr(wk,'dedos')||zr(wk,'hombro'),noJump=zr(wk,'rodilla')||zr(wk,'tobillo'),notas=[],ej=[];
@@ -1923,12 +2264,12 @@ function content(e,wk,a,lvl){
   addTest();
   if(!e.m)withDin();
   if(test){}
-  else if(e.alt==='piernas'){const ps=piernasSec(a,lvl,wk,lugar);ps.notas.unshift('Lugar: '+lugarName(lugar)+' (criterio del plan).');sec('Piernas y potencia',ps,{main:true,lugar:true});o.fort={date:fdate,lugar:lugar};}
+  else if(e.alt==='piernas'){const ps=metasPiernas(piernasSec(a,lvl,wk,lugar),a,lvl,wk,lugar,deload||ind);ps.notas.unshift('Lugar: '+lugarName(lugar)+' (criterio del plan).');sec('Piernas y potencia',ps,{main:true,lugar:true});o.fort={date:fdate,lugar:lugar};}
   else{
    const hb=hbEx(a,lvl,wk),dz=wk&&wk.inj&&wk.inj.zones.dedos;
    if(e.alt==='dedos'&&a.hang&&!(wk&&wk.abra)&&!(dz&&(dz.restricted||dz.vulnerable)))hb.notas.push('Opción del '+GRUPO+' en lugar de lo anterior: 7 s colgado y 53 s de pausa ×3, 2-3 series.');
    sec('Hangboard',hb,main);
-   if(e.alt==='dedos')sec('Dedos y tracción',dedosExtraSec(a,lvl,wk),main);
+   if(e.alt==='dedos')sec('Dedos y tracción',metasDedos(dedosExtraSec(a,lvl,wk),e,a,lvl,wk,deload||ind),main);
   }
   {const sun=wk&&wk.mon?fd(addDays(wk.mon,6)):'9999-12-31',pr=(a.proyectos||[]).filter(p=>p.fecha<=sun).slice(-3);
    if(pr.length&&!test){
@@ -2013,7 +2354,7 @@ function content(e,wk,a,lvl){
  }else if(k==='pesas'){
   o.min=e.short?25:60;
   add('Calentamiento',['5-10 min antes de cargar (criterio del plan).'],[X('Movilidad general',1,{seg:lv(lvl,300,600),int:'suave',como:'Hombros, cadera y tobillos.'}),X('Series de aproximación',2,{reps:5,int:'poco peso o variante fácil',d:60,como:'Antes de cada ejercicio principal.'})],keep);
-  sec('Fortalecimiento',fuerzaSec(a,lvl,wk,lugar,{short:!!e.short,light:!!e.light}),{main:!e.short,keep:!!e.short,lugar:true});
+  sec('Fortalecimiento',metasFort(fuerzaSec(a,lvl,wk,lugar,{short:!!e.short,light:!!e.light}),a,lvl,wk,lugar,{short:!!e.short,tr:!!e.trac,light:!!e.light,halved:deload&&!e.short}),{main:!e.short,keep:!!e.short,lugar:true});
   o.fort={date:fdate,lugar:lugar};
   if(e.extra)o.secs[o.secs.length-1].notas.push(e.unico?'Es tu único día de descanso: mantenlo ligero.':'Lo añadiste tú; puedes quitarlo cuando quieras.');
   o.why='Antagonistas y piernas (T4C); autorregular por repeticiones en reserva gana más fuerza que un % fijo.';o.src='fuente 9, fuente 3, T4C y criterio del plan';
@@ -2045,7 +2386,7 @@ function content(e,wk,a,lvl){
  });
  if(deload&&k!=='yoga')o.secs.forEach(s=>{if(!s.keep&&s.ej.length&&s.h.indexOf('(la mitad')<0&&!s.notas.some(n=>/mitad de las series/.test(n)))s.notas.push('Descarga o reentrada: la mitad de las series.');});
  if(e.fortBlock){
-  const fs=fuerzaSec(a,lvl,wk,lugar,{short:true});
+  const fs=metasFort(fuerzaSec(a,lvl,wk,lugar,{short:true}),a,lvl,wk,lugar,{short:true,tr:false});
   fs.notas.unshift('20-25 min al final de la sesión, porque no quedó un día libre para hacerlo aparte.','Piernas, antagonistas y core, 2 series.');
   sec('Fortalecimiento corto',fs,{keep:true,lugar:true});
   o.fort={date:fdate,lugar:lugar};
@@ -2521,7 +2862,7 @@ function cronoBtns(list){
 function newsHtml(a){
  const l=pendingNews(a);
  if(!l.length)return'';
- return'<div class="card news" id="novedades" role="region" aria-label="Novedades"><h2>Novedades</h2>'+l.map(n=>'<h3>'+esc(n.t)+'</h3><ul>'+n.items.map(i=>'<li>'+esc(i.x)+(i.go?' <button type="button" class="btn" data-act="go" data-to="'+i.go+'">'+esc(i.b)+'</button>':'')+(i.mov&&!a.quiereYoga?' <button type="button" class="btn" data-act="movon">Activar movilidad</button>':'')+(i.fort?(!a.quierePesas?' <button type="button" class="btn" data-act="forton">Activar fortalecimiento</button>':'')+' <button type="button" class="btn" data-act="fortlugar">Elegir dónde lo hago</button>':'')+'</li>').join('')+'</ul>').join('')+'<div class="actions"><button type="button" class="btn primary" data-act="entendido">Entendido</button></div></div>';
+ return'<div class="card news" id="novedades" role="region" aria-label="Novedades"><h2>Novedades</h2>'+l.map(n=>'<h3>'+esc(n.t)+'</h3><ul>'+n.items.map(i=>'<li>'+esc(i.x)+(i.go?' <button type="button" class="btn" data-act="go" data-to="'+i.go+'">'+esc(i.b)+'</button>':'')+(i.mov&&!a.quiereYoga?' <button type="button" class="btn" data-act="movon">Activar movilidad</button>':'')+(i.fort?(!a.quierePesas?' <button type="button" class="btn" data-act="forton">Activar fortalecimiento</button>':'')+' <button type="button" class="btn" data-act="fortlugar">Elegir dónde lo hago</button>':'')+(i.metas?' <button type="button" class="btn" data-act="metasgo">Configurar mis metas</button>'+trNewsTxt(a):'')+'</li>').join('')+'</ul>').join('')+'<div class="actions"><button type="button" class="btn primary" data-act="entendido">Entendido</button></div></div>';
 }
 function undoHtml(a){
  const u=S.undo;
@@ -2675,6 +3016,7 @@ function setsHtml(t,x,k,a){
   const prev=lastLoad(logs,a.id,x.id);
   if(prev&&prev.val)h+='<p class="why" id="t-last">Última vez: '+esc(VALS.find(v=>v[0]===prev.val)[1])+' · hoy: '+esc(suggestVar(prev.val,x))+'.</p>';
  }
+ const prog=x.prog&&!x.mant?'<div class="meta">'+(x.prog.main?'<button type="button" class="btn crit" data-act="tcrit" data-k="'+k+'" aria-pressed="'+!!(t.crit&&t.crit[k])+'">'+(t.crit&&t.crit[k]?'✓ ':'')+'Cumplí el criterio para avanzar: '+esc(x.prog.adv)+' (criterio del plan)</button>':'')+verdictHtml(a,x.prog.id,trainSummary(t))+'</div>':'';
  h+='<div class="sets">';
  for(let j=0;j<x.series;j++){
   const s=d[j]||{},on=!!s.done;
@@ -2686,7 +3028,7 @@ function setsHtml(t,x,k,a){
   const j=t.cur['v'+k]!=null&&d[t.cur['v'+k]]&&d[t.cur['v'+k]].done?t.cur['v'+k]:last;
   h+='<div class="vals" role="group" aria-label="Cómo fue la serie '+(j+1)+'"><p>¿Cómo fue la serie '+(j+1)+'?</p><div>'+VALS.map(v=>'<button type="button" class="btn" data-act="tval" data-k="'+k+'" data-j="'+j+'" data-v="'+v[0]+'" aria-pressed="'+(d[j].val===v[0])+'">'+v[1]+'</button>').join('')+'</div>'+(x.cali&&d[j].val?'<p class="why" id="t-next" role="status">Próxima vez: '+esc(suggestVar(d[j].val,x))+'.</p>':'')+'</div>';
  }
- return h;
+ return h+prog;
 }
 function blocksHtml(t,x,k){
  const l=t.blocks[k]||[],closed=j=>l[j]&&(l[j].sent||l[j].left);
@@ -2733,7 +3075,9 @@ function viewTrain(){
    s.ej.forEach((x,ei)=>{h+='<div class="card tex"><h3>'+esc(x.nombre)+'</h3><p class="dose">'+esc(doseText(x))+'</p><p class="why">'+esc(x.como)+'</p>'+setsHtml(t,x,exKey(0,ei),a)+'</div>';});
    h+='<label class="safe"><input type="checkbox" id="t-safe" data-act="tsafe"'+(t.safety?' checked':'')+'><span>Leí las reglas de parada</span></label>';
   }else{
-   h+='<h2>'+esc(s.h)+'</h2>'+(s.notas.length?'<ul class="why">'+s.notas.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
+   const nl=s.notas.length?'<ul class="why">'+s.notas.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+   /* con metas las notas son largas: plegadas para que el ejercicio quede a mano */
+   h+='<h2>'+esc(s.h)+'</h2>'+(nl&&s.ej.some(x=>x.prog)?'<details class="det"><summary>Notas y etapas</summary>'+nl+'</details>':nl);
    if(st.ei>=0){
     const x=s.ej[st.ei],k=exKey(st.si,st.ei);
     h+='<div class="card tex"><h3>'+esc(x.nombre)+(x.opcional?' <small>(opcional)</small>':'')+'</h3><p class="dose">'+esc(doseText(x))+'</p><details><summary>Cómo hacerlo</summary><p>'+esc(x.como)+'</p>'+varHtml(x)+'</details>'+(x.bloque?'<p class="regla">'+esc(reglaTxt(x))+'</p>':'');
@@ -2767,9 +3111,11 @@ function saveSession(){
   const a=athletes.find(x=>x.id===t.aid);
   /* los proyectos encadenados salen de la lista */
   const sent=[];trainItems(t).forEach(it=>{if(it.x.proyId&&(t.blocks[it.k]||[]).some(b=>b&&b.sent))sent.push(it.x.proyId);});
-  if(a&&sent.length)putAthlete(normAthlete(Object.assign({},a,{proyectos:a.proyectos.filter(p=>sent.indexOf(p.id)<0)})));
+  const pain=a&&painRule(a,l,logs);
+  if(pain)S.draft.perfil=null;
+  if(a&&(sent.length||pain))putAthlete(normAthlete(Object.assign({},pain||a,{proyectos:a.proyectos.filter(p=>sent.indexOf(p.id)<0)})));
   S.sel=t.aid;S.week=null;S.cal=null;dropTrain(t.aid);
-  toast(dl>3?'Registro guardado. Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Sesión registrada');
+  toast(pain?pain.metasAviso:dl>3?'Registro guardado. Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Sesión registrada');
   location.hash='#plan';S.view='plan';
  }});
 }
@@ -2784,7 +3130,7 @@ function trainPlace(t,l){
  trainItems(t).forEach(i=>{old[i.k]=i.x.id;});
  t.secs=c.secs;t.fort=c.fort||null;t.nombre=c.name;
  const now={};trainItems(t).forEach(i=>{now[i.k]=i.x.id;});
- ['done','blocks','kg'].forEach(m=>{const o=t[m]||{};Object.keys(o).forEach(k=>{if(old[k]!==now[k])delete o[k];});});
+ ['done','blocks','kg','crit'].forEach(m=>{const o=t[m]||{};Object.keys(o).forEach(k=>{if(old[k]!==now[k])delete o[k];});});
  t.rest=null;t.ext=null;t.exk='';saveTrain();
  S.draft.perfil=null;
  putAthlete(next,{onOk:()=>{toast('Lugar: '+lugarName(l));}});
@@ -2831,6 +3177,7 @@ function trainAct(act,b){
    putAthlete(normAthlete(Object.assign({},a,{proyectos:a.proyectos.concat([p])})),{onOk:()=>{toast('Proyecto guardado: te lo recuerdo en la próxima sesión de fuerza');}});
   }
  }
+ else if(act==='tcrit'&&item){const c=t.crit||(t.crit={});if(c[k])delete c[k];else c[k]=true;}
  else if(act==='textimer'&&item){t.ext=exTimer(item.x);t.exk=k;}
  else if(act==='trestskip'){t.rest=null;}
  else if(act==='trpe')t.end.rpe=b.getAttribute('data-v');
@@ -2864,7 +3211,7 @@ function viewPlan(){
  const diag=diagnose(a,plan,wk);
  const inj=wk.inj;
  const recent=recentWeeks(a,tests),done=doneDates(a,logs),td=fd(today());
- let h=pendingHtml()+todayHtml(a,recent)+newsHtml(a)+injBanner(inj)+undoHtml(a);
+ let h=pendingHtml()+todayHtml(a,recent)+newsHtml(a)+metasNotices(a)+injBanner(inj)+undoHtml(a);
  const sug=paradaSugerida(a,logs,today());
  if(sug)h+='<div class="warn" role="status"><p><b>¿Paraste?</b> Llevas '+sug.dias+' días sin registros. Si estuviste parado, registra la parada para que el plan se adapte a la vuelta.</p><div class="actions"><button type="button" class="btn primary" data-act="parsug">Registrar la parada</button></div></div>';
  if(a.paradas.some(p=>!p.fin&&p.ini<=fd(today())))h+='<div class="warn" role="status"><p>Tienes una parada abierta (sigues parado). Al volver, marca su fin para planificar la reentrada.</p><div class="actions"><button type="button" class="btn" data-act="parfin">Terminó la parada (hoy)</button></div></div>';
@@ -2876,7 +3223,7 @@ function viewPlan(){
  h+=stopRules();
  wk.warns.concat(wk.notes).forEach(w=>{h+='<div class="warn"><p>'+esc(w)+'</p></div>';});
  h+='</section>';
- h+='<section><h2>Diagnóstico</h2><div class="grid" style="margin-top:10px">'+diag.map(d=>'<div class="card"><h3>'+esc(d.t)+'</h3><p>'+esc(d.x)+'</p><p class="why">Por qué: '+esc(d.why)+' ('+esc(d.src)+')</p></div>').join('')+'</div>'+riskHtml(inj)+'</section>';
+ h+='<section><h2>Diagnóstico</h2><div class="grid" style="margin-top:10px">'+diag.map(d=>'<div class="card"><h3>'+esc(d.t)+'</h3><p>'+esc(d.x)+'</p><p class="why">Por qué: '+esc(d.why)+' ('+esc(d.src)+')</p></div>').join('')+metasCard(a,inj,wk.lvl.lvl)+'</div>'+riskHtml(inj)+'</section>';
  h+='<section><h2>Sesiones de la semana</h2>';
  let any=false;
  wk.days.forEach((e,d)=>{
@@ -3014,6 +3361,7 @@ function viewPerfil(){
  h+=fld('f-hang','¿Tienes hangboard?','<select id="f-hang" name="f-hang">'+opt(SINO,v.hang)+'</select>');
  h+=fld('f-lugar','Dónde haces fortalecimiento normalmente','<select id="f-lugar" name="f-lugar">'+opt(LUGARES,lugarDeAcceso(v))+'</select>','Puedes cambiarlo en cada sesión. Parque: barras y paralelas (calistenia).');
  h+=fld('f-quierepesas','¿Quieres sesiones de fortalecimiento?','<select id="f-quierepesas" name="f-quierepesas">'+opt(SINO,v.quierePesas)+'</select>','Recomendado: antagonistas y piernas (T4C).');
+ h+=metasForm(v);
  h+=fld('f-quiereyoga','¿Quieres sesiones de movilidad y flexibilidad?','<select id="f-quiereyoga" name="f-quiereyoga">'+opt(SINO,v.quiereYoga)+'</select>','Recomendado para todos; con flexibilidad baja se programan 2 por semana.');
  h+=fld('f-pieplano','¿Pie plano?','<select id="f-pieplano" name="f-pieplano">'+opt(SINO,v.piePlano)+'</select>');
  h+=fld('f-subepeso','¿Te cuesta subir de peso?','<select id="f-subepeso" name="f-subepeso">'+opt(SINO,v.subePeso)+'</select>');
@@ -3056,7 +3404,9 @@ function collectProfile(){
   meses:[1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>$('f-mes-'+m)&&$('f-mes-'+m).checked),flex:g('f-flex'),test:g('f-test'),dominadas:g('f-dominadas'),
   lesAct:zsel('f-les-'),lesPrev:zsel('f-prev-'),lesDetalle:g('f-lesdetalle'),dolorDedos:g('f-dolordedos'),chasquido:g('f-chasquido'),hang:g('f-hang'),lugarFuerza:g('f-lugar'),quierePesas:g('f-quierepesas'),quiereYoga:g('f-quiereyoga'),
   piePlano:g('f-pieplano'),subePeso:g('f-subepeso'),notas:g('f-notas'),
-  estilo:g('f-estilo'),dinamicos:g('f-dinamicos'),horst:{mental:g('f-h-mental'),tecnica:g('f-h-tecnica'),fisica:g('f-h-fisica')}};
+  estilo:g('f-estilo'),dinamicos:g('f-dinamicos'),horst:{mental:g('f-h-mental'),tecnica:g('f-h-tecnica'),fisica:g('f-h-fisica')},
+  metasFuerza:$('f-metas')&&$('f-metas').checked?'si':'no',metas:PROG_IDS.filter(id=>$('f-prog-'+id)&&$('f-prog-'+id).checked),
+  metasNivel:{lastKg:g('f-m-kg'),lastReps:g('f-m-reps'),bloqueo:g('f-m-bloq'),salto:g('f-m-salto'),lsit:g('f-m-lsit'),pierna:g('f-m-pierna')}};
 }
 const LOGTYPES=[['tecnica','Técnica y volumen'],['fuerza','Fuerza máxima'],['resistencia','Resistencia de fuerza'],['potres','Potencia-resistencia'],['aerobica','Aeróbica (ARC)'],['roca','Roca'],['pesas','Fortalecimiento'],['yoga','Yoga y movilidad'],['otro','Otro']];   /* los tests van en la pestaña Tests */
 function tipoName(t){if(t==='test')return'Test de dedos';if(t==='test_completo')return'Test completo';const f=LOGTYPES.find(x=>x[0]===t);return f?f[1]:t;}
@@ -3455,7 +3805,7 @@ function showErr(id,t){const el=$(id);if(!el)return;if(t){el.textContent=t;el.hi
 document.addEventListener('input',ev=>{
  const f=ev.target.closest&&ev.target.closest('form');
  if(!f)return;
- if(f.id==='fperfil'&&S.draft.perfil)S.draft.perfil.v=collectProfile();
+ if(f.id==='fperfil'&&S.draft.perfil){S.draft.perfil.v=collectProfile();metasRefresh();}
  if(f.id==='fregistro')S.draft.registro=collectLog();
  if(f.id==='ftest'&&S.draft.test)Object.assign(S.draft.test,collectTest());
  if(f.id==='fbat'&&S.draft.test)Object.assign(S.draft.test,collectBat());
@@ -3465,7 +3815,7 @@ document.addEventListener('input',ev=>{
 document.addEventListener('change',ev=>{
  const f=ev.target.closest&&ev.target.closest('form');
  if(!f)return;
- if(f.id==='fperfil'&&S.draft.perfil){S.draft.perfil.v=collectProfile();const w=$('f-rd-warn');if(w){const t=rocaAviso(S.draft.perfil.v.rocaDias);w.textContent=t;w.hidden=!t;}}
+ if(f.id==='fperfil'&&S.draft.perfil){S.draft.perfil.v=collectProfile();const w=$('f-rd-warn');if(w){const t=rocaAviso(S.draft.perfil.v.rocaDias);w.textContent=t;w.hidden=!t;}metasRefresh();}
  if(f.id==='frev'){
   const prev=ev.target.getAttribute&&ev.target.getAttribute('data-u');
   if(ev.target.id==='rv-t-unit'&&prev&&prev!==ev.target.value){
@@ -3526,7 +3876,8 @@ document.addEventListener('submit',ev=>{
   showErr('perr','');
   const id=S.draft.perfil.forId==='new'?uuid():S.draft.perfil.forId;
   const prevA=athletes.find(x=>x.id===id);
-  const a=normAthlete(Object.assign({},v,{id:id,revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],lugares:prevA?prevA.lugares:{},proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
+  const a0=normAthlete(Object.assign({},v,{id:id,progresiones:prevA?prevA.progresiones:{},progDesde:prevA?prevA.progDesde:{},metasAviso:prevA?prevA.metasAviso:'',revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],lugares:prevA?prevA.lugares:{},proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
+  const a=assignStages(a0,prevA);
   /* el formulario solo se cierra cuando el guardado salió bien; si falla, lo escrito queda y se puede reintentar */
   const form=S.draft.perfil;
   putAthlete(a,{onOk:()=>{
@@ -3550,7 +3901,9 @@ document.addEventListener('submit',ev=>{
   const l=normLog({id:uuid(),athleteId:a.id,fecha:v.fecha,tipo:v.tipo,minutos:mi,rpe:rp,nota:v.nota,kg:null,dolor:dl==null?0:dl,zona:v.zona});
   putLog(l,{onOk:()=>{
    if(S.draft.registro===v)S.draft.registro=null;
-   toast(dl>3?'Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Registro añadido');
+   const cur=athletes.find(x=>x.id===a.id)||a,pain=painRule(cur,l,logs);
+   if(pain){S.draft.perfil=null;putAthlete(normAthlete(pain));}
+   toast(pain?pain.metasAviso:dl>3?'Dolor mayor de 3/10: no escales con dolor y consulta si persiste.':'Registro añadido');
   }});
   return;
  }
@@ -3578,7 +3931,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest&&ev.target.closest('[data-act]');
  if(!b)return;
  const act=b.getAttribute('data-act');
- if(/^t(lugar|start|resume|drop|dropyes|exit|safe|next|prev|finish|back|set|val|bsel|try|sent|leave|proj|bundo|extimer|restskip|rpe|pain|save)$/.test(act)){trainAct(act,b);return;}
+ if(/^t(lugar|start|resume|drop|dropyes|exit|safe|next|prev|finish|back|set|val|crit|bsel|try|sent|leave|proj|bundo|extimer|restskip|rpe|pain|save)$/.test(act)){trainAct(act,b);return;}
  if(act==='omit'||act==='unomit'){const a=curAthlete(),date=b.getAttribute('data-date');if(a){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{omitidas:act==='omit'?a.omitidas.concat([date]):a.omitidas.filter(x=>x!==date)})),{onOk:()=>{toast(act==='omit'?'Anotado como no hecha':'Vuelve a pendiente');}});}return;}
  if(act==='regpast'){S.draft.registro={fecha:b.getAttribute('data-date'),tipo:LOG_KIND[b.getAttribute('data-k')]||'otro',minutos:'',rpe:'6',nota:'',dolor:'0',zona:''};location.hash='#registro';window.scrollTo(0,0);return;}
  if(act==='pick'){S.sel=b.getAttribute('data-id');S.draft.creating=false;S.draft.perfil=null;S.draft.registro=null;S.draft.rev=null;S.draft.test=null;S.undo=null;S.week=null;S.cal=null;S.confirm=null;render();}
@@ -3596,6 +3949,9 @@ document.addEventListener('click',ev=>{
  else if(act==='lugar'){setPlace(b.getAttribute('data-date'),b.getAttribute('data-l'));}
  else if(act==='forton'){const a=curAthlete();if(a){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{quierePesas:true})),{onOk:()=>{toast('Fortalecimiento activado');}});}}
  else if(act==='fortlugar'){S.draft.perfil=null;location.hash='#perfil';setTimeout(()=>{const el=$('f-lugar');if(el){el.scrollIntoView({block:'center'});el.focus();}},60);}
+ else if(act==='metasgo'){S.draft.perfil=null;S.draft.creating=false;location.hash='#perfil';setTimeout(()=>{const el=$('f-metas');if(el){el.scrollIntoView({block:'center'});el.focus();}},60);}
+ else if(act==='pgup'||act==='pgdown'){changeStage(b.getAttribute('data-aid'),b.getAttribute('data-id'),act==='pgup'?1:-1);}
+ else if(act==='pgok'){const a=curAthlete();if(a){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{metasAviso:''})));}}
  else if(act==='movon'){const a=curAthlete();if(a){S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{quiereYoga:true})),{onOk:()=>{toast('Movilidad activada');}});}}
  else if(act==='movadd'||act==='movdel'){setExtra(b.getAttribute('data-date'),'yoga',act==='movadd');}
  else if(act==='fortadd'||act==='fortdel'){setExtra(b.getAttribute('data-date'),'pesas',act==='fortadd');}
