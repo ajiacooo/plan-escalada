@@ -172,10 +172,10 @@ const group=x=>/^prog-(pogo|pl)/.test(x.id)?0:/^prog-tr/.test(x.id)||/^En muro/.
  console.log('(g) OK variantes por lugar',n,'ejercicios');}
 
 /* (h) novedades v6 */
-{assert.strictEqual(T.VERSION_CAMBIOS,7);
- const p=mk({cambiosVistos:5,metasNivel:{}});assert.strictEqual(J(T.pendingNews(p).map(x=>x.v)),'[6,7]');
+{assert.strictEqual(T.VERSION_CAMBIOS,8);
+ const p=mk({cambiosVistos:5,metasNivel:{}});assert.strictEqual(J(T.pendingNews(p).map(x=>x.v)),'[6,7,8]');
  const h=T.newsHtml(p);assert(/Configurar mis metas/.test(h)&&!/dominada con lastre de al menos/.test(h),h);
  assert(!/todavía no/.test(T.newsHtml(mm({cambiosVistos:5}))));
- assert.strictEqual(T.newsHtml(mk({cambiosVistos:7})),'');
+ assert.strictEqual(T.newsHtml(mk({cambiosVistos:8})),'');
  console.log('(h) OK novedades v6');}
 console.log('TEST18 OK');

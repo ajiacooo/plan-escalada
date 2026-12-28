@@ -461,3 +461,13 @@ Hallazgos verificados con Playwright a 360 px (modo local) y lectura del código
 - S8 **Borrar lo que no se usa:** funciones, constantes, CSS y rutas sin referencias en index.html (verificar con grep antes de borrar; no tocar nada exportado a los tests). `config.example.js` se queda (documentación).
 - S9 **Tests en el repositorio:** copiar los tests de lógica en node a `tests/` con rutas relativas (sin /tmp) y un `tests/run.sh`; workflow `.github/workflows/tests.yml` que los corre en cada PR (Node LTS, sin dependencias). Workflow `.github/workflows/backup.yml` semanal (y manual): si existen los secretos `SUPABASE_DB_URL` y `BACKUP_PASSPHRASE`, corre `pg_dump` (contenedor postgres:17) de las tablas `athletes` y `logs`, lo cifra con `gpg --symmetric --cipher-algo AES256` y lo sube como artifact con retención 30 días; si faltan secretos, termina con un aviso sin fallar. Nunca imprimir los secretos.
 - S10 **schema.sql:** añadir `revoke all on public.athletes, public.logs, public.v_carga_semanal, public.v_tests_dedos from anon;` (explícito: sin sesión no hay acceso).
+
+## 21. "Hoy estoy en roca" (añadido 28-dic a pedido de Angel)
+- **Problema:** la tarjeta Hoy solo mostraba roca si el día estaba en el patrón (frecuencia + días de salida) o en "Salidas planificadas"; no había forma de marcarla el mismo día.
+- **Uso:** botón "Hoy estoy en roca" en la tarjeta Hoy, para cualquier perfil (también en descanso, día bloqueado o parada). No aparece antes de la fecha de inicio ni el día del evento. Con roca, la tarjeta muestra la sugerencia con su motivo, qué hacer y tres objetivos: Proyecto / Volumen / Suave. Se puede quitar o deshacer.
+- **Sugerencia (criterio del plan), la primera que aplique:**
+  1. Suave: dolor > 3/10 registrado hoy o ayer, parada, dedos restringidos, evento en 2 días o semana de evento/puesta a punto, poco tiempo, reentrada, descarga, tercer día seguido de roca o más.
+  2. Volumen: ayer hubo roca o sesión dura (manda lo registrado; sin registro, lo planificado salvo "No la hice").
+  3. Proyecto: el resto.
+- **Resto de la semana:** los días anteriores no cambian de sesión. La sesión de hoy se recoloca con las reglas de 14.4; con roca quedan máximo 2 sesiones de gimnasio (sección 11); al día siguiente no hay Fuerza ni pesas (48 h) ni otra sesión dura: se mueven o pasan a Técnica. La salida del patrón de esa semana se mantiene y, si es contigua, se renumera (día 2, día 3).
+- **Datos:** `rocaHoy` (lista de {fecha, obj}) dentro de `data`; sin cambios de schema. Perfiles sin marcas: plan idéntico. `VERSION_CAMBIOS` = 8.

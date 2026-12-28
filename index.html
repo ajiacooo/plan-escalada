@@ -193,6 +193,7 @@ small{color:var(--muted)}
 .thead .btn{flex:0 0 auto;white-space:nowrap}
 body:has(.train) #toast{top:8px;bottom:auto}
 .lugar{margin-top:12px}.lugar p{margin:0 0 4px;font-weight:700}.lugar div{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lugar .btn{min-height:44px;padding:4px 6px;line-height:1.2}
+.lugar.tres div{grid-template-columns:repeat(3,1fr)}
 .lugar .btn[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#14161a;font-weight:800}
 .var{font-size:14px}
 .bbtns .btn{padding:0 6px}
@@ -431,7 +432,7 @@ function normRocaDias(r){
  if(r.diaRoca!=null&&r.diaRoca!==''&&Number.isInteger(o)&&o>=0&&o<=6)return[o];
  return[5];
 }
-const VERSION_CAMBIOS=7;   /* 7 = sin muro y mis metas (19); 6 = metas de fuerza (18); 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16); 5 = fortalecimiento para todos (17) */
+const VERSION_CAMBIOS=8;   /* 8 = hoy estoy en roca (21); 7 = sin muro y mis metas (19); 6 = metas de fuerza (18); 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16); 5 = fortalecimiento para todos (17) */
 /* sección 17: dónde se hace el fortalecimiento. pesasAcceso se sigue escribiendo (equivalente) por compatibilidad */
 const LUGARES=[['gimnasio','Gimnasio'],['casa_pesas','Casa con pesas'],['casa_sin','Casa sin material'],['parque','Parque']];
 const LUGAR_IDS=LUGARES.map(x=>x[0]);
@@ -479,6 +480,14 @@ function normExtras(v){
   seen.add(k+x.fecha);out.push({fecha:x.fecha,k:k});
  });
  return out.slice(-200);
+}
+/* sección 21: días marcados «hoy estoy en roca», uno por fecha (manda el último) */
+const HOY_OBJ=[['proyecto','Proyecto'],['volumen','Volumen'],['suave','Suave']];
+function normRocaHoy(v){
+ if(!Array.isArray(v))return[];
+ const m=new Map();
+ v.forEach(x=>{if(x&&typeof x==='object'&&pd(x.fecha))m.set(x.fecha,{fecha:x.fecha,obj:oneOf(x.obj,HOY_OBJ.map(o=>o[0]),'volumen')});});
+ return Array.from(m.values()).sort((p,q)=>p.fecha<q.fecha?-1:1).slice(-200);
 }
 /* sección 18: metas de fuerza transferibles. Ids de progresión, niveles de pierna y lectura del perfil (todo va en `data`) */
 const PROG_IDS=['tr','up','pa','tc','pl','cc'];
@@ -624,7 +633,7 @@ function normAthlete(r){
   horst:normHorst(r.horst),
   nuevoVisto:tb(r.nuevoVisto),
   proyectos:normProyectos(r.proyectos),omitidas:normFechas(r.omitidas),
-  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),extras:normExtras(r.extras),
+  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),extras:normExtras(r.extras),rocaHoy:normRocaHoy(r.rocaHoy),
   cambiosVistos:numOrNull(r.cambiosVistos)!=null?numOrNull(r.cambiosVistos):(tb(r.nuevoVisto)?1:0),
   metaGrado:normMetaGrado(r.metaGrado),encadenes:normEncadenes(r.encadenes),metasMov:normMov(r.metasMov),movEtapas:normMovNum(r.movEtapas,1,3),movCuenta:normMovNum(r.movCuenta,0,999),movHechos:Array.isArray(r.movHechos)?MOV_IDS.filter(id=>r.movHechos.indexOf(id)>=0):[],
   metasFuerza:tb(r.metasFuerza),metas:normMetas(r.metas),metasNivel:normMetasNivel(r.metasNivel),progresiones:normEtapas(r.progresiones),progDesde:normDesde(r.progDesde),metasAviso:String(r.metasAviso||'').slice(0,300)
@@ -1238,6 +1247,11 @@ function reschedule(wk,ctx){
   if(!(d===0&&days[d].n>1)&&!(end===6&&days[end].total>days[end].n))for(let x=d;x<=end;x++){days[x]=Object.assign({},days[x],{n:x-d+1,total:end-d+1});ctx.rd[x+1]=days[x];}
   d=end;
  }
+ recolocar(wk,ctx,pending);
+}
+/* busca otro día de la semana para las sesiones que perdieron el suyo; p.alt = sesión que se queda ese día si no cabe */
+function recolocar(wk,ctx,pending){
+ const days=wk.days,blocked=ctx.blocked;
  const gym=pending.filter(p=>GYM_K.indexOf(p.e.k)>=0).sort((x,y)=>pri(x.e)-pri(y.e)||x.d-y.d);
  const extra=pending.filter(p=>p.e.k==='pesas'||p.e.k==='yoga');
  const free=t=>days[t].k==='descanso'||days[t].k==='yoga'||days[t].k==='pesas';
@@ -1259,6 +1273,9 @@ function reschedule(wk,ctx){
     wk.notes.push('Sesión «'+nameOf(old)+'» se pierde esta semana; no la recuperes amontonando.');return;
    }
   }
+  if(p.alt&&days[p.d].k==='descanso'){
+   days[p.d]=p.alt;wk.notes.push('Vienes de roca: '+DAYTXT[p.d]+' «'+nameOf(p.e)+'» pasa a «'+nameOf(p.alt)+'».');return;
+  }
   wk.notes.push('Sesión «'+nameOf(p.e)+'» se pierde esta semana; no la recuperes amontonando.');
  });
  extra.forEach(p=>{
@@ -1269,6 +1286,81 @@ function reschedule(wk,ctx){
   }
   wk.notes.push('Sesión «'+nameOf(p.e)+'» se pierde esta semana; no la recuperes amontonando.');
  });
+}
+/* ---- «hoy estoy en roca» (sección 21) ---- */
+/* tramos de roca que tocan un día marcado, sobre el calendario de salidas; null si no hay ninguno */
+function rocaHoyMap(a,map,map0){
+ const m=map.slice(),hits=[];
+ (a.rocaHoy||[]).forEach(x=>{
+  const k=daysBetween(map0,pd(x.fecha));
+  if(k<0||k>=m.length||x.fecha<a.inicio||x.fecha===a.evento||isBlocked(a,x.fecha))return;
+  m[k]=Object.assign({n:1,total:1,lugar:'',planned:false},map[k],{obj:x.obj,hoy:true,patron:!!map[k],tranq:x.obj==='suave'});
+  hits.push(k);
+ });
+ if(!hits.length)return null;
+ const on=k=>k>=0&&k<m.length&&!!m[k]&&(m[k].planned||m[k].hoy||!isBlocked(a,fd(addDays(map0,k))));
+ const out=new Array(m.length).fill(null);
+ hits.forEach(h=>{
+  if(out[h])return;
+  let i=h,j=h;while(on(i-1))i--;while(on(j+1))j++;
+  let nuevo=false;for(let k=i;k<=j;k++)if(m[k].hoy&&!m[k].patron)nuevo=true;
+  for(let k=i;k<=j;k++)out[k]=Object.assign({},m[k],nuevo?{n:k-i+1,total:j-i+1}:{});
+ });
+ return out;
+}
+/* rh: domingo anterior … lunes siguiente (como ctx.rd). Los días ya pasados no se tocan */
+function applyRocaHoy(wk,ctx,rh){
+ const days=wk.days,pending=[],gymAt=d=>GYM_K.indexOf(days[d].k)>=0;
+ let last=-1;
+ for(let x=0;x<9;x++)if(rh[x])ctx.rd[x]=rh[x];
+ for(let d=0;d<7;d++){
+  const r=rh[d+1],e=days[d];
+  if(!r)continue;
+  if(!r.hoy){if(e.k==='roca')days[d]=Object.assign({},e,{n:r.n,total:r.total});continue;}
+  if(['roca','descanso','parada'].indexOf(e.k)<0)pending.push({d:d,e:e});
+  if(e.k==='parada')wk.warns.push('Marcaste roca durante una parada ('+DAYS_LONG[d].toLowerCase()+'): valora si conviene escalar.');
+  days[d]=Object.assign({k:'roca',o:d},r);
+  if(!r.patron)last=d;
+ }
+ /* sección 11: con roca, máximo 2 sesiones de gimnasio; sobra la de menor prioridad que aún no pasó */
+ if(last>=0){
+  const c=pending.filter(p=>GYM_K.indexOf(p.e.k)>=0);
+  for(let d=last+1;d<7;d++)if(gymAt(d)&&!days[d].manual)c.push({d:d,e:days[d]});
+  c.sort((x,y)=>pri(y.e)-pri(x.e)||y.d-x.d);
+  let n=[0,1,2,3,4,5,6].filter(gymAt).length+pending.filter(p=>GYM_K.indexOf(p.e.k)>=0).length;
+  for(;n>2&&c.length;n--){
+   const p=c.shift(),i=pending.indexOf(p);
+   if(i>=0)pending.splice(i,1);else days[p.d]={k:'descanso'};
+   wk.notes.push('El día de roca cuenta como sesión intensa: esta semana reemplaza a «'+nameOf(p.e)+'».');
+  }
+ }
+ /* el día siguiente: 48 h para Fuerza y pesas, y nada duro pegado a la roca */
+ for(let d=0;d<7;d++){
+  const pv=rh[d],e=days[d];
+  if(!pv||pv.n!==pv.total||e.manual||(!gymAt(d)&&e.k!=='pesas')||!ruleBreaks(e,d,ctx).length)continue;
+  const alt=gymAt(d)&&pv.total<2?G(SM_K.indexOf(e.k)>=0?'sm_c':'tecnica',{o:d}):null;
+  days[d]={k:'descanso',post:true};pending.push({d:d,e:e,alt:alt});
+ }
+ recolocar(wk,ctx,pending);
+}
+/* qué conviene hacer hoy en roca y por qué (criterio del plan). prev = sesión planificada de ayer */
+function rocaSugerida(a,wk,d,prev,logsArr){
+ const hoy=addDays(wk.mon,d),ayer=fd(addDays(hoy,-1)),td=fd(hoy),e=wk.days[d];
+ const mine=logsArr.filter(l=>l.athleteId===a.id&&!isTestLog(l)),ly=mine.filter(l=>l.fecha===ayer);
+ const S1=(obj,why)=>({obj:obj,why:why});
+ if(mine.some(l=>l.dolor>3&&(l.fecha===ayer||l.fecha===td)))return S1('suave','registraste dolor mayor de 3/10. Si sigue, hoy no escales');
+ if(wk.stop&&wk.stop[d])return S1('suave','estás en una parada; valora si conviene escalar');
+ if(dedosRestricted(wk.inj))return S1('suave','tienes los dedos restringidos');
+ const ev=pd(a.evento),dv=ev?daysBetween(hoy,ev):-1;
+ if(dv>0&&dv<=2)return S1('suave','tu evento es en '+dv+' día'+(dv>1?'s':''));
+ if(wk.taper||wk.eventWeek)return S1('suave','tu evento está cerca');
+ if(wk.exam)return S1('suave','estás en semanas de poco tiempo');
+ if(wk.type==='reentrada')return S1('suave','estás volviendo tras una pausa');
+ if(wk.deload)return S1('suave','es tu semana de descarga');
+ if(e.k==='roca'&&e.n>=3)return S1('suave','es tu día '+e.n+' seguido de roca');
+ if((e.k==='roca'&&e.n===2)||(prev&&prev.k==='roca'&&a.omitidas.indexOf(ayer)<0)||ly.some(l=>l.tipo==='roca'))return S1('volumen','ayer también fue día de roca');
+ if(ly.some(l=>['fuerza','resistencia','potres'].indexOf(l.tipo)>=0||l.rpe>=8)||(!ly.length&&isHard(prev)&&a.omitidas.indexOf(ayer)<0))return S1('volumen','ayer tuviste una sesión dura');
+ return S1('proyecto','llegas sin una sesión dura ayer');
 }
 /* «Mover a…»: se permite siempre; se avisa si rompe una regla */
 function applyMoves(wk,ctx){
@@ -1290,7 +1382,7 @@ function applyMoves(wk,ctx){
 }
 /* sección 17: el día completo nunca va la víspera de Fuerza o roca (tampoco si es el lunes siguiente) */
 function fuerzaEve(wk,ctx){
- const days=wk.days,bad=d=>{const nx=ctx.at(d+1);return!!(nx&&(nx.k==='roca'||nx.k==='fuerza'));};
+ const days=wk.days,bad=d=>{const nx=ctx.at(d+1);return!!(nx&&!(nx.hoy&&!nx.patron)&&(nx.k==='roca'||nx.k==='fuerza'));};
  const post2=d=>{const pv=ctx.rd[d];return!!(pv&&pv.n===pv.total&&pv.total>=2);};
  wk.post2=[0,1,2,3,4,5,6].map(post2);
  days.forEach((e,d)=>{
@@ -1504,6 +1596,7 @@ function generatePlan(a,n,spike,opts){
  const map0=addDays(start,7*m0);
  const isStop=k=>{const w=m0+Math.floor(k/7);if(w<0||w>=TL.length||k<0)return false;if(TL[w].stop[k%7])return true;const d=addDays(map0,k);return smPer.some(x=>!x.roca&&d>=x.i&&d<=x.f);};
  const rmap=buildRocaMap(a,map0,end-m0+1,pat,isStop);
+ const hoyMap=rocaHoyMap(a,rmap,map0);
  const runsAviso=a.freq!=='nunca'?rocaAviso(a.rocaDias):'';
  const rAt=k=>(k>=0&&k<rmap.length)?rmap[k]:null;
  for(let j=0;j<weeks.length;j++){
@@ -1553,20 +1646,22 @@ function generatePlan(a,n,spike,opts){
   const carried=carry;carry=false;
   /* el test del ciclo usa la fecha más reciente hasta esta semana para calcular cargas */
   {const ser=dedoSeries(a,tests,fd(addDays(wk.mon,7))).filter(x=>!x.base);if(ser.length)wk.ea=Object.assign({},wk.ea,{test:ser[ser.length-1].kg});}
-  if(wk.type==='parada')continue;
+  const rh=hoyMap&&[-1,0,1,2,3,4,5,6,7].map(d=>hoyMap[off+d]||null),hoyD=d=>!!(rh&&rh[d+1]&&rh[d+1].hoy);
+  if(wk.type==='parada'){if(rh)applyRocaHoy(wk,{rd:new Array(9).fill(null),blocked:[]},rh);continue;}
   const inj=wk.inj;
   if(wk.type==='sinmuro')wk.smWeek=true;
   const ctx={a:a,pre:wk.pre,forbid:spec.forbid,rd:spec.rd.slice(),blocked:[0,1,2,3,4,5,6].map(d=>isBlocked(a,fd(addDays(wk.mon,d))))};
   ctx.at=d=>{
    if(d>=0&&d<7)return wk.days[d];
    const w=weeks[j+(d<0?-1:1)];
-   if(ctx.rd[d+1])return{k:'roca'};
+   if(ctx.rd[d+1])return{k:'roca',hoy:ctx.rd[d+1].hoy,patron:ctx.rd[d+1].patron};
    return w&&w.days?w.days[d<0?6:0]:null;
   };
   const d0=testDay(wk.days,0);
   if(ctx.blocked.some(x=>x))reschedule(wk,ctx);
   applyMoves(wk,ctx);
   if(ctx.blocked.some(x=>x))reschedule(wk,ctx);
+  if(rh&&rh.some(Boolean))applyRocaHoy(wk,ctx,rh);
   fuerzaEve(wk,ctx);
   wk.days.forEach((e,d)=>{if(e.k==='pesas'){const nx=ctx.at(d+1);e.light=!!(nx&&isHard(nx));}});
   /* sección 13: intermedio y avanzado alternan «Dedos y tracción» / «Piernas y potencia» entre sesiones y semanas */
@@ -1577,13 +1672,13 @@ function generatePlan(a,n,spike,opts){
   assignPrehab(wk,inj);
   if((wk.testDue||carried)&&wk.type==='train'&&!wk.taper&&!wk.eventWeek){
    /* empezando a mitad de semana: la primera sesión de escalada desde la fecha de inicio */
-   const t=wk.pre?wk.days.findIndex((e,x)=>x>=wk.pre&&CLIMB.indexOf(e.k)>=0&&e.k!=='descarga'):testDay(wk.days,d0>=0&&ctx.blocked[d0]?d0+1:0);
+   const t=wk.pre?wk.days.findIndex((e,x)=>x>=wk.pre&&CLIMB.indexOf(e.k)>=0&&e.k!=='descarga'):testDay(wk.days,d0>=0&&(ctx.blocked[d0]||hoyD(d0))?d0+1:0);
    if(t<0){
     if(!carried){carry=true;wk.notes.push('Test: esta semana no hay sesión de escalada donde hacerlo; pasa a la semana siguiente.');}
     else wk.notes.push('Test: no cupo en este ciclo; puedes hacerlo un día que estés descansado desde la pestaña Tests.');
    }else if(dedosRestricted(inj)||wk.abra){wk.days[t].testOff=true;wk.testOff=true;}
    else{wk.days[t].test=true;wk.test=true;}
-   if(t>=0&&d0>=0&&ctx.blocked[d0])wk.notes.push('El test pasa '+DAYTXT[t].replace(/^el /,'al ')+'.');
+   if(t>=0&&d0>=0&&(ctx.blocked[d0]||hoyD(d0)))wk.notes.push('El test pasa '+DAYTXT[t].replace(/^el /,'al ')+'.');
    if(t>=0)wk.revision=true;
   }
  }
@@ -1739,7 +1834,8 @@ const NOVEDADES=[
  {v:4,t:'Movilidad para todos',items:[{x:'Ahora todos pueden hacer movilidad: aparece en tu plan o dentro de una sesión, y puedes añadirla en cualquier día de descanso.',mov:true}]},
  {v:5,t:'Fortalecimiento para todos',items:[{x:'Ahora todos tienen fortalecimiento y puedes hacerlo en gimnasio, en casa (con o sin pesas) o en el parque con calistenia; cada ejercicio trae su variante más fácil y más difícil.',fort:true}]},
  {v:6,t:'Metas de fuerza transferibles',items:[{x:'Nuevo (opcional): Metas de fuerza transferibles, con progresiones por etapas hacia la dominada a un brazo, la pistol, el pie alto, el gancho de talón, la pliometría y la compresión de cadera.',metas:true}]},
- {v:7,t:'Modo sin muro y Mis metas',items:[{x:'Nuevo: Modo sin muro para vacaciones (registra un periodo «Sin muro» en Paradas y el plan cambia a sesiones en casa o parque, con regreso gradual).',sm:true},{x:'Nuevo: Mis metas (grado objetivo con pirámide, metas de fuerza y movimientos de escalada).',go:'metas',b:'Ir a Mis metas'}]}
+ {v:7,t:'Modo sin muro y Mis metas',items:[{x:'Nuevo: Modo sin muro para vacaciones (registra un periodo «Sin muro» en Paradas y el plan cambia a sesiones en casa o parque, con regreso gradual).',sm:true},{x:'Nuevo: Mis metas (grado objetivo con pirámide, metas de fuerza y movimientos de escalada).',go:'metas',b:'Ir a Mis metas'}]},
+ {v:8,t:'Hoy estoy en roca',items:[{x:'Si hoy saliste a roca, márcalo en la tarjeta «Hoy»: el plan te dice qué hacer y reacomoda el resto de la semana.'}]}
 ];
 function pendingNews(a){return NOVEDADES.filter(n=>n.v>(a.cambiosVistos||0));}
 function bloqueoLargo(x){const i=pd(x&&x.ini),f=pd(x&&x.fin);return!!(i&&f&&daysBetween(i,f)>=6);}   /* 7 días o más: sugerir Parada */
@@ -2769,7 +2865,8 @@ function content(e,wk,a,lvl){
   if(e.lugar)add('Lugar',[e.lugar+(tot>1?' · día '+dn+' de '+tot:'')+'.'],[],keep);
   const proj=max=>X('Proyecto',1,{id:'roca-proyecto',reps:'hasta '+max+' pegues',int:'al límite',d:1500,bloque:B('proyecto',max),como:'Repasa la secuencia entre pegues y abrígate mientras descansas.'});
   const volEx=(n,nm,int)=>X(nm,n,{reps:'1 vía',int:int,d:600,bloque:R_VOL(),como:'Muchas vías con buena técnica y sin prisa.'});
-  if(tot===1){
+  if(e.hoy&&e.tranq)add('Roca tranquila',['Hoy suave: vías cómodas y buena técnica, sin forzar el límite. Para ante cualquier dolor.'],[volEx(lv(lvl,3,5),'Vías cómodas','sin forzar')],main);
+  else if(tot===1){
    if(vol)add('Volumen',['Vías de volumen 1-2 grados por debajo de tu máximo, muchas y con buena técnica.'],[volEx(lv(lvl,4,8),'Vías de volumen','1-2 grados bajo tu máximo')],main);
    else if(e.tranq)add('Roca tranquila',['Semana de descarga: vías cómodas, sin forzar el límite.'],[volEx(lv(lvl,4,8),'Vías cómodas','sin forzar')],main);
    else add('Proyecto',['3-4 pegues al proyecto con 20-30 min de descanso.','Termina con 1-2 vías de volumen.'],[proj(lv(lvl,3,4)),volEx(lv(lvl,1,2),'Vías de volumen para cerrar','fácil a moderado')],main);
@@ -2780,7 +2877,8 @@ function content(e,wk,a,lvl){
    else if(dn===2){const p=proj(2);p.opcional=true;add('Volumen o a vista',['Día 2: vías de volumen o a vista 1-2 grados por debajo de tu máximo.','Proyecto solo si te sientes fresco y sin dolor de dedos (máximo 2 pegues).'],[volEx(lv(lvl,4,8),'Vías de volumen o a vista','1-2 grados bajo tu máximo'),p],main);}
    else add('Volumen suave y técnica',['Día '+dn+': volumen suave y técnica, sin forzar el límite.','Para ante dolor de dedos o codo.'],[volEx(lv(lvl,3,5),'Vías suaves de técnica','fácil')],main);
   }
-  o.why=tot>1?'Cada día de roca cuenta como sesión intensa: se reparte el esfuerzo entre los días, con el día anterior en descanso y el siguiente en recuperación.':'Un día de roca cuenta como sesión intensa; se deja el día anterior en descanso.';o.src=tot>1?'criterio del plan y regla 4 (fuente 12)':'regla 4 (fuente 12)';
+  if(e.hoy)o.secs[o.secs.length-1].notas.push('Si hoy es bloque en roca: la misma idea con bloques en lugar de vías y 3-5 min de descanso entre pegues.');
+  o.why=e.hoy&&tot===1?'Marcaste que hoy estás en roca: cuenta como sesión intensa y el resto de la semana se reacomoda.':tot>1?'Cada día de roca cuenta como sesión intensa: se reparte el esfuerzo entre los días, con el día anterior en descanso y el siguiente en recuperación.':'Un día de roca cuenta como sesión intensa; se deja el día anterior en descanso.';o.src=tot>1?'criterio del plan y regla 4 (fuente 12)':'regla 4 (fuente 12)';
  }else if(k==='evento'){
   o.min=0;warm();add('Evento',['Día de la competencia o salida objetivo.'],[X('Competencia o salida objetivo',1,{reps:'1 jornada',int:'tu máximo',como:'Guarda energía entre rondas o pegues y abrígate.'})],keep);o.why='La semana anterior se hizo la puesta a punto.';o.src='fuente 12 y T4C';
  }else if(k==='puesta'){
@@ -3556,17 +3654,27 @@ function recentWeeks(a,tests){
  const cw=defaultWeek(a),from=Math.max(0,cw-3);
  return generatePlan(a,cw-from+1,loadSpike(logs,a.id,today()).spike,{from:from,tests:tests}).weeks;
 }
+/* tarjeta Hoy (sección 21): marcar roca, elegir objetivo y ver qué hacer */
+function rocaHoyHtml(a,wk,d,prev,c){
+ const e=wk.days[d];
+ if(e.k!=='roca')return'<div class="actions"><button type="button" class="btn" data-act="rocahoy">Hoy estoy en roca</button></div>';
+ const g=rocaSugerida(a,wk,d,prev,logs),cur=e.tranq?'suave':e.obj==='volumen'?'volumen':'proyecto',nm=HOY_OBJ.find(o=>o[0]===g.obj)[1];
+ return'<p>Sugerencia para hoy: <b>'+nm+'</b>, porque '+esc(g.why)+'.</p>'+
+  '<div class="lugar tres" role="group" aria-label="Objetivo de hoy en roca"><p>¿Qué quieres hacer?</p><div>'+HOY_OBJ.map(o=>'<button type="button" class="btn" data-act="rocaobj" data-obj="'+o[0]+'" aria-pressed="'+(o[0]===cur)+'">'+o[1]+'</button>').join('')+'</div></div>'+
+  c.secs.filter(s=>!s.seg).map(secHtml).join('')+
+  (e.hoy?'<div class="actions"><button type="button" class="btn" data-act="rocano">'+(e.patron?'Volver a lo planificado':'Ya no estoy en roca')+'</button></div>':'');
+}
 function todayHtml(a,weeks){
  const td=fd(today()),wk=weeks[weeks.length-1],d=(today().getDay()+6)%7,done=doneDates(a,logs);
  let h='<div class="card hoy" id="hoy"><h2>Hoy · '+DAYS_LONG[d].toLowerCase()+' '+dlabel(today())+'</h2>';
  if(td<a.inicio)h+='<p>Tu plan empieza el '+esc(dlabel(pd(a.inicio)))+'.</p>';
  else{
-  const e=wk.days[d];
-  if(e.k==='descanso'||e.k==='parada')h+='<p>'+(e.k==='parada'?'Estás en parada: sin sesiones.':e.bloq?'Marcaste que hoy no puedes entrenar.':'Hoy toca descanso.')+'</p>'+(done.has(td)?'<p class="st ok">✓ Sesión registrada hoy</p>':'')+(e.k==='descanso'&&!e.bloq?'<div class="actions">'+restBtns(e,td,wk.exam).replace(/btn sm/g,'btn')+'</div>':'');
+  const e=wk.days[d],pw=weeks[weeks.length-2],prev=d?wk.days[d-1]:pw?pw.days[6]:null;
+  if(e.k==='descanso'||e.k==='parada')h+='<p>'+(e.k==='parada'?'Estás en parada: sin sesiones.':e.bloq?'Marcaste que hoy no puedes entrenar.':'Hoy toca descanso.')+'</p>'+(done.has(td)?'<p class="st ok">✓ Sesión registrada hoy</p>':'')+(e.k==='descanso'&&!e.bloq?'<div class="actions">'+restBtns(e,td,wk.exam).replace(/btn sm/g,'btn')+'</div>':'')+rocaHoyHtml(a,wk,d,prev);
   else{
    const c=content(e,wk,a,wk.lvl.lvl);
    h+='<p><b>'+esc(c.name)+'</b>'+(c.min?' · ~'+c.min+' min':'')+'</p>'+(done.has(td)?'<p class="st ok">✓ Hecha</p>':'')+
-    (e.k==='evento'?'':'<div class="actions"><button type="button" class="btn primary big" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button>'+(e.extra?movBtn(e.k==='pesas'?'fortdel':'movdel',td,'Quitar').replace('btn sm','btn'):'')+'</div>');
+    (e.k==='evento'?'':'<div class="actions"><button type="button" class="btn primary big" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button>'+(e.extra?movBtn(e.k==='pesas'?'fortdel':'movdel',td,'Quitar').replace('btn sm','btn'):'')+'</div>'+rocaHoyHtml(a,wk,d,prev,c));
   }
  }
  const ad=adherence(a,weeks,logs,td),f=x=>x.plan?x.hechas+' de '+x.plan+' ('+Math.round(100*x.hechas/x.plan)+' %)':'sin sesiones';
@@ -4009,7 +4117,7 @@ function profileError(v,paso){
 /* perfil a guardar: lo del formulario más lo que no se edita ahí */
 function buildProfile(v,id,prevA){
  const keep={};['metasFuerza','metas','metasNivel','metaGrado','encadenes','metasMov','movEtapas','movCuenta','movHechos'].forEach(k=>{if(prevA)keep[k]=prevA[k];});
- const a0=normAthlete(Object.assign({},v,keep,{id:id,progresiones:prevA?prevA.progresiones:{},progDesde:prevA?prevA.progDesde:{},metasAviso:prevA?prevA.metasAviso:'',revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],lugares:prevA?prevA.lugares:{},proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
+ const a0=normAthlete(Object.assign({},v,keep,{id:id,progresiones:prevA?prevA.progresiones:{},progDesde:prevA?prevA.progDesde:{},metasAviso:prevA?prevA.metasAviso:'',revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],rocaHoy:prevA?prevA.rocaHoy:[],lugares:prevA?prevA.lugares:{},proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
  return assignStages(a0,prevA);
 }
 const PASOS=['Tú','Tu semana','Salud','Preferencias'];
@@ -4326,16 +4434,27 @@ function render(){
 }
 
 /* ---- días no disponibles y movimientos (14.4) ---- */
-function changeDays(a,bloqueos,movimientos,msg){
- const prev={aid:a.id,bloqueos:a.bloqueos,movimientos:a.movimientos,msg:msg};
+/* mas: otros campos del perfil que cambian a la vez y también se deshacen */
+function changeDays(a,bloqueos,movimientos,msg,mas){
+ const prev={aid:a.id,msg:msg,campos:{bloqueos:a.bloqueos,movimientos:a.movimientos}};
+ Object.keys(mas||{}).forEach(k=>{prev.campos[k]=a[k];});
  S.draft.perfil=null;
- return putAthlete(normAthlete(Object.assign({},a,{bloqueos:bloqueos,movimientos:movimientos})),{onOk:()=>{S.undo=prev;toast(msg);}});
+ return putAthlete(normAthlete(Object.assign({},a,{bloqueos:bloqueos,movimientos:movimientos},mas)),{onOk:()=>{S.undo=prev;toast(msg);}});
 }
 function blockDate(date){
  const a=curAthlete();if(!a)return;
  if(isBlocked(a,date)){toast('Ese día ya está marcado como no disponible');render();return;}
  /* los cambios manuales que apuntaban a ese día dejan de aplicar */
- changeDays(a,a.bloqueos.concat([{ini:date,fin:date,motivo:''}]),a.movimientos.filter(m=>m.a!==date),'Marcaste que no puedes entrenar el '+dlabel(pd(date))+'. La semana se reorganizó.');
+ changeDays(a,a.bloqueos.concat([{ini:date,fin:date,motivo:''}]),a.movimientos.filter(m=>m.a!==date),'Marcaste que no puedes entrenar el '+dlabel(pd(date))+'. La semana se reorganizó.',{rocaHoy:a.rocaHoy.filter(x=>x.fecha!==date)});
+}
+/* «hoy estoy en roca»: obj vacío = lo que sugiere el plan; null = quitar la marca */
+function setRocaHoy(obj){
+ const a=curAthlete(),date=fd(today());if(!a||date<a.inicio)return;
+ const rest=a.rocaHoy.filter(x=>x.fecha!==date);
+ S.week=null;S.cal=null;
+ if(obj===null){changeDays(a,a.bloqueos,a.movimientos,'Quitaste la roca de hoy. La semana vuelve a su plan.',{rocaHoy:rest});return;}
+ if(!obj){const ws=recentWeeks(a,testsOf(a)),wk=ws[ws.length-1],d=(today().getDay()+6)%7,pw=ws[ws.length-2];obj=rocaSugerida(a,wk,d,d?wk.days[d-1]:pw?pw.days[6]:null,logs).obj;}
+ changeDays(a,unblockDate(a.bloqueos,date),a.movimientos,'Hoy estás en roca · '+HOY_OBJ.find(o=>o[0]===obj)[1]+'. El resto de la semana se reacomodó.',{rocaHoy:rest.concat([{fecha:date,obj:obj}]),extras:a.extras.filter(x=>x.fecha!==date)});
 }
 function setExtra(date,k,on){
  const a=curAthlete();if(!a||!pd(date))return;
@@ -4858,9 +4977,12 @@ document.addEventListener('click',ev=>{
  else if(act==='fortadd'||act==='fortdel'){setExtra(b.getAttribute('data-date'),'pesas',act==='fortadd');}
  else if(act==='block'){blockDate(b.getAttribute('data-date'));}
  else if(act==='blocktoday'){S.week=null;S.cal=null;blockDate(fd(today()));}
+ else if(act==='rocahoy'){setRocaHoy('');}
+ else if(act==='rocaobj'){const o=b.getAttribute('data-obj');if(HOY_OBJ.some(x=>x[0]===o))setRocaHoy(o);}
+ else if(act==='rocano'){setRocaHoy(null);}
  else if(act==='unblock'){const a=curAthlete(),date=b.getAttribute('data-date');if(a)changeDays(a,unblockDate(a.bloqueos,date),a.movimientos,'Quitaste el bloqueo del '+dlabel(pd(date))+'.');}
  else if(act==='move'){moveSession(b);}
- else if(act==='undo'){const a=curAthlete(),u=S.undo;if(a&&u&&u.aid===a.id){S.undo=null;S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,{bloqueos:u.bloqueos,movimientos:u.movimientos})),{onOk:()=>{toast('Cambio deshecho');}});}}
+ else if(act==='undo'){const a=curAthlete(),u=S.undo;if(a&&u&&u.aid===a.id){S.undo=null;S.draft.perfil=null;putAthlete(normAthlete(Object.assign({},a,u.campos)),{onOk:()=>{toast('Cambio deshecho');}});}}
  else if(act==='blqadd'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile();v.bloqueos.push({ini:fd(today()),fin:fd(today()),motivo:''});render();}}
  else if(act==='blqdel'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile();v.bloqueos.splice(Number(b.getAttribute('data-i')),1);render();}}
  else if(act==='blqpar'){if(S.draft.perfil){const v=S.draft.perfil.v=collectProfile(),i=Number(b.getAttribute('data-i')),x=v.bloqueos[i];if(x){v.paradas.push({ini:x.ini,fin:x.fin,motivo:'otro',zona:'',recuperada:false});v.bloqueos.splice(i,1);render();toast('Pasado a Paradas: revisa el motivo y guarda');}}}
