@@ -156,10 +156,10 @@ const CLIMB=['tecnica','fuerza','resistencia','potres','aerobica','descarga','ro
 }
 /* (h) novedades v3 */
 {
- assert.strictEqual(T.VERSION_CAMBIOS,8);
- const p=mk({cambiosVistos:2,nuevoVisto:true});assert.deepStrictEqual(T.pendingNews(p).map(n=>n.v),[3,4,5,6,7,8]);
+ assert.strictEqual(T.VERSION_CAMBIOS,9);
+ const p=mk({cambiosVistos:2,nuevoVisto:true});assert.deepStrictEqual(T.pendingNews(p).map(n=>n.v),[3,4,5,6,7,8,9]);
  const h=T.newsHtml(p);assert(/series, repeticiones y descanso/.test(h)&&/data-to="plan"/.test(h)&&!/cronómetros/i.test(h));
- assert.strictEqual(T.newsHtml(mk({cambiosVistos:8})),'');
+ assert.strictEqual(T.newsHtml(mk({cambiosVistos:9})),'');
  console.log('(h) OK perfil con cambiosVistos=2 solo ve la v3');
 }
 console.log('TEST15 OK');

@@ -432,7 +432,7 @@ function normRocaDias(r){
  if(r.diaRoca!=null&&r.diaRoca!==''&&Number.isInteger(o)&&o>=0&&o<=6)return[o];
  return[5];
 }
-const VERSION_CAMBIOS=8;   /* 8 = hoy estoy en roca (21); 7 = sin muro y mis metas (19); 6 = metas de fuerza (18); 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16); 5 = fortalecimiento para todos (17) */
+const VERSION_CAMBIOS=9;   /* 9 = descanso por sesión de muro (22); 8 = hoy estoy en roca (21); 7 = sin muro y mis metas (19); 6 = metas de fuerza (18); 1 = sección 13; 2 = tests guiados, días bloqueados, cronómetros (14); 3 = dosis, intentos y modo entrenar (15); 4 = movilidad para todos (16); 5 = fortalecimiento para todos (17) */
 /* sección 17: dónde se hace el fortalecimiento. pesasAcceso se sigue escribiendo (equivalente) por compatibilidad */
 const LUGARES=[['gimnasio','Gimnasio'],['casa_pesas','Casa con pesas'],['casa_sin','Casa sin material'],['parque','Parque']];
 const LUGAR_IDS=LUGARES.map(x=>x[0]);
@@ -487,6 +487,14 @@ function normRocaHoy(v){
  if(!Array.isArray(v))return[];
  const m=new Map();
  v.forEach(x=>{if(x&&typeof x==='object'&&pd(x.fecha))m.set(x.fecha,{fecha:x.fecha,obj:oneOf(x.obj,HOY_OBJ.map(o=>o[0]),'volumen')});});
+ return Array.from(m.values()).sort((p,q)=>p.fecha<q.fecha?-1:1).slice(-200);
+}
+/* sección 22: descansos cambiados por una sesión de muro, uno por fecha (manda el último) */
+const MURO_K=[['fuerza','Fuerza en muro'],['resistencia','Resistencia en muro'],['tecnica','Técnica en muro']];
+function normMuro(v){
+ if(!Array.isArray(v))return[];
+ const m=new Map();
+ v.forEach(x=>{if(x&&typeof x==='object'&&pd(x.fecha)&&MURO_K.some(o=>o[0]===x.k))m.set(x.fecha,{fecha:x.fecha,k:x.k});});
  return Array.from(m.values()).sort((p,q)=>p.fecha<q.fecha?-1:1).slice(-200);
 }
 /* sección 18: metas de fuerza transferibles. Ids de progresión, niveles de pierna y lectura del perfil (todo va en `data`) */
@@ -633,7 +641,7 @@ function normAthlete(r){
   horst:normHorst(r.horst),
   nuevoVisto:tb(r.nuevoVisto),
   proyectos:normProyectos(r.proyectos),omitidas:normFechas(r.omitidas),
-  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),extras:normExtras(r.extras),rocaHoy:normRocaHoy(r.rocaHoy),
+  bloqueos:normBloqueos(r.bloqueos),movimientos:normMovimientos(r.movimientos),extras:normExtras(r.extras),rocaHoy:normRocaHoy(r.rocaHoy),muro:normMuro(r.muro),
   cambiosVistos:numOrNull(r.cambiosVistos)!=null?numOrNull(r.cambiosVistos):(tb(r.nuevoVisto)?1:0),
   metaGrado:normMetaGrado(r.metaGrado),encadenes:normEncadenes(r.encadenes),metasMov:normMov(r.metasMov),movEtapas:normMovNum(r.movEtapas,1,3),movCuenta:normMovNum(r.movCuenta,0,999),movHechos:Array.isArray(r.movHechos)?MOV_IDS.filter(id=>r.movHechos.indexOf(id)>=0):[],
   metasFuerza:tb(r.metasFuerza),metas:normMetas(r.metas),metasNivel:normMetasNivel(r.metasNivel),progresiones:normEtapas(r.progresiones),progDesde:normDesde(r.progDesde),metasAviso:String(r.metasAviso||'').slice(0,300)
@@ -1274,7 +1282,7 @@ function recolocar(wk,ctx,pending){
    }
   }
   if(p.alt&&days[p.d].k==='descanso'){
-   days[p.d]=p.alt;wk.notes.push('Vienes de roca: '+DAYTXT[p.d]+' «'+nameOf(p.e)+'» pasa a «'+nameOf(p.alt)+'».');return;
+   days[p.d]=p.alt;wk.notes.push((p.altTxt||'Vienes de roca')+': '+DAYTXT[p.d]+' «'+nameOf(p.e)+'» pasa a «'+nameOf(p.alt)+'».');return;
   }
   wk.notes.push('Sesión «'+nameOf(p.e)+'» se pierde esta semana; no la recuperes amontonando.');
  });
@@ -1343,6 +1351,45 @@ function applyRocaHoy(wk,ctx,rh){
  }
  recolocar(wk,ctx,pending);
 }
+/* sección 22: un descanso pasa a sesión de muro. Primero se adelanta la sesión igual que venía después;
+   si no hay, y la semana se pasa de sesiones, sobra la de menor prioridad. Los días anteriores no se tocan */
+function applyMuro(wk,ctx){
+ const days=wk.days,gymAt=d=>GYM_K.indexOf(days[d].k)>=0;
+ (ctx.a.muro||[]).forEach(m=>{
+  const d=daysBetween(wk.mon,pd(m.fecha));
+  if(d<(wk.pre||0)||d>6||m.fecha<ctx.a.inicio||ctx.blocked[d]||['descanso','yoga','pesas'].indexOf(days[d].k)<0)return;
+  const sm=!!(wk.smDays&&wk.smDays[d]),k=sm?SM_DE[m.k]:wk.exam&&m.k==='fuerza'?'corta_fuerza':wk.exam&&m.k==='tecnica'?'corta_libre':m.k;
+  const old=days[d],e=G(k,{o:d,muro:true}),dia=DAYS_LONG[d].toLowerCase(),later=[],pending=[];
+  if((k==='fuerza'||k==='corta_fuerza')&&dedosRestricted(wk.inj))e.sub=true;
+  days[d]=e;ctx.muroD=ctx.muroD==null?d:Math.max(ctx.muroD,d);
+  if(old.k!=='descanso')pending.push({d:d,e:old});
+  for(let x=d+1;x<7;x++)if(gymAt(x)&&!days[x].manual&&!days[x].muro)later.push(x);
+  const same=later.find(x=>days[x].k===k||(SM_DE[m.k]&&days[x].k===SM_DE[m.k]));
+  if(same!=null){
+   wk.notes.push('Adelantaste «'+nameOf(days[same])+'» del '+DAYS_LONG[same].toLowerCase()+' al '+dia+': ese día pasa a descanso.');
+   days[same]={k:'descanso',bloq:!!ctx.blocked[same]};
+  }else{
+   const max=days.some(x=>x.k==='roca')?2:3,n=[0,1,2,3,4,5,6].filter(gymAt).length;
+   if(n>max&&later.length){
+    const x=later.sort((p,q)=>pri(days[q])-pri(days[p])||q-p)[0];
+    wk.notes.push('«'+nameOf(e)+'» del '+dia+' reemplaza esta semana a «'+nameOf(days[x])+'» del '+DAYS_LONG[x].toLowerCase()+', para no sumar carga.');
+    days[x]={k:'descanso',bloq:!!ctx.blocked[x]};
+   }else if(n>max)wk.warns.push('Con «'+nameOf(e)+'» del '+dia+' esta semana suma '+n+' sesiones de escalada, más de lo recomendado: baja el volumen y para si pierdes calidad.');
+   else wk.notes.push('Añadiste «'+nameOf(e)+'» el '+dia+'.');
+  }
+  /* nada duro pegado al día siguiente: se mueve más adelante o baja a técnica */
+  const y=d+1;
+  if(isHard(e)&&y<7&&gymAt(y)&&isHard(days[y])&&!days[y].manual&&!days[y].muro){
+   const q=days[y],smq=SM_K.indexOf(q.k)>=0;
+   days[y]={k:'descanso'};pending.push({d:y,e:q,alt:G(smq?'sm_c':wk.exam?'corta_libre':'tecnica',{o:y}),altTxt:'Para dejar 48 h entre sesiones duras'});
+  }
+  recolocar(wk,ctx,pending);
+  const br=ruleBreaks(e,d,ctx).filter(x=>x.indexOf('no es uno de tus días')!==0);
+  if(br.length)wk.warns.push('Cambiaste el descanso del '+dia+' por «'+nameOf(e)+'»: '+br.join('; ')+'. Si llegas cansado o con molestias, haz técnica suave.');
+  if(wk.deload&&isHard(e))wk.warns.push('Es tu semana de descarga: haz «'+nameOf(e)+'» corta y sin llegar al fallo.');
+  if(!days.some(x=>x.k==='descanso'||x.k==='parada'))wk.warns.push('Era tu único día de descanso de la semana: si mañana te sientes cansado, descansa.');
+ });
+}
 /* qué conviene hacer hoy en roca y por qué (criterio del plan). prev = sesión planificada de ayer */
 function rocaSugerida(a,wk,d,prev,logsArr){
  const hoy=addDays(wk.mon,d),ayer=fd(addDays(hoy,-1)),td=fd(hoy),e=wk.days[d];
@@ -1382,13 +1429,13 @@ function applyMoves(wk,ctx){
 }
 /* sección 17: el día completo nunca va la víspera de Fuerza o roca (tampoco si es el lunes siguiente) */
 function fuerzaEve(wk,ctx){
- const days=wk.days,bad=d=>{const nx=ctx.at(d+1);return!!(nx&&!(nx.hoy&&!nx.patron)&&(nx.k==='roca'||nx.k==='fuerza'));};
+ const days=wk.days,bad=d=>{const nx=ctx.at(d+1);return!!(nx&&!(nx.hoy&&!nx.patron)&&!nx.muro&&(nx.k==='roca'||nx.k==='fuerza'));};
  const post2=d=>{const pv=ctx.rd[d];return!!(pv&&pv.n===pv.total&&pv.total>=2);};
  wk.post2=[0,1,2,3,4,5,6].map(post2);
  days.forEach((e,d)=>{
   if(e.k!=='pesas'||e.manual||!bad(d))return;
   let t=-1;
-  for(let x=0;x<7;x++)if(days[x].k==='descanso'&&!days[x].bloq&&!bad(x)&&!ruleBreaks(e,x,ctx).length){t=x;break;}
+  for(let x=ctx.muroD==null?0:ctx.muroD+1;x<7;x++)if(days[x].k==='descanso'&&!days[x].bloq&&!bad(x)&&!ruleBreaks(e,x,ctx).length){t=x;break;}
   days[d]={k:'descanso'};
   if(t>=0)days[t]=Object.assign({},e,{o:t});
  });
@@ -1662,6 +1709,7 @@ function generatePlan(a,n,spike,opts){
   applyMoves(wk,ctx);
   if(ctx.blocked.some(x=>x))reschedule(wk,ctx);
   if(rh&&rh.some(Boolean))applyRocaHoy(wk,ctx,rh);
+  if(a.muro&&a.muro.length)applyMuro(wk,ctx);
   fuerzaEve(wk,ctx);
   wk.days.forEach((e,d)=>{if(e.k==='pesas'){const nx=ctx.at(d+1);e.light=!!(nx&&isHard(nx));}});
   /* sección 13: intermedio y avanzado alternan «Dedos y tracción» / «Piernas y potencia» entre sesiones y semanas */
@@ -1672,7 +1720,8 @@ function generatePlan(a,n,spike,opts){
   assignPrehab(wk,inj);
   if((wk.testDue||carried)&&wk.type==='train'&&!wk.taper&&!wk.eventWeek){
    /* empezando a mitad de semana: la primera sesión de escalada desde la fecha de inicio */
-   const t=wk.pre?wk.days.findIndex((e,x)=>x>=wk.pre&&CLIMB.indexOf(e.k)>=0&&e.k!=='descarga'):testDay(wk.days,d0>=0&&(ctx.blocked[d0]||hoyD(d0))?d0+1:0);
+   let t=wk.pre?wk.days.findIndex((e,x)=>x>=wk.pre&&CLIMB.indexOf(e.k)>=0&&e.k!=='descarga'):testDay(wk.days,d0>=0&&(ctx.blocked[d0]||hoyD(d0))?d0+1:0);
+   if(t>=0&&wk.days[t].muro&&d0>=wk.pre&&d0>=0&&d0<t&&CLIMB.indexOf(wk.days[d0].k)>=0)t=d0;   /* el test no se va de un día anterior a la sesión cambiada */
    if(t<0){
     if(!carried){carry=true;wk.notes.push('Test: esta semana no hay sesión de escalada donde hacerlo; pasa a la semana siguiente.');}
     else wk.notes.push('Test: no cupo en este ciclo; puedes hacerlo un día que estés descansado desde la pestaña Tests.');
@@ -1835,7 +1884,8 @@ const NOVEDADES=[
  {v:5,t:'Fortalecimiento para todos',items:[{x:'Ahora todos tienen fortalecimiento y puedes hacerlo en gimnasio, en casa (con o sin pesas) o en el parque con calistenia; cada ejercicio trae su variante más fácil y más difícil.',fort:true}]},
  {v:6,t:'Metas de fuerza transferibles',items:[{x:'Nuevo (opcional): Metas de fuerza transferibles, con progresiones por etapas hacia la dominada a un brazo, la pistol, el pie alto, el gancho de talón, la pliometría y la compresión de cadera.',metas:true}]},
  {v:7,t:'Modo sin muro y Mis metas',items:[{x:'Nuevo: Modo sin muro para vacaciones (registra un periodo «Sin muro» en Paradas y el plan cambia a sesiones en casa o parque, con regreso gradual).',sm:true},{x:'Nuevo: Mis metas (grado objetivo con pirámide, metas de fuerza y movimientos de escalada).',go:'metas',b:'Ir a Mis metas'}]},
- {v:8,t:'Hoy estoy en roca',items:[{x:'Si hoy saliste a roca, márcalo en la tarjeta «Hoy»: el plan te dice qué hacer y reacomoda el resto de la semana.'}]}
+ {v:8,t:'Hoy estoy en roca',items:[{x:'Si hoy saliste a roca, márcalo en la tarjeta «Hoy»: el plan te dice qué hacer y reacomoda el resto de la semana.'}]},
+ {v:9,t:'Cambiar un descanso por muro',items:[{x:'Si te toca descanso y quieres escalar, cámbialo por fuerza, resistencia o técnica en muro desde la tarjeta «Hoy» o en el menú ⋯ del día: el plan reacomoda el resto de la semana.',go:'plan',b:'Ver mi semana'}]}
 ];
 function pendingNews(a){return NOVEDADES.filter(n=>n.v>(a.cambiosVistos||0));}
 function bloqueoLargo(x){const i=pd(x&&x.ini),f=pd(x&&x.fin);return!!(i&&f&&daysBetween(i,f)>=6);}   /* 7 días o más: sugerir Parada */
@@ -3523,7 +3573,7 @@ function blkSub(e){
 function movBtn(act,date,txt){return'<button type="button" class="btn sm" data-act="'+act+'" data-date="'+date+'">'+txt+'</button>';}
 /* botones de día de descanso: movilidad (16) y fortalecimiento (17) */
 function restBtns(e,date,exam){
- return movBtn('movadd',date,'Añadir movilidad este día')+(e.post2?'<p class="st">Sin fortalecimiento: vienes de roca</p>':movBtn('fortadd',date,exam?'Añadir fortalecimiento en casa (25 min)':'Añadir fortalecimiento este día'));
+ return(date>=fd(today())?MURO_K.map(o=>movBtn('muroadd',date,'Cambiar por '+o[1].charAt(0).toLowerCase()+o[1].slice(1)).replace('data-act','data-k="'+o[0]+'" data-act')).join(''):'')+movBtn('movadd',date,'Añadir movilidad este día')+(e.post2?'<p class="st">Sin fortalecimiento: vienes de roca</p>':movBtn('fortadd',date,exam?'Añadir fortalecimiento en casa (25 min)':'Añadir fortalecimiento este día'));
 }
 function dayCell(a,wk,e,d,done,td){
  const dt=addDays(wk.mon,d),date=fd(dt),st=done?dayStatus(a,e,date,done,td):'',past=date<td;
@@ -3533,6 +3583,7 @@ function dayCell(a,wk,e,d,done,td){
  else if(st==='pendiente'){h+='<p class="st">pendiente</p>';m+='<button type="button" class="btn sm" data-act="regpast" data-date="'+date+'" data-k="'+esc(e.k)+'">Registrar</button><button type="button" class="btn sm" data-act="omit" data-date="'+date+'">No la hice</button>';}
  else if(st==='omitida'){h+='<p class="st">no la hice</p>';m+='<button type="button" class="btn sm" data-act="unomit" data-date="'+date+'">Deshacer</button>';}
  if(isBlocked(a,date))m+='<button type="button" class="btn sm" data-act="unblock" data-date="'+date+'">Quitar bloqueo</button>';
+ else if(e.muro)m+=movBtn('murodel',date,'Volver a descanso')+(past?'':movBtn('block',date,'No puedo este día'));
  else if(e.extra)m+=movBtn(e.k==='pesas'?'fortdel':'movdel',date,'Quitar');
  else if(e.k==='descanso'&&!e.bloq&&date>=a.inicio)m+=restBtns(e,date,wk.exam);
  else if(!st&&!past&&e.k!=='descanso'&&e.k!=='parada')m+='<button type="button" class="btn sm" data-act="block" data-date="'+date+'">No puedo este día</button>'+moveHtml(wk,e,d,true);
@@ -3542,7 +3593,7 @@ function dayCell(a,wk,e,d,done,td){
 }
 /* «Mover a…»: en el menú del día (compact) o plegado dentro de la sesión */
 function moveHtml(wk,e,d,compact){
- if(['roca','evento'].indexOf(e.k)>=0||e.extra||wk.type==='parada')return'';
+ if(['roca','evento'].indexOf(e.k)>=0||e.extra||e.muro||wk.type==='parada')return'';
  const opts=[0,1,2,3,4,5,6].filter(x=>x!==d&&!wk.days[x].pre&&['roca','parada','evento'].indexOf(wk.days[x].k)<0).map(x=>[fd(addDays(wk.mon,x)),DAYS_LONG[x]+' '+dlabel(addDays(wk.mon,x))]);
  if(!opts.length)return'';
  const id=(compact?'mw-':'mv-')+d;
@@ -3674,7 +3725,7 @@ function todayHtml(a,weeks){
   else{
    const c=content(e,wk,a,wk.lvl.lvl);
    h+='<p><b>'+esc(c.name)+'</b>'+(c.min?' · ~'+c.min+' min':'')+'</p>'+(done.has(td)?'<p class="st ok">✓ Hecha</p>':'')+
-    (e.k==='evento'?'':'<div class="actions"><button type="button" class="btn primary big" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button>'+(e.extra?movBtn(e.k==='pesas'?'fortdel':'movdel',td,'Quitar').replace('btn sm','btn'):'')+'</div>'+rocaHoyHtml(a,wk,d,prev,c));
+    (e.k==='evento'?'':'<div class="actions"><button type="button" class="btn primary big" data-act="tstart" data-w="'+wk.i+'" data-d="'+d+'">Empezar sesión</button>'+(e.extra?movBtn(e.k==='pesas'?'fortdel':'movdel',td,'Quitar').replace('btn sm','btn'):e.muro?movBtn('murodel',td,'Volver a descanso').replace('btn sm','btn'):'')+'</div>'+rocaHoyHtml(a,wk,d,prev,c));
   }
  }
  const ad=adherence(a,weeks,logs,td),f=x=>x.plan?x.hechas+' de '+x.plan+' ('+Math.round(100*x.hechas/x.plan)+' %)':'sin sesiones';
@@ -3954,6 +4005,7 @@ function viewPlan(){
   h+='<p class="why">Por qué: '+esc(c.why)+' ('+esc(c.src)+')</p>';
   if(e.extra)h+='<div class="actions">'+movBtn(e.k==='pesas'?'fortdel':'movdel',date,'Quitar').replace('btn sm','btn')+'</div>';
   else if(!isBlocked(a,date)&&date>=td)h+='<div class="actions"><button type="button" class="btn" data-act="block" data-date="'+date+'">No puedo este día</button></div>';
+  if(e.muro)h+='<div class="actions">'+movBtn('murodel',date,'Volver a descanso').replace('btn sm','btn')+'</div>';
   h+=moveHtml(wk,e,d)+'</details></article>';
  });
  if(!any)h+='<p class="sub">'+(wk.type==='parada'?'Parada: sin sesiones.':'No hay sesiones esta semana.')+'</p>';
@@ -4117,7 +4169,7 @@ function profileError(v,paso){
 /* perfil a guardar: lo del formulario más lo que no se edita ahí */
 function buildProfile(v,id,prevA){
  const keep={};['metasFuerza','metas','metasNivel','metaGrado','encadenes','metasMov','movEtapas','movCuenta','movHechos'].forEach(k=>{if(prevA)keep[k]=prevA[k];});
- const a0=normAthlete(Object.assign({},v,keep,{id:id,progresiones:prevA?prevA.progresiones:{},progDesde:prevA?prevA.progDesde:{},metasAviso:prevA?prevA.metasAviso:'',revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],rocaHoy:prevA?prevA.rocaHoy:[],lugares:prevA?prevA.lugares:{},proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
+ const a0=normAthlete(Object.assign({},v,keep,{id:id,progresiones:prevA?prevA.progresiones:{},progDesde:prevA?prevA.progDesde:{},metasAviso:prevA?prevA.metasAviso:'',revisiones:prevA?prevA.revisiones:[],movimientos:prevA?prevA.movimientos:[],extras:prevA?prevA.extras:[],rocaHoy:prevA?prevA.rocaHoy:[],muro:prevA?prevA.muro:[],lugares:prevA?prevA.lugares:{},proyectos:prevA?prevA.proyectos:[],omitidas:prevA?prevA.omitidas:[],nuevoVisto:true,cambiosVistos:prevA?Math.max(prevA.cambiosVistos,1):VERSION_CAMBIOS}));
  return assignStages(a0,prevA);
 }
 const PASOS=['Tú','Tu semana','Salud','Preferencias'];
@@ -4445,7 +4497,7 @@ function blockDate(date){
  const a=curAthlete();if(!a)return;
  if(isBlocked(a,date)){toast('Ese día ya está marcado como no disponible');render();return;}
  /* los cambios manuales que apuntaban a ese día dejan de aplicar */
- changeDays(a,a.bloqueos.concat([{ini:date,fin:date,motivo:''}]),a.movimientos.filter(m=>m.a!==date),'Marcaste que no puedes entrenar el '+dlabel(pd(date))+'. La semana se reorganizó.',{rocaHoy:a.rocaHoy.filter(x=>x.fecha!==date)});
+ changeDays(a,a.bloqueos.concat([{ini:date,fin:date,motivo:''}]),a.movimientos.filter(m=>m.a!==date),'Marcaste que no puedes entrenar el '+dlabel(pd(date))+'. La semana se reorganizó.',{rocaHoy:a.rocaHoy.filter(x=>x.fecha!==date),muro:a.muro.filter(x=>x.fecha!==date)});
 }
 /* «hoy estoy en roca»: obj vacío = lo que sugiere el plan; null = quitar la marca */
 function setRocaHoy(obj){
@@ -4454,7 +4506,14 @@ function setRocaHoy(obj){
  S.week=null;S.cal=null;
  if(obj===null){changeDays(a,a.bloqueos,a.movimientos,'Quitaste la roca de hoy. La semana vuelve a su plan.',{rocaHoy:rest});return;}
  if(!obj){const ws=recentWeeks(a,testsOf(a)),wk=ws[ws.length-1],d=(today().getDay()+6)%7,pw=ws[ws.length-2];obj=rocaSugerida(a,wk,d,d?wk.days[d-1]:pw?pw.days[6]:null,logs).obj;}
- changeDays(a,unblockDate(a.bloqueos,date),a.movimientos,'Hoy estás en roca · '+HOY_OBJ.find(o=>o[0]===obj)[1]+'. El resto de la semana se reacomodó.',{rocaHoy:rest.concat([{fecha:date,obj:obj}]),extras:a.extras.filter(x=>x.fecha!==date)});
+ changeDays(a,unblockDate(a.bloqueos,date),a.movimientos,'Hoy estás en roca · '+HOY_OBJ.find(o=>o[0]===obj)[1]+'. El resto de la semana se reacomodó.',{rocaHoy:rest.concat([{fecha:date,obj:obj}]),extras:a.extras.filter(x=>x.fecha!==date),muro:a.muro.filter(x=>x.fecha!==date)});
+}
+/* sección 22: cambiar un descanso por una sesión de muro; k vacío = volver a descanso */
+function setMuro(date,k){
+ const a=curAthlete();if(!a||!pd(date)||date<a.inicio)return;
+ const rest=a.muro.filter(x=>x.fecha!==date),o=MURO_K.find(x=>x[0]===k),dia=dlabel(pd(date));
+ if(!o){changeDays(a,a.bloqueos,a.movimientos,'El '+dia+' vuelve a descanso y la semana, a su plan.',{muro:rest});return;}
+ changeDays(a,a.bloqueos,a.movimientos,o[1]+' el '+dia+' en lugar del descanso. El resto de la semana se reacomodó.',{muro:rest.concat([{fecha:date,k:k}]),extras:a.extras.filter(x=>x.fecha!==date)});
 }
 function setExtra(date,k,on){
  const a=curAthlete();if(!a||!pd(date))return;
@@ -4977,6 +5036,8 @@ document.addEventListener('click',ev=>{
  else if(act==='fortadd'||act==='fortdel'){setExtra(b.getAttribute('data-date'),'pesas',act==='fortadd');}
  else if(act==='block'){blockDate(b.getAttribute('data-date'));}
  else if(act==='blocktoday'){S.week=null;S.cal=null;blockDate(fd(today()));}
+ else if(act==='muroadd'){setMuro(b.getAttribute('data-date'),b.getAttribute('data-k'));}
+ else if(act==='murodel'){setMuro(b.getAttribute('data-date'),'');}
  else if(act==='rocahoy'){setRocaHoy('');}
  else if(act==='rocaobj'){const o=b.getAttribute('data-obj');if(HOY_OBJ.some(x=>x[0]===o))setRocaHoy(o);}
  else if(act==='rocano'){setRocaHoy(null);}

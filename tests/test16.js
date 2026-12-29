@@ -70,8 +70,8 @@ console.log('(a) OK sin campo → movilidad; «no» → nada');
  assert(T.content(wg.days[d],wg,g,wg.lvl.lvl).secs.some(s=>s.notas.some(x=>/30-40 min/.test(x))));
  console.log('(d) OK añadir/quitar, persistencia, adherencia, único descanso');}
 /* (e) */
-{assert.strictEqual(T.VERSION_CAMBIOS,8);
- const p=mk({cambiosVistos:3,quiereYoga:'no'});assert.deepStrictEqual(T.pendingNews(p).map(n=>n.v),[4,5,6,7,8]);
+{assert.strictEqual(T.VERSION_CAMBIOS,9);
+ const p=mk({cambiosVistos:3,quiereYoga:'no'});assert.deepStrictEqual(T.pendingNews(p).map(n=>n.v),[4,5,6,7,8,9]);
  assert(T.newsHtml(p).includes('data-act="movon"'));assert(!T.newsHtml(mk({cambiosVistos:3})).includes('movon'));
  assert(/act==='movon'.*quiereYoga:true/.test(code));
  console.log('(e) OK v4 y botón Activar movilidad');}
