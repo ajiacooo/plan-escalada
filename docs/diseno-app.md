@@ -471,3 +471,9 @@ Hallazgos verificados con Playwright a 360 px (modo local) y lectura del código
   3. Proyecto: el resto.
 - **Resto de la semana:** los días anteriores no cambian de sesión. La sesión de hoy se recoloca con las reglas de 14.4; con roca quedan máximo 2 sesiones de gimnasio (sección 11); al día siguiente no hay Fuerza ni pesas (48 h) ni otra sesión dura: se mueven o pasan a Técnica. La salida del patrón de esa semana se mantiene y, si es contigua, se renumera (día 2, día 3).
 - **Datos:** `rocaHoy` (lista de {fecha, obj}) dentro de `data`; sin cambios de schema. Perfiles sin marcas: plan idéntico. `VERSION_CAMBIOS` = 8.
+
+## 22. Cambiar un descanso por una sesión de muro (añadido 29-dic a pedido de Angel)
+- **Problema:** un día de descanso solo permitía añadir movilidad o fortalecimiento, no una sesión de escalada.
+- **Uso:** en la tarjeta Hoy y en el menú ⋯ de cualquier descanso de hoy en adelante: fuerza, resistencia o técnica en muro. "Volver a descanso" y "Deshacer" lo revierten. En un día sin muro se usa la sesión sin muro equivalente; en semanas de poco tiempo, la versión corta.
+- **Carga de la semana:** los días anteriores no cambian de sesión. (1) Si más adelante hay una sesión igual, se adelanta y su día pasa a descanso. (2) Si no, y se superan 3 sesiones de escalada (2 con roca), sale la posterior de menor prioridad. (3) Si al día siguiente quedaba otra sesión dura, se mueve o baja a técnica (48 h). Lo que no se pueda resolver (ayer duro, víspera de roca, descarga, único descanso) se avisa sin impedirlo.
+- **Datos:** `muro` (lista de {fecha, k}) dentro de `data`; sin cambios de schema. Perfiles sin marcas: plan idéntico. `VERSION_CAMBIOS` = 9.

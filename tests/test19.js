@@ -180,10 +180,10 @@ const sm=(ini,n,o)=>par(ini,n,Object.assign({tipo:'sinmuro',equipo:['tabla','bar
  console.log('(f) OK movimientos');}
 
 /* (g) novedades v7, CSV y vistas */
-{assert.strictEqual(T.VERSION_CAMBIOS,8);
- const p=mk({cambiosVistos:6});assert.strictEqual(J(T.pendingNews(p).map(x=>x.v)),'[7,8]');
+{assert.strictEqual(T.VERSION_CAMBIOS,9);
+ const p=mk({cambiosVistos:6});assert.strictEqual(J(T.pendingNews(p).map(x=>x.v)),'[7,8,9]');
  const h=T.newsHtml(p);assert(/Modo sin muro para vacaciones/.test(h)&&/data-act="smgo"/.test(h)&&/Mis metas/.test(h)&&/data-to="metas"/.test(h));
- assert.strictEqual(T.newsHtml(mk({cambiosVistos:8})),'');
+ assert.strictEqual(T.newsHtml(mk({cambiosVistos:9})),'');
  const a=mk({metaGrado:{boulder:'V7',roca:'5.12a'},encadenes:[{fecha:START,tipo:'boulder',grado:'V6'}]});
  const csv=T.csvAthletes([a,mk({})]).split('\n');
  const full=T.csvAthletes([mk({})]).split('\n'),old=[full[0].replace(/,meta_grado_boulder,meta_grado_roca,encadenes_total$/,''),full[1].replace(/,,,0$/,'')];

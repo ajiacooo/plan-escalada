@@ -160,12 +160,12 @@ const blk=(w,d)=>({ini:add(fd(w.mon),d),fin:add(fd(w.mon),d)});
 // (f) novedades
 {
  const old={id:'o',nombre:'V',peso:60};
- assert.deepStrictEqual(T.pendingNews(T.normAthlete(Object.assign({},old,{nuevoVisto:true}))).map(n=>n.v),[2,3,4,5,6,7,8]);
- assert.deepStrictEqual(T.pendingNews(T.normAthlete(old)).map(n=>n.v),[1,2,3,4,5,6,7,8]);
+ assert.deepStrictEqual(T.pendingNews(T.normAthlete(Object.assign({},old,{nuevoVisto:true}))).map(n=>n.v),[2,3,4,5,6,7,8,9]);
+ assert.deepStrictEqual(T.pendingNews(T.normAthlete(old)).map(n=>n.v),[1,2,3,4,5,6,7,8,9]);
  assert.strictEqual(T.pendingNews(T.normAthlete(Object.assign({},old,{cambiosVistos:T.VERSION_CAMBIOS}))).length,0);
  assert(/cambiosVistos:prevA\?Math\.max\(prevA\.cambiosVistos,1\):VERSION_CAMBIOS/.test(code));
  const h=T.newsHtml(T.normAthlete(old));assert(/data-to="perfil"/.test(h)&&/data-to="tests"/.test(h)&&/data-to="crono"/.test(h)&&/Entendido/.test(h));
- const seen=T.normAthlete(Object.assign({},T.normAthlete(old),{cambiosVistos:8,nuevoVisto:true}));
+ const seen=T.normAthlete(Object.assign({},T.normAthlete(old),{cambiosVistos:9,nuevoVisto:true}));
  assert.strictEqual(T.newsHtml(T.rowToAthlete(T.athleteToRow(seen))),'');
  console.log('(f) OK novedades por versión');
 }

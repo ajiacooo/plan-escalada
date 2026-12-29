@@ -154,11 +154,11 @@ console.log('(a) OK sin campo → fortalecimiento; «no» → nada');
  }
  console.log('(h) OK progresión en calistenia');}
 /* (i) */
-{assert.strictEqual(T.VERSION_CAMBIOS,8);
- const p=mk({cambiosVistos:4,quierePesas:'no'});assert.deepStrictEqual(T.pendingNews(p).map(n=>n.v),[5,6,7,8]);
+{assert.strictEqual(T.VERSION_CAMBIOS,9);
+ const p=mk({cambiosVistos:4,quierePesas:'no'});assert.deepStrictEqual(T.pendingNews(p).map(n=>n.v),[5,6,7,8,9]);
  const h=T.newsHtml(p);assert(/Activar fortalecimiento/.test(h)&&/Elegir dónde lo hago/.test(h));
  const h2=T.newsHtml(mk({cambiosVistos:4}));assert(!/forton/.test(h2)&&/fortlugar/.test(h2));
- assert.strictEqual(T.newsHtml(mk({cambiosVistos:8})),'');
+ assert.strictEqual(T.newsHtml(mk({cambiosVistos:9})),'');
  assert(/act==='forton'.*quierePesas:true/.test(code));
  console.log('(i) OK novedades v5');}
 console.log('TEST17 OK');

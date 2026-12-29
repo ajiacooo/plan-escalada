@@ -73,7 +73,7 @@ const flat=ws=>[].concat(...ws.map(w=>w.days));
 /* ---- pantalla: marcar, cambiar objetivo, deshacer, quitar ---- */
 {const now=new Date(),td=fd(now),mon=add(td,-((now.getDay()+6)%7));
  for(const o of [{dias:[0,1,2,3,4,5,6]},{dias:[(now.getDay()+8)%7]},{bloqueos:[{ini:td}]},{extras:[{fecha:td,k:'yoga'}],dias:[]},{paradas:[{ini:td,motivo:'viaje'}]},{freq:'8',rocaDias:[(now.getDay()+6)%7]}]){
-  const app=await H.boot({names:NAMES,store:{ayudaVista:'1',ep_athletes:J([mk(Object.assign({inicio:add(mon,-21),cambiosVistos:8},o))])}});await app.go('plan');
+  const app=await H.boot({names:NAMES,store:{ayudaVista:'1',ep_athletes:J([mk(Object.assign({inicio:add(mon,-21),cambiosVistos:9},o))])}});await app.go('plan');
   const hoy=()=>{const h=app.html(),i=h.indexOf('id="hoy"');return h.slice(i,h.indexOf('id="adherencia"',i));},me=()=>JSON.parse(app.store.ep_athletes)[0];
   const patron=o.freq==='8',antes=me();
   if(!patron){assert(/data-act="rocahoy"/.test(hoy()),'botón '+J(o));await app.click('rocahoy');
